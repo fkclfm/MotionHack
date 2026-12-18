@@ -32,6 +32,8 @@ header .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:20
 nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;padding:8px 11px;border-radius:10px;font-weight:600;color:var(--sub);font-size:15px}
 nav a:hover{background:var(--fill)}nav a.on{color:var(--ink);background:var(--fill)}
+.auth{max-width:420px;margin:24px auto 0}.auth form{display:grid;gap:12px;margin-top:20px}.auth input{width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}.auth .err{color:var(--red);font-size:14px;min-height:1.2em}.auth .alt{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:14px}.auth .alt a,.auth .alt button{color:var(--sub);background:none;padding:0;min-height:32px;font-size:14px;font-weight:600}
+#hdrlogin{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px}
 .me-chip{flex:none;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
 @media(max-width:860px){.me-chip{display:none}header .in{gap:10px}}
 </style>
@@ -40,7 +42,7 @@ nav a:hover{background:var(--fill)}nav a.on{color:var(--ink);background:var(--fi
 <nav id="nav">
 <a href="#home" data-r="home">홈</a><a href="#learn" data-r="learn">학습</a><a href="#challenges" data-r="challenges">챌린지</a><a href="#battle" data-r="battle">AI 배틀</a><a href="#ranking" data-r="ranking">랭킹</a><a href="#refs" data-r="refs">레퍼런스 DB</a><a href="#me" data-r="me">내 정보</a>
 </nav>
-<div class="me-chip" id="mechip"></div>
+<div class="me-chip" id="mechip"></div><div id="hdrauth" style="flex:none"></div>
 </div></header>
 
 <style>
@@ -486,7 +488,8 @@ function streak(){const set=new Set(S.days);let n=0,d=new Date();if(!set.has(ymd
 function addXp(v){const l0=lvOf(S.xp);S.xp+=v;const t=today();if(!S.days.includes(t))S.days.push(t);return lvOf(S.xp)>l0}
 
 /* ---------- chrome ---------- */
-function chip(){const p=myPts();$('#mechip').innerHTML=`${dH(utier(p))}<span class="sub">${p.toLocaleString()}점</span><span style="width:1px;height:14px;background:var(--line)"></span>${tierH(S.rating)}<span class="sub">${S.rating}</span>`}
+function chip(){const p=myPts();$('#mechip').innerHTML=`${dH(utier(p))}<span class="sub">${p.toLocaleString()}점</span><span style="width:1px;height:14px;background:var(--line)"></span>${tierH(S.rating)}<span class="sub">${S.rating}</span>`;
+const ha=$('#hdrauth');ha.innerHTML=sb&&!sbUser?'<a id="hdrlogin" href="#login">로그인</a>':'';if($('#hdrlogin'))$('#hdrlogin').onclick=()=>{const r=route0();if(r!=='login'&&r!=='signup')afterLogin=r}}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('show')}
 function closeModal(){$('#ov').classList.remove('show');$('#modal').style.maxHeight='';$('#modal').style.overflowY=''}
@@ -699,6 +702,23 @@ function refDel(r){modal(`<h2>삭제할까요?</h2><p class="sub" style="margin-
 $('#mc').onclick=closeModal;$('#dy').onclick=async()=>{const res=await sb.from('motion_refs').delete().eq('id',r.id).select();
 if(res.error||!res.data?.length){toast(res.error?'삭제하지 못했어요: '+res.error.message:'삭제 권한이 없어요');return}closeModal();toast('삭제했어요');refRows=null;vRefs()}}
 
+
+/* ---------- login ---------- */
+let afterLogin='me';
+const authOff=()=>`<div class="card auth"><h1>로그인</h1><p class="sub" style="margin-top:10px">Supabase가 설정되지 않아서 로그인 없이 이 브라우저에만 저장돼요.</p><p style="margin-top:16px"><a href="#home" class="ok">홈으로</a></p></div>`;
+function vLogin(){if(!sb){app.innerHTML=authOff();return}if(sbUser){location.hash='me';return}
+app.innerHTML=`<div class="card auth"><h1>로그인</h1><p class="sub" style="margin-top:8px">로그인하면 어느 컴퓨터에서든 기록이 이어져요.</p>
+<form id="lf"><input id="lem" type="email" required autocomplete="email" placeholder="이메일" aria-label="이메일"><input id="lpw" type="password" required autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
+<p id="lerr" class="err"></p><button class="pri" id="lgb" style="min-height:52px;font-size:17px">로그인</button></form>
+<div class="alt"><button id="fg" type="button">비밀번호를 잊었나요?</button><a href="#signup">계정이 없나요? 회원가입</a></div></div>`;
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lgb').disabled=true;
+const {error}=await sb.auth.signInWithPassword({email:$('#lem').value.trim(),password:$('#lpw').value});if($('#lgb'))$('#lgb').disabled=false;
+if(error){$('#lerr').textContent=/not confirmed/i.test(error.message)?'메일함에서 인증을 먼저 완료해 주세요.':/invalid/i.test(error.message)?'이메일이나 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+error.message;return}
+const to=afterLogin;afterLogin='me';toast('로그인했어요');location.hash=to};
+$('#fg').onclick=async()=>{const em=$('#lem').value.trim();if(!em){$('#lerr').textContent='이메일을 먼저 적어 주세요.';$('#lem').focus();return}
+const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+toast(error?'메일을 보내지 못했어요: '+error.message:'메일함에서 비밀번호 설정 링크를 눌러 주세요')}}
+
 /* ---------- me ---------- */
 function vMe(){const days=new Set(S.days),cells=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);cells.push(days.has(ymd(d)))}
 app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
@@ -719,7 +739,7 @@ if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을
 const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')?'learn':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
 if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));
-else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe}[r]||vHome)();chip()}
+else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe,login:vLogin}[r]||vHome)();chip()}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
 render();initDb();
