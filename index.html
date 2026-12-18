@@ -449,15 +449,36 @@ async function pull(){try{const {data,error}=await sb.from('progress').select('d
 if(data&&data.data){const r=data.data;if((r.ts||0)>=(S.ts||0)){S=Object.assign(blank(),r);lsSave()}else pending=true}else if(S.ts)pending=true;
 ready=synced=true;flush();render()}catch(e){toast('동기화에 실패했어요. 잠시 후 새로고침해 주세요')}}
 function initDb(){if(!SUPABASE_URL||!SUPABASE_ANON_KEY||!window.supabase)return;
-sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
-sb.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;if((u&&u.id)===(sbUser&&sbUser.id))return;sbUser=u;ready=synced=false;
+sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});render();
+sb.auth.onAuthStateChange((ev,session)=>{const u=session?.user||null;if(ev==='PASSWORD_RECOVERY')setTimeout(()=>pwModal(true),300);if((u&&u.id)===(sbUser&&sbUser.id))return;sbUser=u;ready=synced=false;
 if(location.search.includes('code='))history.replaceState(null,'',location.pathname+location.hash);
 refRows=null;setTimeout(()=>{if(u)pull();else render()},0)})}
 function drawAcct(){const el=$('#acct');if(!el)return;
+const inp='flex:1;min-width:180px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px';
 if(!sb){el.innerHTML='<p class="sub small">Supabase가 아직 설정되지 않아서 이 브라우저에만 저장돼요.</p>';return}
-if(sbUser){el.innerHTML=`<p class="small">✓ <b>${esc(sbUser.email||'')}</b> 계정에 동기화하고 있어요. 다른 컴퓨터에서 같은 이메일로 로그인하면 기록이 이어져요.</p><button id="lo" style="margin-top:10px">로그아웃</button>`;$('#lo').onclick=()=>sb.auth.signOut();return}
-el.innerHTML=`<p class="sub small">이메일로 로그인하면 어느 컴퓨터에서든 기록이 이어져요. 비밀번호 없이 메일로 온 링크만 누르면 돼요.</p><form id="lf" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="em" type="email" required placeholder="이메일 주소" style="flex:1;min-width:200px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px"><button class="pri">로그인 링크 받기</button></form>`;
-$('#lf').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithOtp({email:$('#em').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});toast(error?'보내지 못했어요: '+error.message:'메일함에서 로그인 링크를 눌러 주세요')}}
+if(sbUser){el.innerHTML=`<p class="small">✓ <b>${esc(sbUser.email||'')}</b>로 로그인했어요. 다른 컴퓨터에서 같은 계정으로 로그인하면 기록이 이어져요.</p><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="pwc">비밀번호 변경</button><button id="lo">로그아웃</button></div>`;
+$('#lo').onclick=()=>sb.auth.signOut();$('#pwc').onclick=()=>pwModal(false);return}
+el.innerHTML=`<p class="sub small">이메일과 비밀번호로 로그인하면 어느 컴퓨터에서든 기록이 이어져요.</p>
+<form id="lf" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input id="em" type="email" required autocomplete="email" placeholder="이메일" style="${inp}"><input id="pw" type="password" required autocomplete="current-password" placeholder="비밀번호" style="${inp}"><button class="pri" id="lgb">로그인</button></form>
+<p id="lerr" class="small" style="color:var(--red);margin-top:8px;min-height:1em"></p>
+<button id="fg" style="background:none;padding:0;min-height:32px;color:var(--sub);font-size:13px;text-decoration:underline">비밀번호를 잊었거나 처음 설정하나요?</button>`;
+$('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lgb').disabled=true;
+const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});$('#lgb').disabled=false;
+if(error){$('#lerr').textContent=/invalid/i.test(error.message)?'이메일이나 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+error.message;return}toast('로그인했어요')};
+$('#fg').onclick=async()=>{const em=$('#em').value.trim();if(!em){$('#lerr').textContent='위 칸에 이메일을 먼저 적어 주세요.';$('#em').focus();return}
+const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+toast(error?'메일을 보내지 못했어요: '+error.message:'메일함에서 비밀번호 설정 링크를 눌러 주세요')}}
+function pwModal(recovery){const inp='width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;margin-top:4px';
+modal(`<form id="pwf" style="text-align:left;display:grid;gap:12px"><h2>${recovery?'새 비밀번호 설정':'비밀번호 변경'}</h2><p class="sub small">8자 이상으로 정해 주세요.</p>
+<label class="small" style="font-weight:600">새 비밀번호<input id="np1" type="password" required minlength="8" autocomplete="new-password" style="${inp}"></label>
+<label class="small" style="font-weight:600">한 번 더<input id="np2" type="password" required minlength="8" autocomplete="new-password" style="${inp}"></label>
+<p id="perr" class="small" style="color:var(--red);min-height:1em"></p>
+<div class="acts"><button type="button" id="mc">취소</button><button class="pri" id="psv">저장</button></div></form>`);
+$('#mc').onclick=closeModal;
+$('#pwf').onsubmit=async e=>{e.preventDefault();const a=$('#np1').value,b=$('#np2').value;
+if(a.length<8){$('#perr').textContent='8자 이상이어야 해요.';return}if(a!==b){$('#perr').textContent='두 비밀번호가 달라요.';return}
+$('#psv').disabled=true;const {error}=await sb.auth.updateUser({password:a});$('#psv').disabled=false;
+if(error){$('#perr').textContent='바꾸지 못했어요: '+error.message;return}closeModal();toast('비밀번호를 저장했어요')}}
 
 const solvedCount=()=>CH.filter(c=>S.solved[c.id]).length;
 const myPts=()=>CH.filter(c=>S.solved[c.id]).reduce((a,c)=>a+pts(c),0);
@@ -686,14 +707,14 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> 이메일 + 비밀번호 로그인, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
 $('#mc').onclick=closeModal;$('#ry').onclick=()=>{const n=S.name;S=blank();S.name=n;save();closeModal();toast('기록을 초기화했어요');vMe()}}}
 
 /* ---------- router ---------- */
-function render(){players.clear();demoStop();if($('#ov').classList.contains('show')&&!$('#rfm'))closeModal();const r=route0();
+function render(){players.clear();demoStop();if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf'))closeModal();const r=route0();
 if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을 벗어나서 무효 처리됐어요')}
 const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')?'learn':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
