@@ -15,6 +15,8 @@
       user = {id:'u-' + email, email}; cb('SIGNED_IN', {user}); return {error:null}; },
     async signUp({email, password}){ M.log.push('signUp ' + email);
       if (!M.signupOpen) return {data:{}, error:{message:'Signups not allowed for this instance'}};
+      // 실제 GoTrue: 이미 있는 이메일이면 에러 없이 identities가 빈 가짜 사용자를 돌려준다
+      if (M.users[email]) return {data:{user:{id:'fake', email, identities:[]}, session:null}, error:null};
       M.users[email] = {password, confirmed:false}; return {data:{user:{id:'n', email}, session:null}, error:null}; },
     async resetPasswordForEmail(e){ M.log.push('reset ' + e); return {error:null}; },
     async updateUser(){ M.log.push('updateUser'); return {error:null}; },

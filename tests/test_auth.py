@@ -96,6 +96,17 @@ def test_me_logged_out_links():
     assert pg.query_selector('#acct a[href="#login"]'), 'no login link'
     assert pg.query_selector('#acct a[href="#signup"]'), 'no signup link'
 
+def test_login_back_button_not_stuck():
+    pg = page('c-eo', setup=USER)
+    click(pg, '#hdrlogin'); fill_login(pg, 'me@x.com', 'goodpass1'); pg.wait_for_timeout(300)
+    pg.go_back(); pg.wait_for_timeout(400)
+    assert h(pg) != 'login' and h(pg) != 'me', 'back went to ' + h(pg)
+
+def test_signup_existing_email():
+    pg = page('signup', setup="window.__mock.signupOpen=true;window.__mock.users['me@x.com']={password:'goodpass1',confirmed:true};")
+    fill_signup(pg, '종완', 'me@x.com', 'goodpass1', 'goodpass1')
+    assert pg.inner_text('#serr') == '이미 가입된 이메일이에요. 로그인해 주세요.', pg.inner_text('#serr')
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':
