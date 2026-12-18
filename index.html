@@ -409,6 +409,23 @@ for(const k of T){const key=k.e+'.'+k.p;rng[key]=Math.max(rng[key]||0,Math.abs(k
 let s=0,n=0;for(let i=0;i<=200;i++){const t=E*i/200,a=valuesAt(T,t),b=valuesAt(U,t);
 for(const e in a)for(const p in a[e]){s+=Math.abs(a[e][p]-b[e][p])/(rng[e+'.'+p]||1);n++}}
 return clamp(Math.round(100-s/n*320),0,100)}
+/* Lottie(Bodymovin) 읽기: 키프레임 값·이징을 ms 단위 값 함수로 */
+const lArr=(v,d)=>Array.isArray(v)?(v[d]??v[0]):v;
+function lProp(pr,fr,ip){if(!pr||pr.k===undefined)return null;
+if(!pr.a){const k=pr.k;return (t,d=0)=>+lArr(k,d)}
+const K=pr.k;if(!Array.isArray(K)||!K.length)return null;
+return (t,d=0)=>{const f=ip+t/1000*fr;if(f<=K[0].t)return +lArr(K[0].s,d);
+for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(f<b.t){const sv=+lArr(a.s,d),ev=+lArr(a.e??b.s,d);if(a.h)return sv;
+const p=(f-a.t)/(b.t-a.t),e=a.o&&a.i?bez(+lArr(a.o.x,d),+lArr(a.o.y,d),+lArr(a.i.x,d),+lArr(a.i.y,d))(p):p;return sv+(ev-sv)*e}}
+const L=K[K.length-1];return +lArr(L.s??K[K.length-2].e,d)}}
+function lottieEval(json){if(!json||!Array.isArray(json.layers)||!json.layers.length||!(json.fr>0))throw new Error('notlottie');
+const fr=json.fr,ip=json.ip||0,KW=400/(json.w||400),toMs=f=>(f-ip)/fr*1000;let last=0;
+const seen=pr=>{if(pr&&pr.a&&Array.isArray(pr.k))for(const k of pr.k)if(typeof k.t==='number')last=Math.max(last,toMs(k.t))};
+for(const l of json.layers){const ks=l.ks||{};[ks.p,ks.p&&ks.p.x,ks.p&&ks.p.y,ks.s,ks.r,ks.o].forEach(seen)}
+return {dur:last,layer(name){const l=json.layers.find(x=>x.nm===name);if(!l)return null;const ks=l.ks||{},P=v=>lProp(v,fr,ip);
+let X,Y;if(ks.p&&ks.p.s){const px=P(ks.p.x),py=P(ks.p.y);X=t=>px?px(t):0;Y=t=>py?py(t):0}else{const p=P(ks.p);X=t=>p?p(t,0):0;Y=t=>p?p(t,1):0}
+const S=P(ks.s),R=P(ks.r),O=P(ks.o),x0=X(0),y0=Y(0),r0=R?R(0):0;
+return {x:t=>(X(t)-x0)*KW,y:t=>(Y(t)-y0)*KW,s:t=>S?S(t,0)/100:1,sx:t=>S?S(t,0)/100:1,sy:t=>S?S(t,1)/100:1,r:t=>R?R(t)-r0:0,o:t=>O?O(t)/100:1}}}}
 function applyV(map,vals,k){for(const e in vals){const el=map[e];if(!el)continue;const v=vals[e];
 if('x' in v||'y' in v||'s' in v||'sx' in v||'sy' in v||'r' in v){const s=v.s??1;el.style.transform=`translate(${(v.x||0)*k}px,${(v.y||0)*k}px) scale(${s*(v.sx??1)},${s*(v.sy??1)}) rotate(${v.r||0}deg)`}
 if('o' in v)el.style.opacity=clamp(v.o,0,1);
