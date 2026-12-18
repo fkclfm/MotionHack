@@ -405,36 +405,50 @@ const build=(c,V)=>c.tr(V).map(t=>({...t,f:bez(...t.b)}));
 const endOf=tr=>Math.max(...tr.map(t=>t.delay+t.dur));
 function valuesAt(tr,t){const out={};for(const k of tr){const o=out[k.e]||(out[k.e]={});if(!(k.p in o))o[k.p]=k.from;
 if(t>=k.delay){const p=k.dur?k.f(clamp((t-k.delay)/k.dur,0,1)):1;o[k.p]=k.from+(k.to-k.from)*p}}return out}
-function scoreTracks(T,userAt,E){const rng={},base=valuesAt(T,0);
+function errTracks(T,userAt,t0,t1){const rng={},base=valuesAt(T,0);
 for(const k of T){const key=k.e+'.'+k.p;rng[key]=Math.max(rng[key]||0,Math.abs(k.to-k.from))}
-let s=0,n=0;for(let i=0;i<=200;i++){const t=E*i/200,a=valuesAt(T,t),b=userAt(t);
+let s=0,n=0;for(let i=0;i<=200;i++){const t=t0+(t1-t0)*i/200,a=valuesAt(T,t),b=userAt(t);
 for(const e in a)for(const p in a[e]){const u=b[e]&&b[e][p]!==undefined?b[e][p]:base[e][p];s+=Math.abs(a[e][p]-u)/(rng[e+'.'+p]||1);n++}}
-return clamp(Math.round(100-s/n*320),0,100)}
+return s/n}
+const toScore=err=>clamp(Math.round(100-err*320),0,100);
+function scoreTracks(T,userAt,E){return toScore(errTracks(T,userAt,0,E))}
 function grade(c,V){const T=build(c,ansV(c)),U=build(c,V);return scoreTracks(T,t=>valuesAt(U,t),Math.max(endOf(T),endOf(U)))}
 const LOTTIE_PROPS=new Set(['x','y','s','sx','sy','r','o']);
 const lottieOK=c=>build(c,ansV(c)).every(t=>LOTTIE_PROPS.has(t.p));
 function gradeLottie(c,json){const ev=lottieEval(json),T=build(c,ansV(c)),base=valuesAt(T,0);
-const els=[...new Set(T.map(t=>t.e))],L=Object.fromEntries(els.map(e=>[e,ev.layer(e)])),missing=els.filter(e=>!L[e]);
-const props=e=>[...new Set(T.filter(t=>t.e===e).map(t=>t.p))];
+const els=[...new Set(T.map(t=>t.e))],L=Object.fromEntries(els.map(e=>[e,ev.layer(e)]));
+const props=e=>[...new Set(T.filter(t=>t.e===e).map(t=>t.p))],problems=[];
+for(const e of els){if(!L[e]){if(ev.inPrecomp(e))problems.push({kind:'precomp',layer:e});continue}
+if(L[e].parent)problems.push({kind:'parent',layer:e});
+if(L[e].curved&&props(e).some(p=>p==='x'||p==='y'))problems.push({kind:'curved',layer:e})}
+const missing=els.filter(e=>!L[e]&&!problems.some(x=>x.layer===e));
 const userAt=t=>{const o={};for(const e of els){if(!L[e])continue;o[e]={};for(const p of props(e)){let v=L[e][p](t);if(p==='x'||p==='y'||p==='r')v+=base[e][p];o[e][p]=v}}return o};
-return {score:scoreTracks(T,userAt,Math.max(endOf(T),ev.dur)),missing}}
+/* 정답 구간 [0,끝]을 따로 채점하고, 끝 뒤에도 움직이면 그 오차를 더한다 (먼 키프레임으로 희석 불가) */
+const aEnd=endOf(T),uEnd=Math.max(0,...els.filter(e=>L[e]).flatMap(e=>props(e).map(p=>L[e].end(p))));
+let err=errTracks(T,userAt,0,aEnd);if(uEnd>aEnd+1)err+=errTracks(T,userAt,aEnd,uEnd);
+if(!Number.isFinite(err))throw new Error('notlottie');
+return {score:toScore(err),missing,problems}}
 /* Lottie(Bodymovin) 읽기: 키프레임 값·이징을 ms 단위 값 함수로 */
 const lArr=(v,d)=>Array.isArray(v)?(v[d]??v[0]):v;
-function lProp(pr,fr,ip){if(!pr||pr.k===undefined)return null;
-if(!pr.a){const k=pr.k;return (t,d=0)=>+lArr(k,d)}
-const K=pr.k;if(!Array.isArray(K)||!K.length)return null;
-return (t,d=0)=>{const f=ip+t/1000*fr;if(f<=K[0].t)return +lArr(K[0].s,d);
+const lAnim=pr=>Array.isArray(pr.k)&&pr.k.length>0&&pr.k[0]!==null&&typeof pr.k[0]==='object'&&typeof pr.k[0].t==='number';
+function lProp(pr,fr,ip,st=0,sr=1){if(!pr||pr.k===undefined)return null;
+if(!lAnim(pr)){const k=pr.k;return (t,d=0)=>+lArr(k,d)}
+const K=pr.k;
+return (t,d=0)=>{const f=(ip+t/1000*fr-st)/sr;if(f<=K[0].t)return +lArr(K[0].s,d);
 for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(f<b.t){const sv=+lArr(a.s,d),ev=+lArr(a.e??b.s,d);if(a.h)return sv;
 const p=(f-a.t)/(b.t-a.t),e=a.o&&a.i?bez(+lArr(a.o.x,d),+lArr(a.o.y,d),+lArr(a.i.x,d),+lArr(a.i.y,d))(p):p;return sv+(ev-sv)*e}}
 const L=K[K.length-1];return +lArr(L.s??K[K.length-2].e,d)}}
 function lottieEval(json){if(!json||!Array.isArray(json.layers)||!json.layers.length||!(json.fr>0))throw new Error('notlottie');
-const fr=json.fr,ip=json.ip||0,KW=400/(json.w||400),toMs=f=>(f-ip)/fr*1000;let last=0;
-const seen=pr=>{if(pr&&pr.a&&Array.isArray(pr.k))for(const k of pr.k)if(typeof k.t==='number')last=Math.max(last,toMs(k.t))};
-for(const l of json.layers){const ks=l.ks||{};[ks.p,ks.p&&ks.p.x,ks.p&&ks.p.y,ks.s,ks.r,ks.o].forEach(seen)}
-return {dur:last,layer(name){const l=json.layers.find(x=>x.nm===name);if(!l)return null;const ks=l.ks||{},P=v=>lProp(v,fr,ip);
-let X,Y;if(ks.p&&ks.p.s){const px=P(ks.p.x),py=P(ks.p.y);X=t=>px?px(t):0;Y=t=>py?py(t):0}else{const p=P(ks.p);X=t=>p?p(t,0):0;Y=t=>p?p(t,1):0}
-const S=P(ks.s),R=P(ks.r),O=P(ks.o),x0=X(0),y0=Y(0),r0=R?R(0):0;
-return {x:t=>(X(t)-x0)*KW,y:t=>(Y(t)-y0)*KW,s:t=>S?S(t,0)/100:1,sx:t=>S?S(t,0)/100:1,sy:t=>S?S(t,1)/100:1,r:t=>R?R(t)-r0:0,o:t=>O?O(t)/100:1}}}}
+const fr=json.fr,ip=json.ip||0,KW=400/(json.w||400);
+const inPrecomp=name=>(json.assets||[]).some(a=>Array.isArray(a.layers)&&a.layers.some(x=>x.nm===name));
+return {inPrecomp,layer(name){const l=json.layers.find(x=>x.nm===name);if(!l)return null;const ks=l.ks||{},st=l.st||0,sr=l.sr||1,P=v=>lProp(v,fr,ip,st,sr);
+const last=(...prs)=>Math.max(0,...prs.filter(pr=>pr&&lAnim(pr)).map(pr=>(st+pr.k[pr.k.length-1].t*sr-ip)/fr*1000));
+const sep=!!(ks.p&&ks.p.s),rot=ks.r||ks.rz;
+let X,Y;if(sep){const px=P(ks.p.x),py=P(ks.p.y);X=t=>px?px(t):0;Y=t=>py?py(t):0}else{const p=P(ks.p);X=t=>p?p(t,0):0;Y=t=>p?p(t,1):0}
+const S=P(ks.s),R=P(rot),O=P(ks.o),x0=X(0),y0=Y(0),r0=R?R(0):0;
+const curved=!sep&&!!ks.p&&lAnim(ks.p)&&ks.p.k.some(k=>[k.to,k.ti].some(v=>Array.isArray(v)&&v.some(n=>Math.abs(+n)>1e-3)));
+const ends={x:sep?last(ks.p.x,ks.p.y):last(ks.p),s:last(ks.s),r:last(rot),o:last(ks.o)};ends.y=ends.x;ends.sx=ends.sy=ends.s;
+return {parent:l.parent!==undefined,curved,end:p=>ends[p]||0,x:t=>(X(t)-x0)*KW,y:t=>(Y(t)-y0)*KW,s:t=>S?S(t,0)/100:1,sx:t=>S?S(t,0)/100:1,sy:t=>S?S(t,1)/100:1,r:t=>R?R(t)-r0:0,o:t=>O?O(t)/100:1}}}}
 function applyV(map,vals,k){for(const e in vals){const el=map[e];if(!el)continue;const v=vals[e];
 if('x' in v||'y' in v||'s' in v||'sx' in v||'sy' in v||'r' in v){const s=v.s??1;el.style.transform=`translate(${(v.x||0)*k}px,${(v.y||0)*k}px) scale(${s*(v.sx??1)},${s*(v.sy??1)}) rotate(${v.r||0}deg)`}
 if('o' in v)el.style.opacity=clamp(v.o,0,1);
@@ -624,6 +638,7 @@ box.innerHTML=`<div style="display:flex;justify-content:space-between;align-item
 <div style="background:var(--fill);border-radius:14px;padding:14px 16px;margin-top:14px" class="small"><b>컴포지션</b> 400 × 250 (다른 크기도 비율로 환산돼요) · 프레임레이트 자유 · 0프레임부터 시작</div>
 ${R.layers.map(L=>`<div style="margin-top:14px"><p><b>레이어 이름</b> <code style="background:var(--fill);padding:2px 8px;border-radius:6px;font-weight:700">${L.name}</code> <span class="sub small">· 앵커 ${L.anchor} · 시작 위치 (${L.pos[0]}, ${L.pos[1]})${L.sep?' · 위치 차원 분리(Separate Dimensions) 켜기':''}</span></p>
 <table style="margin-top:6px"><thead><tr><th>속성</th><th>시작 → 끝</th><th>타이밍</th></tr></thead><tbody>${L.props.map(q=>`<tr><td>${q.prop}</td><td>${sgn(q.p,q.from)}${unit(q.p)} → ${sgn(q.p,q.to)}${unit(q.p)}</td><td class="small">${q.fixed?`${q.delay}ms부터 ${q.dur}ms · cubic-bezier(${q.curve}) <span class="sub">(고정)</span>`:'<span class="ok">직접 맞혀요</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+<p class="sub small" style="margin-top:12px">부모 레이어·프리컴포지션·익스프레션은 쓰지 말고, 위치 키프레임이 3개 이상이면 공간 보간을 '선형'으로 해 주세요.</p>
 <div id="aeup"></div>`;aeUpload(c)}
 
 let aeAnim=null;
@@ -639,6 +654,10 @@ $('#aereplay').onclick=()=>{if(aeAnim)aeAnim.goToAndPlay(0,true);$('#play')&&$('
 async function aeFile(c,file){const err=m=>{$('#aeerr').textContent=m};err('');let json,r;
 try{json=JSON.parse(await file.text());r=gradeLottie(c,json)}catch(e){return err('Lottie 파일이 아니에요. 에펙에서 Bodymovin으로 내보낸 .json 파일을 올려 주세요.')}
 if(r.missing.length)return err('레이어 이름을 확인해 주세요. 이 레이어가 없어요: '+r.missing.join(', '));
+const PROB={curved:n=>`'${n}' 레이어의 위치 경로가 곡선이에요. 위치 키프레임을 모두 선택하고 우클릭 → 키프레임 보간 → 공간 보간을 '선형'으로 바꾸거나, 위치에서 차원 분리를 켜 주세요.`,
+parent:n=>`'${n}' 레이어에 부모 레이어가 연결돼 있어요. 부모 연결을 풀고 이 레이어에 직접 키프레임을 넣어 주세요.`,
+precomp:n=>`'${n}' 레이어가 프리컴포지션 안에 있어요. 메인 컴포지션에 바로 두고 내보내 주세요.`};
+if(r.problems&&r.problems.length)return err(r.problems.map(x=>PROB[x.kind](x.layer)).join(' '));
 const w=$('#aeprevw');w.style.display='';$('#aename').textContent=file.name;
 if(aeAnim){aeAnim.destroy();aeAnim=null}const pv=$('#aeprev');pv.innerHTML='';
 if(window.lottie){try{aeAnim=lottie.loadAnimation({container:pv,renderer:'svg',loop:true,autoplay:true,animationData:json})}catch(e){pv.innerHTML='<p class="sub small" style="padding:16px">미리보기를 그리지 못했어요. 채점은 정상이에요.</p>'}}

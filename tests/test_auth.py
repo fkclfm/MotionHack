@@ -149,6 +149,27 @@ def test_ae_missing_layer():
     pg = page('c-eo'); upload(pg, fixture('eo', 'answer', 'a:b'))
     t = pg.inner_text('#aeerr'); assert '레이어 이름' in t and 'a' in t, t
 
+
+def tweak(cid, fn_js, name):
+    """fixture를 node로 고쳐서 저장. fn_js는 j(Lottie JSON)를 바꾸는 JS 문장."""
+    out = os.path.join(TMP, f'{cid}-{name}.json')
+    js = ("const E=require('./tests/engine');const {makeLottie}=require('./tests/lottie_fixture');"
+          f"const c=E.CH.find(x=>x.id==='{cid}');const j=makeLottie(c,E.ansV(c));{fn_js};process.stdout.write(JSON.stringify(j))")
+    open(out, 'w').write(subprocess.check_output(['node', '-e', js], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).decode()); return out
+
+def test_ae_curved_path_explained():
+    pg = page('c-bounce'); upload(pg, tweak('bounce', "j.layers[0].ks.p.k.forEach(k=>{k.to=[0,-30,0];k.ti=[0,30,0]})", 'curved'))
+    t = pg.inner_text('#aeerr'); assert '공간 보간' in t and 'b' in t, t
+    assert not state(pg).get('solved', {}).get('bounce'), 'should not be solved'
+
+def test_ae_parent_explained():
+    pg = page('c-eo'); upload(pg, tweak('eo', "j.layers[0].parent=9;j.layers.push({ty:3,nm:'Null 1',ind:9,ip:0,op:30,st:0,ks:{}})", 'parent'))
+    t = pg.inner_text('#aeerr'); assert '부모' in t, t
+
+def test_ae_precomp_explained():
+    pg = page('c-eo'); upload(pg, tweak('eo', "j.assets=[{id:'comp_0',layers:j.layers}];j.layers=[{ty:0,nm:'Pre-comp 1',refId:'comp_0',ip:0,op:30,st:0,ks:{}}]", 'precomp'))
+    t = pg.inner_text('#aeerr'); assert '프리컴' in t, t
+
 def test_ae_keep_best():
     pg = page('c-eo'); upload(pg, fixture('eo')); pg.evaluate("document.querySelector('#mc')&&document.querySelector('#mc').click()")
     pg.evaluate("location.hash='c-eo'"); pg.wait_for_timeout(400)
