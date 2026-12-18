@@ -188,6 +188,14 @@ def test_ae_preview_kept_after_close():
     assert pg.is_visible('#aeprevw'), 'preview gone after closing result'
     assert 'eo-answer' in pg.inner_text('#aename'), pg.inner_text('#aename')
 
+
+def test_home_video_hero():
+    pg = page('home')
+    assert pg.is_visible('.vhero canvas'), 'no video hero canvas'
+    assert '모션핵' in pg.inner_text('.vhero h1'), pg.inner_text('.vhero h1')
+    assert pg.evaluate("[...document.querySelectorAll('link[rel=stylesheet]')].some(l=>l.href.includes('cdn.jsdelivr.net/npm/pretendard'))"), 'pretendard not loaded'
+    click(pg, '.vhero-cta button.pri'); assert pg.evaluate('location.hash').startswith('#c-'), pg.evaluate('location.hash')
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':
