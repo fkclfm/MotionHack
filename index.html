@@ -404,11 +404,19 @@ const build=(c,V)=>c.tr(V).map(t=>({...t,f:bez(...t.b)}));
 const endOf=tr=>Math.max(...tr.map(t=>t.delay+t.dur));
 function valuesAt(tr,t){const out={};for(const k of tr){const o=out[k.e]||(out[k.e]={});if(!(k.p in o))o[k.p]=k.from;
 if(t>=k.delay){const p=k.dur?k.f(clamp((t-k.delay)/k.dur,0,1)):1;o[k.p]=k.from+(k.to-k.from)*p}}return out}
-function grade(c,V){const T=build(c,ansV(c)),U=build(c,V),E=Math.max(endOf(T),endOf(U)),rng={};
+function scoreTracks(T,userAt,E){const rng={},base=valuesAt(T,0);
 for(const k of T){const key=k.e+'.'+k.p;rng[key]=Math.max(rng[key]||0,Math.abs(k.to-k.from))}
-let s=0,n=0;for(let i=0;i<=200;i++){const t=E*i/200,a=valuesAt(T,t),b=valuesAt(U,t);
-for(const e in a)for(const p in a[e]){s+=Math.abs(a[e][p]-b[e][p])/(rng[e+'.'+p]||1);n++}}
+let s=0,n=0;for(let i=0;i<=200;i++){const t=E*i/200,a=valuesAt(T,t),b=userAt(t);
+for(const e in a)for(const p in a[e]){const u=b[e]&&b[e][p]!==undefined?b[e][p]:base[e][p];s+=Math.abs(a[e][p]-u)/(rng[e+'.'+p]||1);n++}}
 return clamp(Math.round(100-s/n*320),0,100)}
+function grade(c,V){const T=build(c,ansV(c)),U=build(c,V);return scoreTracks(T,t=>valuesAt(U,t),Math.max(endOf(T),endOf(U)))}
+const LOTTIE_PROPS=new Set(['x','y','s','sx','sy','r','o']);
+const lottieOK=c=>build(c,ansV(c)).every(t=>LOTTIE_PROPS.has(t.p));
+function gradeLottie(c,json){const ev=lottieEval(json),T=build(c,ansV(c)),base=valuesAt(T,0);
+const els=[...new Set(T.map(t=>t.e))],L=Object.fromEntries(els.map(e=>[e,ev.layer(e)])),missing=els.filter(e=>!L[e]);
+const props=e=>[...new Set(T.filter(t=>t.e===e).map(t=>t.p))];
+const userAt=t=>{const o={};for(const e of els){if(!L[e])continue;o[e]={};for(const p of props(e)){let v=L[e][p](t);if(p==='x'||p==='y'||p==='r')v+=base[e][p];o[e][p]=v}}return o};
+return {score:scoreTracks(T,userAt,Math.max(endOf(T),ev.dur)),missing}}
 /* Lottie(Bodymovin) 읽기: 키프레임 값·이징을 ms 단위 값 함수로 */
 const lArr=(v,d)=>Array.isArray(v)?(v[d]??v[0]):v;
 function lProp(pr,fr,ip){if(!pr||pr.k===undefined)return null;

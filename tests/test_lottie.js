@@ -21,6 +21,13 @@ tests.comp800_same=()=>all({w:800,h:500});
 tests.offset_lenient=()=>all({offset:[37,-12]});
 tests.sep_pos=()=>all({sepPos:true},pick(['arc','eo','toast']));
 tests.hold=()=>all({hold:true});
+tests.answer_100=()=>{const bad=elig.map(c=>[c.id,E.gradeLottie(c,makeLottie(c,E.ansV(c))).score]).filter(x=>x[1]!==100);if(bad.length)throw new Error(JSON.stringify(bad.slice(0,5)))};
+tests.start_below_90=()=>{const bad=elig.map(c=>[c.id,E.gradeLottie(c,makeLottie(c,E.startV(c))).score]).filter(x=>x[1]>=90);if(bad.length)throw new Error(JSON.stringify(bad.slice(0,5)))};
+tests.long_comp_no_dilution=()=>{for(const c of pick(['eo','toast','list2'])){const a=E.gradeLottie(c,makeLottie(c,E.startV(c))).score,b=E.gradeLottie(c,makeLottie(c,E.startV(c),{tail:5000})).score;if(a!==b)throw new Error(c.id+' '+a+' vs '+b)}};
+tests.missing_layer=()=>{const c=pick(['eo'])[0];const r=E.gradeLottie(c,makeLottie(c,E.ansV(c),{rename:{a:'b'}}));if(JSON.stringify(r.missing)!=='["a"]')throw new Error(JSON.stringify(r))};
+tests.lottie_ok_count=()=>{const n=E.CH.filter(E.lottieOK).length;if(n!==59)throw new Error(n)};
+const SNAP={"eo":0,"ei":21,"eio":40,"lin":44,"dur1":24,"dur2":64,"press":0,"expo":0,"fade":0,"fadeout":0,"m3std":0,"exitfast":0,"rot90":3,"updown":0,"hover":0,"squash":28,"bounce":0,"antic":0,"follow":3,"arc":0,"toggle":0,"tab":0,"fab":0,"skeleton":0,"accordion":0,"btn":0,"like":42,"check":14,"badge":29,"toast":0,"modal":33,"dismiss":0,"sheet":33,"page":0,"expand":0,"counter":87,"progress":0,"chart":1,"donut":65,"linechart":4,"list":21,"list2":0,"dots":0,"grid":0,"back":0,"ib":19,"popup":0,"jelly":0,"spin":5,"drop":2,"typing":3,"letters":24,"wipe":40,"tracking":67,"scaletext":75,"wordswap":19,"pingpong":0,"square":0,"kf3":0,"morph":0,"seq3":12,"tiles":0,"logomask":63,"slidename":44,"logospin":57,"drawlogo":31,"ch_title":56,"ch_app":0,"ch_logo":48};
+tests.grade_unchanged=()=>{const bad=E.CH.filter(c=>E.grade(c,E.startV(c))!==SNAP[c.id]||E.grade(c,E.ansV(c))!==100).map(c=>c.id);if(bad.length)throw new Error(bad.join(','))};
 const only=process.argv.slice(2);
 for(const [n,f] of Object.entries(tests)){if(only.length&&!only.includes(n))continue;try{f();console.log('PASS',n)}catch(e){failed++;console.log('FAIL',n,'-',e.message.slice(0,200))}}
 const n=Object.keys(tests).filter(k=>!only.length||only.includes(k)).length;console.log(`${n-failed}/${n} passed`);process.exit(failed?1:0);
