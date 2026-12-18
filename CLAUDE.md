@@ -5,7 +5,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 ## 배포 흐름
 - 빌드 단계 없음. 정적 파일 그대로 Netlify가 서빙한다.
 - `main`에 push하면 Netlify가 1분 안에 자동 배포한다. 커밋 전에 반드시 동작을 확인할 것.
-- 사이트: https://motionhack-u4hq.netlify.app (이름을 바꿨다면 여기 갱신)
+- 사이트: https://motionhacks00.netlify.app (이름을 바꿨다면 여기 갱신)
 
 ## 파일
 - `index.html` — 사이트 전체 (HTML + CSS + JS 한 파일). 번들러·프레임워크 없음.
