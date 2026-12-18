@@ -1,0 +1,24 @@
+// 테스트용 가짜 Supabase. 실제 계정·DB를 건드리지 않는다.
+(function(){
+  let cb = null, user = null;
+  const M = window.__mock = { log: [], signupOpen: false, users: {}, emit(ev, s){ cb && cb(ev, s); } };
+  const q = () => { const o = { select(){return o}, order(){return o}, eq(){return o},
+    maybeSingle(){ return Promise.resolve({data:null, error:null}); },
+    upsert(){ return Promise.resolve({error:null}); },
+    then(r){ return Promise.resolve({data:[], error:null}).then(r); } }; return o; };
+  window.supabase = { createClient(){ return { from: q, auth: {
+    onAuthStateChange(f){ cb = f; setTimeout(() => f('INITIAL_SESSION', user ? {user} : null), 10); },
+    async signInWithPassword({email, password}){ M.log.push('signIn ' + email);
+      const u = M.users[email];
+      if (!u || u.password !== password) return {error:{message:'Invalid login credentials'}};
+      if (!u.confirmed) return {error:{message:'Email not confirmed'}};
+      user = {id:'u-' + email, email}; cb('SIGNED_IN', {user}); return {error:null}; },
+    async signUp({email, password}){ M.log.push('signUp ' + email);
+      if (!M.signupOpen) return {data:{}, error:{message:'Signups not allowed for this instance'}};
+      M.users[email] = {password, confirmed:false}; return {data:{user:{id:'n', email}, session:null}, error:null}; },
+    async resetPasswordForEmail(e){ M.log.push('reset ' + e); return {error:null}; },
+    async updateUser(){ M.log.push('updateUser'); return {error:null}; },
+    async signOut(){ M.log.push('signOut'); user = null; cb('SIGNED_OUT', null); }
+  } }; } };
+  window.__login = (email) => { user = {id:'u-' + email, email}; cb && cb('SIGNED_IN', {user}); };
+})();
