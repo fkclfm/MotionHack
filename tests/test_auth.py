@@ -107,6 +107,22 @@ def test_signup_existing_email():
     fill_signup(pg, '종완', 'me@x.com', 'goodpass1', 'goodpass1')
     assert pg.inner_text('#serr') == '이미 가입된 이메일이에요. 로그인해 주세요.', pg.inner_text('#serr')
 
+def test_ae_rules_eo():
+    pg = page('c-eo'); t = pg.inner_text('#ae')
+    assert '에펙으로 풀기' in t and 'Position X' in t and '+280' in t, t[:300]
+    assert '레이어 이름' in t and ' a' in t, t[:300]
+    assert '0.58' not in t, 'answer curve leaked'
+
+def test_ae_rules_btn_fixed():
+    pg = page('c-btn'); t = pg.inner_text('#ae')
+    assert '90ms' in t and '0.2, 0, 0, 1' in t, t[:400]
+    assert '1.56' not in t, 'answer curve leaked'
+
+def test_ae_unsupported():
+    pg = page('c-check'); t = pg.inner_text('#ae')
+    assert '다음 업데이트' in t, t
+    assert not pg.query_selector('#aefile')
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':

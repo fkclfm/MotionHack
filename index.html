@@ -582,13 +582,13 @@ app.innerHTML=`<a href="#challenges" class="sub" style="font-weight:600">← 챌
 <h1 style="margin-top:12px">${c.t}</h1><p class="sub" style="margin-top:8px">${c.x}</p><p style="margin-top:10px;font-size:15px"><b style="color:var(--blue)">이 문제로 배우는 것</b> · ${c.learn}</p>
 <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px;justify-content:space-between"><div style="display:flex;gap:6px;align-items:center">${sv.map(s=>`<div class="av" title="${s.b.n}" style="background:${s.b.col};width:30px;height:30px;font-size:13px;border-radius:10px">${s.b.n[0]}</div>`).join('')}<span class="sub small" style="margin-left:4px">AI ${sv.length}명 해결${sv[0]?' · First Blood '+sv[0].b.n:''}</span></div>
 <div class="hint"><button id="h1" ${h>=1?'disabled':''}>${h>=1?msTxt:'힌트 1 · 시간 값 보기'}</button><button id="h2" ${h>=2?'disabled':''}>${h>=2?'곡선 공개됨':'힌트 2 · 곡선 보기'}</button></div></div>
-<p class="sub small" style="margin-top:8px">힌트를 하나 쓸 때마다 첫 클리어 XP가 30%씩 줄어요.</p></div><div id="bench"></div>`;
+<p class="sub small" style="margin-top:8px">힌트를 하나 쓸 때마다 첫 클리어 XP가 30%씩 줄어요.</p></div><div id="bench"></div><div class="card" id="ae" style="margin-top:16px"></div>`;
 const hint=n=>{if((S.hints[c.id]||0)>=n)return;S.hints[c.id]=n;save();vChallenge(id)};
 $('#h1').onclick=()=>hint(1);$('#h2').onclick=()=>hint(2);
 bench($('#bench'),c,{ghost:h>=2,label:'제출하기',onSubmit:sc=>{const first=!S.solved[c.id];const pass=sc>=90;let xp,up;
 if(pass){const mul=1-.3*(S.hints[c.id]||0);if(first){xp=Math.round(pts(c)*mul);S.solved[c.id]={score:sc,at:Date.now()}}else{S.solved[c.id].score=Math.max(S.solved[c.id].score,sc);xp=10}up=addXp(xp)}else{xp=5;up=addXp(5)}save();
 result(sc,pass?'클리어!':'조금만 더',pass?(first?'첫 해결이에요. 랭킹 점수에 반영됐어요.':'이미 푼 문제예요. 연습 XP를 받았어요.'):'90% 이상이면 클리어예요. 0.5배속으로 목표와 내 답안의 시작과 끝을 비교해 보세요.',xp,up,pass?CH.find(x=>!S.solved[x.id]):null,
-pass?`<p class="small sub" style="margin-top:10px">정답: ${c.ctl.map(x=>x.lb+' '+(x.k==='curve'?'('+fmtB(x.ans)+')':x.ans+'ms')).join(' · ')}</p>`:'')}})}
+pass?`<p class="small sub" style="margin-top:10px">정답: ${c.ctl.map(x=>x.lb+' '+(x.k==='curve'?'('+fmtB(x.ans)+')':x.ans+'ms')).join(' · ')}</p>`:'')}});aePanel(c,$('#st1'))}
 
 function result(sc,title,msg,xp,up,next,extra=''){const Cc=2*Math.PI*56;
 modal(`<div class="ring"><svg width="132" height="132"><circle cx="66" cy="66" r="56" stroke="var(--fill)" stroke-width="12" fill="none"/><circle id="rg" cx="66" cy="66" r="56" stroke="${sc>=90?'var(--blue)':'var(--red)'}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${Cc}" stroke-dashoffset="${Cc}" style="transition:stroke-dashoffset 1s cubic-bezier(.16,1,.3,1)"/></svg><b id="rn">0%</b></div>
@@ -598,6 +598,31 @@ ${xp?`<p style="margin-top:14px;font-weight:700;color:var(--blue)">+${xp} XP · 
 requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=$('#rg');if(r)r.style.strokeDashoffset=Cc*(1-sc/100)}));
 const st=performance.now(),f=bez(.16,1,.3,1),tick=n=>{const p=clamp((n-st)/1000,0,1);const el=$('#rn');if(!el)return;el.textContent=Math.round(f(p)*sc)+'%';if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick);
 $('#mc').onclick=()=>{closeModal();render()};if(next)$('#mn').onclick=()=>{closeModal();location.hash='c-'+next.id}}
+
+
+/* ---------- 에펙 규칙 ---------- */
+const AE_NAME={x:'Position X',y:'Position Y',s:'Scale',sx:'Scale 가로',sy:'Scale 세로',r:'Rotation',o:'Opacity'};
+const anchorLabel=(px,py)=>{const r=v=>Math.round(v);const k=r(px)+','+r(py);return {'50,50':'가운데','50,100':'아래 가운데','0,50':'왼쪽 가운데','0,0':'왼쪽 위','50,0':'위 가운데'}[k]||`가로 ${r(px)}% · 세로 ${r(py)}%`};
+function aeRules(c,stageEl){const T=build(c,ansV(c)),U=build(c,startV(c)),base=valuesAt(T,0),sr=stageEl.getBoundingClientRect(),k=sr.width/400;
+const els=[...new Set(T.map(t=>t.e))];
+const val=(p,v,e)=>p==='x'||p==='y'?Math.round(v-base[e][p]):p==='r'?Math.round(v):Math.round(v*1000)/10;
+return {comp:{w:400,h:250},layers:els.map(e=>{const el=stageEl.querySelector(`[data-e="${e}"]`);let anchor='가운데',pos=[200,125];
+if(el){const tf=el.style.transform;el.style.transform='none';const r=el.getBoundingClientRect(),cs=getComputedStyle(el),[ox,oy]=cs.transformOrigin.split(' ').map(parseFloat);el.style.transform=tf;
+if(r.width&&r.height){anchor=anchorLabel(ox/r.width*100,oy/r.height*100);pos=[Math.round((r.left-sr.left+ox)/k),Math.round((r.top-sr.top+oy)/k)]}}
+const props=T.map((t,i)=>({t,u:U[i]})).filter(x=>x.t.e===e).map(({t,u})=>{const fixed=!!u&&t.delay===u.delay&&t.dur===u.dur&&t.from===u.from&&t.to===u.to&&t.b.join()===u.b.join();
+return {prop:AE_NAME[t.p],p:t.p,from:val(t.p,t.from,e),to:val(t.p,t.to,e),fixed,delay:fixed?Math.round(t.delay):null,dur:fixed?Math.round(t.dur):null,curve:fixed?fmtB(t.b):null}});
+return {name:e,anchor,pos,props,sep:T.some(t=>t.e===e&&t.p==='x')&&T.some(t=>t.e===e&&t.p==='y')}})}}
+const unit=p=>p==='x'||p==='y'?'px':p==='r'?'°':'%';
+const sgn=(p,v)=>(p==='x'||p==='y')&&v>0?'+'+v:''+v;
+function aePanel(c,stageEl){const box=$('#ae');if(!box)return;
+if(!lottieOK(c)){box.innerHTML=`<h2>에펙으로 풀기</h2><p class="sub" style="margin-top:8px">이 문제는 선 그리기·숫자·마스크처럼 레이어 속 효과를 써서, 다음 업데이트에서 에펙 제출을 지원해요.</p>`;return}
+const R=aeRules(c,stageEl);
+box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2>에펙으로 풀기</h2><span class="chip" style="background:var(--bw);color:var(--blue)">에펙 인증 시 점수 +50%</span></div>
+<p class="sub" style="margin-top:8px">에펙에서 같은 모션을 만들고 Bodymovin으로 내보낸 .json 파일을 올려 주세요. 위치·회전은 얼마나 움직였는지만 보니까 시작 위치는 대충 맞춰도 돼요.</p>
+<div style="background:var(--fill);border-radius:14px;padding:14px 16px;margin-top:14px" class="small"><b>컴포지션</b> 400 × 250 (다른 크기도 비율로 환산돼요) · 프레임레이트 자유 · 0프레임부터 시작</div>
+${R.layers.map(L=>`<div style="margin-top:14px"><p><b>레이어 이름</b> <code style="background:var(--fill);padding:2px 8px;border-radius:6px;font-weight:700">${L.name}</code> <span class="sub small">· 앵커 ${L.anchor} · 시작 위치 (${L.pos[0]}, ${L.pos[1]})${L.sep?' · 위치 차원 분리(Separate Dimensions) 켜기':''}</span></p>
+<table style="margin-top:6px"><thead><tr><th>속성</th><th>시작 → 끝</th><th>타이밍</th></tr></thead><tbody>${L.props.map(q=>`<tr><td>${q.prop}</td><td>${sgn(q.p,q.from)}${unit(q.p)} → ${sgn(q.p,q.to)}${unit(q.p)}</td><td class="small">${q.fixed?`${q.delay}ms부터 ${q.dur}ms · cubic-bezier(${q.curve}) <span class="sub">(고정)</span>`:'<span class="ok">직접 맞혀요</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+<div id="aeup"></div>`}
 
 /* ---------- workbench ---------- */
 function bench(el,c,o){const V=startV(c),A=ansV(c);let UT=build(c,V);const TT=build(c,A);
