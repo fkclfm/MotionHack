@@ -196,6 +196,14 @@ def test_home_video_hero():
     assert pg.evaluate("[...document.querySelectorAll('link[rel=stylesheet]')].some(l=>l.href.includes('cdn.jsdelivr.net/npm/pretendard'))"), 'pretendard not loaded'
     click(pg, '.vhero-cta button.pri'); assert pg.evaluate('location.hash').startswith('#c-'), pg.evaluate('location.hash')
 
+
+def test_auth_pages_video_side():
+    for h, t in (('login', '로그인'), ('signup', '회원가입')):
+        pg = page(h)
+        assert pg.is_visible('.authv canvas'), h + ' no video side'
+        assert pg.is_visible('.authv .card.auth'), h + ' no form card'
+        assert t in pg.inner_text('.authv .card.auth h1'), pg.inner_text('.authv .card.auth h1')
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':

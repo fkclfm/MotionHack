@@ -807,10 +807,10 @@ if(res.error||!res.data?.length){toast(res.error?'삭제하지 못했어요: '+r
 let afterLogin='me';
 const authOff=()=>`<div class="card auth"><h1>로그인</h1><p class="sub" style="margin-top:10px">Supabase가 설정되지 않아서 로그인 없이 이 브라우저에만 저장돼요.</p><p style="margin-top:16px"><a href="#home" class="ok">홈으로</a></p></div>`;
 function vLogin(){if(!sb){app.innerHTML=authOff();return}if(sbUser){location.replace('#me');return}
-app.innerHTML=`<div class="card auth"><h1>로그인</h1><p class="sub" style="margin-top:8px">로그인하면 어느 컴퓨터에서든 기록이 이어져요.</p>
+app.innerHTML=`<div class="authv"><div class="vbox"><canvas id="hcv" aria-hidden="true"></canvas><h1>다시 만나서<br>반가워요</h1></div><div class="card auth"><h1>로그인</h1><p class="sub" style="margin-top:8px">로그인하면 어느 컴퓨터에서든 기록이 이어져요.</p>
 <form id="lf"><input id="lem" type="email" required autocomplete="email" placeholder="이메일" aria-label="이메일"><input id="lpw" type="password" required autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호">
 <p id="lerr" class="err"></p><button class="pri" id="lgb" style="min-height:52px;font-size:17px">로그인</button></form>
-<div class="alt"><button id="fg" type="button">비밀번호를 잊었나요?</button><a href="#signup">계정이 없나요? 회원가입</a></div></div>`;
+<div class="alt"><button id="fg" type="button">비밀번호를 잊었나요?</button><a href="#signup">계정이 없나요? 회원가입</a></div></div></div>`;runHero();
 $('#lf').onsubmit=async e=>{e.preventDefault();$('#lerr').textContent='';$('#lgb').disabled=true;
 const {error}=await sb.auth.signInWithPassword({email:$('#lem').value.trim(),password:$('#lpw').value});if($('#lgb'))$('#lgb').disabled=false;
 if(error){$('#lerr').textContent=/not confirmed/i.test(error.message)?'메일함에서 인증을 먼저 완료해 주세요.':/invalid/i.test(error.message)?'이메일이나 비밀번호가 맞지 않아요.':'로그인하지 못했어요: '+error.message;return}
@@ -819,11 +819,11 @@ $('#fg').onclick=async()=>{const em=$('#lem').value.trim();if(!em){$('#lerr').te
 const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
 toast(error?'메일을 보내지 못했어요: '+error.message:'메일함에서 비밀번호 설정 링크를 눌러 주세요')}}
 function vSignup(){if(!sb){app.innerHTML=authOff().replace('<h1>로그인</h1>','<h1>회원가입</h1>');return}if(sbUser){location.replace('#me');return}
-app.innerHTML=`<div class="card auth"><h1>회원가입</h1><p class="sub" style="margin-top:8px">가입하면 기록이 계정에 저장돼요.</p>
+app.innerHTML=`<div class="authv"><div class="vbox"><canvas id="hcv" aria-hidden="true"></canvas><h1>모션 감각,<br>오늘부터 쌓아요</h1></div><div class="card auth"><h1>회원가입</h1><p class="sub" style="margin-top:8px">가입하면 기록이 계정에 저장돼요.</p>
 <form id="sf"><input id="snm" maxlength="12" required placeholder="닉네임" aria-label="닉네임" value="${esc(S.name==='나'?'':S.name)}"><input id="sem" type="email" required autocomplete="email" placeholder="이메일" aria-label="이메일">
 <input id="spw" type="password" required autocomplete="new-password" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호"><input id="spw2" type="password" required autocomplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인">
 <p id="serr" class="err"></p><button class="pri" id="sgb" style="min-height:52px;font-size:17px">가입하기</button></form>
-<div class="alt"><span></span><a href="#login">이미 계정이 있나요? 로그인</a></div></div>`;
+<div class="alt"><span></span><a href="#login">이미 계정이 있나요? 로그인</a></div></div></div>`;runHero();
 $('#sf').onsubmit=async e=>{e.preventDefault();const err=m=>$('#serr').textContent=m,pw=$('#spw').value;err('');
 if(pw.length<8)return err('비밀번호는 8자 이상이어야 해요.');if(pw!==$('#spw2').value)return err('두 비밀번호가 달라요.');
 $('#sgb').disabled=true;const em=$('#sem').value.trim(),nm=$('#snm').value.trim();
@@ -841,7 +841,7 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 밝은 톤, 더 큰 제목</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
@@ -872,6 +872,11 @@ h1{font-weight:800;letter-spacing:-.035em}h2{letter-spacing:-.03em}
 .vhero>p{margin:36px auto 0;max-width:36em;font-size:clamp(16px,1.5vw,19px)}
 .vhero-cta{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}.vhero-cta button{min-height:56px;padding:0 26px;border-radius:16px;font-size:17px}
 @media(max-width:820px){.vbox{height:64vh;border-radius:24px}}
+.authv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;max-width:1080px;margin:8px auto 0}
+.authv .vbox{height:auto;min-height:560px}.authv .vbox h1{font-size:clamp(36px,4.4vw,56px);text-align:center}
+.authv .card.auth{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;padding:48px 40px}
+.authv .auth input{background:var(--bg);border-color:transparent;height:54px;border-radius:14px}
+@media(max-width:820px){.authv{grid-template-columns:minmax(0,1fr)}.authv .vbox{min-height:220px}.authv .card.auth{padding:32px 24px}}
 </style>
 </body>
 </html>
