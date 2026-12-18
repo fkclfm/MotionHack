@@ -1,0 +1,42 @@
+# 모션핵 (MotionHack)
+
+AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 사이트. 드림핵식 워게임·랭킹 구조, 토스처럼 깔끔한 UI.
+
+## 배포 흐름
+- 빌드 단계 없음. 정적 파일 그대로 Netlify가 서빙한다.
+- `main`에 push하면 Netlify가 1분 안에 자동 배포한다. 커밋 전에 반드시 동작을 확인할 것.
+- 사이트: https://motionhack-u4hq.netlify.app (이름을 바꿨다면 여기 갱신)
+
+## 파일
+- `index.html` — 사이트 전체 (HTML + CSS + JS 한 파일). 번들러·프레임워크 없음.
+- `config.js` — Supabase URL과 anon 키 (`window.MH_CONFIG`). anon 키는 공개용이라 커밋해도 됨. **service_role 키는 절대 넣지 말 것.**
+
+## index.html 구조 (스크립트 안, 위에서부터)
+- `CH` — 챌린지 배열. `C(id, 제목, 분야, 레벨, 장면키, 설명, 조절값[], V=>트랙[])`
+  - 조절값: `cv(정답곡선, 라벨)`, `Dm(ms)` 시간, `Sg(ms)` 스태거, `Lg(ms)` 지연
+  - 트랙: `tk(요소, 속성, from, to, delay, dur, 곡선)`. 속성은 x, y, s, sx, sy, r(도), o(투명도), c(클립 0~1), n(숫자), a(도넛 호 0~1)
+  - 무대 좌표는 400×250 단위
+- `PATHS` — 학습 경로와 강의. 각 강의의 `demo`는 CH의 id
+- `REFS` — 레퍼런스 패턴 기본값 (Supabase 미연결 시 대체용)
+- `TOKENS` — 디자인 시스템 이징 토큰
+- `SC` — 장면(무대) HTML. 움직이는 요소에는 `data-e="이름"`
+- 엔진: `valuesAt`, `grade`(일치율 0~100, 90 이상 통과), `player`, `bench`, `curveEd`
+- 상태 `S`는 localStorage `motionlab` 키 + Supabase `progress` 테이블에 동기화. **키 이름과 필드 구조는 바꾸지 말 것** (기존 기록이 깨짐)
+- 라우팅은 location.hash (`#home`, `#c-<id>`, `#p-<n>`, `#refs` 등)
+
+## Supabase
+- 프로젝트 ref: `nltoixooglaqudmhieof`
+- `progress` — 사용자별 기록 (RLS: 본인만)
+- `motion_refs` — 레퍼런스 DB (RLS: 누구나 읽기, 관리자 이메일만 쓰기)
+- 테이블 구조를 바꾸면 SQL을 별도로 안내할 것 (Supabase SQL Editor에서 사용자가 직접 실행)
+
+## 새 챌린지 추가 체크리스트
+1. 필요하면 `SC`에 장면 추가
+2. `CH`에 항목 추가 (id는 고유, 기존 id 변경 금지)
+3. 정답값으로 채점하면 100, 시작값(startV)으로는 90 미만인지 확인
+4. 관련 `PATHS` 강의나 `REFS`에 연결
+5. 브라우저에서 해당 `#c-<id>` 페이지를 열어 목표/내 답안 무대가 정상인지 확인
+
+## 스타일
+- 한국어, 토스 톤의 해요체. 흰 바탕, 파란 포인트 `#3182f6`, Pretendard 글꼴
+- 사용자 입력이나 DB에서 온 문자열은 `esc()`로 이스케이프
