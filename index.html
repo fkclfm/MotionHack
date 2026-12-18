@@ -718,6 +718,19 @@ const to=afterLogin;afterLogin='me';toast('로그인했어요');location.hash=to
 $('#fg').onclick=async()=>{const em=$('#lem').value.trim();if(!em){$('#lerr').textContent='이메일을 먼저 적어 주세요.';$('#lem').focus();return}
 const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
 toast(error?'메일을 보내지 못했어요: '+error.message:'메일함에서 비밀번호 설정 링크를 눌러 주세요')}}
+function vSignup(){if(!sb){app.innerHTML=authOff().replace('<h1>로그인</h1>','<h1>회원가입</h1>');return}if(sbUser){location.hash='me';return}
+app.innerHTML=`<div class="card auth"><h1>회원가입</h1><p class="sub" style="margin-top:8px">가입하면 기록이 계정에 저장돼요.</p>
+<form id="sf"><input id="snm" maxlength="12" required placeholder="닉네임" aria-label="닉네임" value="${esc(S.name==='나'?'':S.name)}"><input id="sem" type="email" required autocomplete="email" placeholder="이메일" aria-label="이메일">
+<input id="spw" type="password" required autocomplete="new-password" placeholder="비밀번호 (8자 이상)" aria-label="비밀번호"><input id="spw2" type="password" required autocomplete="new-password" placeholder="비밀번호 확인" aria-label="비밀번호 확인">
+<p id="serr" class="err"></p><button class="pri" id="sgb" style="min-height:52px;font-size:17px">가입하기</button></form>
+<div class="alt"><span></span><a href="#login">이미 계정이 있나요? 로그인</a></div></div>`;
+$('#sf').onsubmit=async e=>{e.preventDefault();const err=m=>$('#serr').textContent=m,pw=$('#spw').value;err('');
+if(pw.length<8)return err('비밀번호는 8자 이상이어야 해요.');if(pw!==$('#spw2').value)return err('두 비밀번호가 달라요.');
+$('#sgb').disabled=true;const em=$('#sem').value.trim(),nm=$('#snm').value.trim();
+const {error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if($('#sgb'))$('#sgb').disabled=false;
+if(error)return err(/not allowed|disabled/i.test(error.message)?'지금은 가입을 받지 않아요.':/already/i.test(error.message)?'이미 가입된 이메일이에요. 로그인해 주세요.':'가입하지 못했어요: '+error.message);
+if(nm){S.name=nm;save()}
+app.innerHTML=`<div class="card auth" style="text-align:center"><h1>거의 다 됐어요</h1><p class="sub" style="margin-top:10px"><b></b>로 인증 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해 주세요.</p><p style="margin-top:20px"><a href="#login" class="ok">로그인하러 가기</a></p></div>`;app.querySelector('.auth b').textContent=em}}
 
 /* ---------- me ---------- */
 function vMe(){const days=new Set(S.days),cells=[];for(let i=27;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);cells.push(days.has(ymd(d)))}
@@ -739,7 +752,7 @@ if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을
 const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')?'learn':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
 if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));
-else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe,login:vLogin}[r]||vHome)();chip()}
+else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe,login:vLogin,signup:vSignup}[r]||vHome)();chip()}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
 render();initDb();

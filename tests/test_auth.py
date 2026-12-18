@@ -12,6 +12,7 @@ def page(hash='home', configured=True, setup=''):
     path = os.path.join(TMP, f'p{configured}.html')
     build_mock_page(path, configured)
     pg = _browser.new_page(viewport={'width': 1100, 'height': 900})
+    pg.set_default_timeout(4000)
     pg.on('pageerror', lambda e: ERRORS.append(str(e)))
     pg.route('**/*', lambda r: r.abort() if ('jsdelivr' in r.request.url or 'google' in r.request.url) else r.continue_())
     if setup: pg.add_init_script(f"window.addEventListener('DOMContentLoaded',()=>{{ {setup} }})")
@@ -66,6 +67,28 @@ def test_header_login_button():
     assert pg.query_selector('#hdrlogin'), 'no header login button'
     pg.evaluate("__login('me@x.com')"); pg.wait_for_timeout(300)
     assert not pg.query_selector('#hdrlogin'), 'button still shown after login'
+
+def fill_signup(pg, name, email, pw, pw2):
+    pg.fill('#snm', name); pg.fill('#sem', email); pg.fill('#spw', pw); pg.fill('#spw2', pw2); click(pg, '#sgb')
+
+def test_signup_closed():
+    pg = page('signup'); fill_signup(pg, '종완', 'new@x.com', 'goodpass1', 'goodpass1')
+    assert pg.inner_text('#serr') == '지금은 가입을 받지 않아요.', pg.inner_text('#serr')
+
+def test_signup_mismatch():
+    pg = page('signup', setup="window.__mock.signupOpen=true;"); fill_signup(pg, '종완', 'new@x.com', 'goodpass1', 'goodpass2')
+    assert pg.inner_text('#serr') == '두 비밀번호가 달라요.', pg.inner_text('#serr')
+    assert not any(l.startswith('signUp') for l in pg.evaluate('__mock.log'))
+
+def test_signup_short():
+    pg = page('signup', setup="window.__mock.signupOpen=true;"); fill_signup(pg, '종완', 'new@x.com', 'short12', 'short12')
+    assert pg.inner_text('#serr') == '비밀번호는 8자 이상이어야 해요.', pg.inner_text('#serr')
+    assert not any(l.startswith('signUp') for l in pg.evaluate('__mock.log'))
+
+def test_signup_ok():
+    pg = page('signup', setup="window.__mock.signupOpen=true;"); fill_signup(pg, '종완', 'new@x.com', 'goodpass1', 'goodpass1')
+    assert '인증 메일을 보냈어요' in pg.inner_text('#app'), pg.inner_text('#app')[:200]
+    assert pg.evaluate("JSON.parse(localStorage.getItem('motionlab')).name") == '종완'
 
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
