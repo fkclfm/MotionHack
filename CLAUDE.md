@@ -9,7 +9,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 
 ## 파일
 - `index.html` — 사이트 전체 (HTML + CSS + JS 한 파일). 번들러·프레임워크 없음.
-- `tests/` — 테스트 (가짜 Supabase `mock_supabase.js`, 페이지 빌더, 브라우저 테스트, 채점 검사)
+- `tests/` — 테스트 (가짜 Supabase `mock_supabase.js`, 페이지 빌더, 브라우저 테스트, 채점 검사, `engine.js` 엔진 로더, `lottie_fixture.js` 정답→Lottie 변환기)
 - `config.js` — Supabase URL과 anon 키 (`window.MH_CONFIG`). anon 키는 공개용이라 커밋해도 됨. **service_role 키는 절대 넣지 말 것.**
 
 ## index.html 구조 (스크립트 안, 위에서부터)
@@ -23,7 +23,9 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `REFS` — 레퍼런스 패턴 기본값 (Supabase 미연결 시 대체용)
 - `TOKENS` — 디자인 시스템 이징 토큰
 - `SC` — 장면(무대) HTML. 움직이는 요소에는 `data-e="이름"`
-- 엔진: `valuesAt`, `grade`(일치율 0~100, 90 이상 통과), `player`, `bench`, `curveEd`
+- 엔진: `valuesAt`, `scoreTracks`(공통 채점), `grade`(일치율 0~100, 90 이상 통과), `player`, `bench`, `curveEd`
+- Lottie: `lottieEval`(Bodymovin 키프레임→값 함수, 위치·회전은 첫 값 기준 변화량), `gradeLottie`, `lottieOK`(x,y,s,sx,sy,r,o만 쓰는 문제), `aeRules`·`aePanel`·`aeUpload`(문제 화면 에펙 탭). `S.ae`에 에펙 인증 기록, 보너스는 점수 × 0.5
+- lottie-web 5.12.2는 jsDelivr npm 경로에서 불러옴 (미리보기 전용, 채점과 무관)
 - 상태 `S`는 localStorage `motionlab` 키 + Supabase `progress` 테이블에 동기화. **키 이름과 필드 구조는 바꾸지 말 것** (기존 기록이 깨짐)
 - 라우팅은 location.hash (`#home`, `#c-<id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
 - 회원가입 허용 여부는 Supabase 대시보드의 Allow new users to sign up으로만 제어 (현재 꺼짐)
@@ -32,7 +34,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - 프로젝트 ref: `nltoixooglaqudmhieof`
 - `progress` — 사용자별 기록 (RLS: 본인만)
 - `motion_refs` — 레퍼런스 DB (RLS: 누구나 읽기, 관리자 이메일만 쓰기)
-- 테이블 구조를 바꾸면 SQL을 별도로 안내할 것 (Supabase SQL Editor에서 사용자가 직접 실행)
+- `submissions` — Lottie 제출 기록 (RLS: 본인만 읽기·저장, anon 권한 없음)
+- Supabase MCP 커넥터가 연결돼 있으면 테이블 변경은 MCP로 직접 하고 `get_advisors`로 보안 점검. 없으면 SQL을 사용자에게 안내
 
 ## 새 챌린지 추가 체크리스트
 1. 필요하면 `SC`에 장면 추가
@@ -45,7 +48,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - 기능을 만들거나 고칠 때는 Superpowers 절차를 따른다: brainstorming → writing-plans → 테스트 먼저(TDD) → verification-before-completion
 - 커밋 전에 반드시 둘 다 실행해서 통과를 확인한다
   - `node tests/test_challenges.js` — 모든 챌린지 채점 검사
-  - `python3 tests/test_auth.py` — 로그인·회원가입 브라우저 테스트 (가짜 Supabase 사용, 실제 계정 안 건드림)
+  - `node tests/test_lottie.js` — Lottie 읽기·채점 테스트 (59문제 정답 100점, 오답 90 미만, fps·크기·위치 차이 무관)
+  - `python3 tests/test_auth.py` — 로그인·회원가입·에펙 제출 브라우저 테스트 (가짜 Supabase 사용, 실제 계정 안 건드림)
 - 새 화면·흐름을 만들면 `tests/test_auth.py`처럼 브라우저 테스트를 먼저 추가한다
 
 ## 커밋 메시지 규칙

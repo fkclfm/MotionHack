@@ -123,6 +123,50 @@ def test_ae_unsupported():
     assert '다음 업데이트' in t, t
     assert not pg.query_selector('#aefile')
 
+import subprocess, json as _json
+def fixture(cid, which='answer', rename=None):
+    out = os.path.join(TMP, f'{cid}-{which}-{rename or ""}.json'.replace(':','_'))
+    args = ['node', os.path.join(os.path.dirname(__file__), 'lottie_fixture.js'), cid, which] + ([rename] if rename else [])
+    open(out, 'w').write(subprocess.check_output(args).decode()); return out
+
+def upload(pg, path):
+    pg.set_input_files('#aefile', path); pg.wait_for_timeout(700)
+
+def state(pg): return pg.evaluate("JSON.parse(localStorage.getItem('motionlab')||'{}')")
+
+def test_ae_pass_counts_solved():
+    pg = page('c-eo'); upload(pg, fixture('eo'))
+    st = state(pg)
+    assert st.get('solved', {}).get('eo'), st
+    assert st.get('ae', {}).get('eo', {}).get('score') == 100, st.get('ae')
+    assert '15점' in pg.inner_text('#mechip'), pg.inner_text('#mechip')
+
+def test_ae_not_json():
+    pg = page('c-eo'); bad = os.path.join(TMP, 'bad.json'); open(bad, 'w').write('hello')
+    upload(pg, bad); assert 'Lottie 파일이 아니에요' in pg.inner_text('#aeerr'), pg.inner_text('#aeerr')
+
+def test_ae_missing_layer():
+    pg = page('c-eo'); upload(pg, fixture('eo', 'answer', 'a:b'))
+    t = pg.inner_text('#aeerr'); assert '레이어 이름' in t and 'a' in t, t
+
+def test_ae_keep_best():
+    pg = page('c-eo'); upload(pg, fixture('eo')); pg.evaluate("document.querySelector('#mc')&&document.querySelector('#mc').click()")
+    pg.evaluate("location.hash='c-eo'"); pg.wait_for_timeout(400)
+    upload(pg, fixture('eo', 'start'))
+    assert state(pg)['ae']['eo']['score'] == 100, state(pg)['ae']
+
+def test_ae_submission_logged():
+    pg = page('c-eo', setup=USER); pg.evaluate("__login('me@x.com')"); pg.wait_for_timeout(300)
+    pg.evaluate("location.hash='c-eo'"); pg.wait_for_timeout(400)
+    upload(pg, fixture('eo'))
+    assert any(l.startswith('insert submissions eo') for l in pg.evaluate('__mock.log')), pg.evaluate('__mock.log')
+
+def test_ae_preview_kept_after_close():
+    pg = page('c-eo'); upload(pg, fixture('eo'))
+    click(pg, '#mc')
+    assert pg.is_visible('#aeprevw'), 'preview gone after closing result'
+    assert 'eo-answer' in pg.inner_text('#aename'), pg.inner_text('#aename')
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':
