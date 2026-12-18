@@ -90,6 +90,12 @@ def test_signup_ok():
     assert '인증 메일을 보냈어요' in pg.inner_text('#app'), pg.inner_text('#app')[:200]
     assert pg.evaluate("JSON.parse(localStorage.getItem('motionlab')).name") == '종완'
 
+def test_me_logged_out_links():
+    pg = page('me')
+    assert not pg.query_selector('#acct #lf'), 'login form still inside 내 정보'
+    assert pg.query_selector('#acct a[href="#login"]'), 'no login link'
+    assert pg.query_selector('#acct a[href="#signup"]'), 'no signup link'
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':

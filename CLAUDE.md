@@ -9,6 +9,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 
 ## 파일
 - `index.html` — 사이트 전체 (HTML + CSS + JS 한 파일). 번들러·프레임워크 없음.
+- `tests/` — 테스트 (가짜 Supabase `mock_supabase.js`, 페이지 빌더, 브라우저 테스트, 채점 검사)
 - `config.js` — Supabase URL과 anon 키 (`window.MH_CONFIG`). anon 키는 공개용이라 커밋해도 됨. **service_role 키는 절대 넣지 말 것.**
 
 ## index.html 구조 (스크립트 안, 위에서부터)
@@ -24,7 +25,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `SC` — 장면(무대) HTML. 움직이는 요소에는 `data-e="이름"`
 - 엔진: `valuesAt`, `grade`(일치율 0~100, 90 이상 통과), `player`, `bench`, `curveEd`
 - 상태 `S`는 localStorage `motionlab` 키 + Supabase `progress` 테이블에 동기화. **키 이름과 필드 구조는 바꾸지 말 것** (기존 기록이 깨짐)
-- 라우팅은 location.hash (`#home`, `#c-<id>`, `#p-<n>`, `#refs` 등)
+- 라우팅은 location.hash (`#home`, `#c-<id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
+- 회원가입 허용 여부는 Supabase 대시보드의 Allow new users to sign up으로만 제어 (현재 꺼짐)
 
 ## Supabase
 - 프로젝트 ref: `nltoixooglaqudmhieof`
@@ -38,6 +40,13 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 3. 정답값으로 채점하면 100, 시작값(startV)으로는 90 미만인지 확인 (node로 grade 함수 돌려서 확인)
 4. 관련 `PATHS` 강의나 `REFS`에 연결
 5. 브라우저에서 해당 `#c-<id>` 페이지를 열어 목표/내 답안 무대가 정상인지 확인
+
+## 검증 규칙 (매 패치 필수)
+- 기능을 만들거나 고칠 때는 Superpowers 절차를 따른다: brainstorming → writing-plans → 테스트 먼저(TDD) → verification-before-completion
+- 커밋 전에 반드시 둘 다 실행해서 통과를 확인한다
+  - `node tests/test_challenges.js` — 모든 챌린지 채점 검사
+  - `python3 tests/test_auth.py` — 로그인·회원가입 브라우저 테스트 (가짜 Supabase 사용, 실제 계정 안 건드림)
+- 새 화면·흐름을 만들면 `tests/test_auth.py`처럼 브라우저 테스트를 먼저 추가한다
 
 ## 커밋 메시지 규칙
 - 첫 줄: `[패치노트 0.02v]` 형식 (`VERSION` 값 + v)
