@@ -204,6 +204,44 @@ def test_auth_pages_video_side():
         assert pg.is_visible('.authv .card.auth'), h + ' no form card'
         assert t in pg.inner_text('.authv .card.auth h1'), pg.inner_text('.authv .card.auth h1')
 
+
+def test_learn_lists_ae_lessons():
+    pg = page('learn')
+    assert pg.locator('.les').count() == 12, pg.locator('.les').count()
+    assert pg.locator('a[href="#p-0"]').count() == 1, 'theory path link lost'
+    pg.locator('.les').first.click(); pg.wait_for_timeout(300)
+    assert h(pg).startswith('l-'), h(pg)
+
+def test_every_lesson_opens():
+    pg = page('learn')
+    for hr in pg.evaluate("[...document.querySelectorAll('.les')].map(a=>a.getAttribute('href').slice(1))"):
+        pg.evaluate(f"location.hash='{hr}'"); pg.wait_for_timeout(250)
+        assert pg.locator('.step').count() >= 5, hr
+        assert pg.locator('.ktab tbody tr').count() >= 1, hr
+        assert '{' not in pg.inner_text('.lsteps'), hr + ' raw shortcut marker'
+        assert pg.evaluate("(()=>{const c=document.querySelector('#lcv');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;const s=new Set();for(let i=0;i<d.length;i+=397*4)s.add(d[i]+','+d[i+1]+','+d[i+2]);return s.size})()") > 2, hr + ' blank canvas'
+
+def test_lesson_steps_saved():
+    pg = page('l-pop'); click(pg, '.step input'); 
+    assert state(pg)['les']['pop'] == [0], state(pg).get('les')
+    pg.reload(); pg.wait_for_timeout(400)
+    assert pg.evaluate("document.querySelector('.step input').checked"), 'check lost after reload'
+
+def test_lesson_timeline_scrub_and_graph():
+    pg = page('l-pop'); click(pg, '.ktab [data-f]')
+    a = pg.inner_text('#ltc'); click(pg, '#lnext'); b = pg.inner_text('#ltc')
+    assert a != b, (a, b)
+    click(pg, '[data-gm=speed]'); assert pg.is_visible('#lgraph path.gl'), 'no speed graph'
+
+def test_lesson_to_challenge():
+    pg = page('l-pop'); click(pg, '#lgo'); assert h(pg) == 'c-back', h(pg)
+    assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
+
+def test_learn_mobile_no_overflow():
+    for hs in ('learn', 'l-velocity'):
+        pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
+        assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
+
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 
 if __name__ == '__main__':

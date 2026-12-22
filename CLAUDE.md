@@ -19,6 +19,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
   - 트랙: `tk(요소, 속성, from, to, delay, dur, 곡선)`. 속성은 x, y, s, sx, sy, r(도), o(투명도), c(클립 0~1), n(숫자), a(SVG 선/호 그리기 0~1, pathLength=1 필요), rad(모서리 둥글기)
   - 무대 좌표는 400×250 단위
 - `PATHS` — 학습 경로와 강의. `st`는 단계(기초·실무·연출·심화·챌린저), 각 강의의 `demo`는 CH의 id
+- `LESSONS` / `LG` — 에펙 만들기 강의 12개와 묶음. `keys`(레이어, 속성, [프레임,값], 구간 곡선)에서 완성작·타임라인·그래프·키프레임 표를 모두 그린다. `steps` 글의 `{Ctrl+N}`은 단축키 표시, `ch`는 제출할 문제 id (lottieOK인 것만). 컴프 800×500, 30fps, 영문판 메뉴·Windows 단축키 기준
+- `LSC` — 강의 완성작 그림 (canvas, 800×500 좌표). `trackAt`은 프레임→값, `aeVel`은 cubic-bezier→Influence·Speed
 - `VERSION` — 사이트 버전. 패치할 때 올리고 내 정보의 패치 노트에 한 줄 추가
 - `REFS` — 레퍼런스 패턴 기본값 (Supabase 미연결 시 대체용)
 - `TOKENS` — 디자인 시스템 이징 토큰
@@ -27,7 +29,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - Lottie: `lottieEval`(Bodymovin 키프레임→값 함수, 위치·회전은 첫 값 기준 변화량), `gradeLottie`, `lottieOK`(x,y,s,sx,sy,r,o만 쓰는 문제), `aeRules`·`aePanel`·`aeUpload`(문제 화면 에펙 탭). `S.ae`에 에펙 인증 기록, 보너스는 점수 × 0.5
 - lottie-web 5.12.2는 jsDelivr npm 경로에서 불러옴 (미리보기 전용, 채점과 무관)
 - 상태 `S`는 localStorage `motionlab` 키 + Supabase `progress` 테이블에 동기화. **키 이름과 필드 구조는 바꾸지 말 것** (기존 기록이 깨짐)
-- 라우팅은 location.hash (`#home`, `#c-<id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
+- `S.les[강의id]`에 체크한 단계 번호를 저장
+- 라우팅은 location.hash (`#home`, `#c-<id>`, `#l-<강의id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
 - 회원가입 허용 여부는 Supabase 대시보드의 Allow new users to sign up으로만 제어 (현재 꺼짐)
 
 ## Supabase
@@ -46,8 +49,9 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 
 ## 검증 규칙 (매 패치 필수)
 - 기능을 만들거나 고칠 때는 Superpowers 절차를 따른다: brainstorming → writing-plans → 테스트 먼저(TDD) → verification-before-completion
-- 커밋 전에 반드시 둘 다 실행해서 통과를 확인한다
+- 커밋 전에 반드시 모두 실행해서 통과를 확인한다
   - `node tests/test_challenges.js` — 모든 챌린지 채점 검사
+  - `node tests/test_lessons.js` — 강의 데이터 검사 (글에 적힌 프레임·값이 키프레임과 같은지)
   - `node tests/test_lottie.js` — Lottie 읽기·채점 테스트 (59문제 정답 100점, 오답 90 미만, fps·크기·위치 차이 무관)
   - `python3 tests/test_auth.py` — 로그인·회원가입·에펙 제출 브라우저 테스트 (가짜 Supabase 사용, 실제 계정 안 건드림)
 - 새 화면·흐름을 만들면 `tests/test_auth.py`처럼 브라우저 테스트를 먼저 추가한다

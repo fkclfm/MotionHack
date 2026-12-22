@@ -1,0 +1,17 @@
+// 에펙 강의 데이터 검사. 실행: node tests/test_lessons.js
+const E=require('./engine');const L=E.LESSONS||[];let bad=0;
+const t=(n,f)=>{try{f();console.log('PASS',n)}catch(e){bad++;console.log('FAIL',n,'-',e.message)}};
+const ok=(c,m)=>{if(!c)throw new Error(m)};
+t('count_12',()=>ok(L.length===12,L.length+'개'));
+t('unique_ids',()=>ok(new Set(L.map(l=>l.id)).size===L.length&&L.length>0,'중복 id'));
+t('complete',()=>{ok(L.length>0,'강의 없음');for(const l of L){ok(l.t&&l.make&&l.goal&&l.g,l.id+' 제목');ok(l.steps.length>=5,l.id+' 단계 '+l.steps.length);ok(l.miss.length>=2,l.id+' 실수');ok(l.steps.some(s=>/\{[^}]+\}/.test(s[1])),l.id+' 단축키 없음')}});
+t('challenge_submittable',()=>{ok(L.length>0,'강의 없음');for(const l of L){const c=E.CH.find(x=>x.id===l.ch);ok(c&&E.lottieOK(c),l.id+' → '+l.ch)}});
+t('keys_ordered_inside_comp',()=>{ok(L.length>0,'강의 없음');for(const l of L)for(const k of l.keys){ok(k.k.length>=2&&k.b.length===k.k.length-1,l.id+' '+k.L+' 구간 수');
+  k.k.forEach((q,i)=>ok(q[0]>=0&&q[0]<=l.len&&(!i||q[0]>k.k[i-1][0]),l.id+' '+k.L+' 프레임 순서'))}});
+// 설명 글이 데이터와 맞는지: 첫 트랙의 모든 키프레임 프레임·값이 단계 글에 나와야 한다
+t('steps_match_keys',()=>{ok(L.length>0,'강의 없음');for(const l of L){const txt=l.steps.map(s=>s[1]).join(' ');for(const [f,v] of l.keys[0].k){ok(new RegExp('(^|[^0-9])'+f+'프레임').test(txt),l.id+' '+f+'프레임 없음');ok(txt.includes(String(v)),l.id+' 값 '+v+' 없음')}}});
+t('value_hits_keys',()=>{ok(L.length>0,'강의 없음');for(const l of L)for(const k of l.keys)for(const [f,v] of k.k)ok(Math.abs(E.trackAt(k,f)-v)<.01,l.id+' '+k.L+' '+f+'f')});
+t('ae_velocity',()=>{const a=E.aeVel([.7,0,.15,1],100,1);ok(a.oi===70&&a.os===0&&a.ii===85&&a.is===0,JSON.stringify(a));
+  const b=E.aeVel([.16,1,.3,1],280,.7);ok(b.oi===16&&Math.round(b.os)===2500&&b.ii===70&&b.is===0,JSON.stringify(b));
+  ok(E.aeVel([0,0,.58,1],100,1).ol===true,'x1=0,y1=0은 Linear');});
+console.log(bad?bad+' failed':'8/8 passed');process.exit(bad?1:0);

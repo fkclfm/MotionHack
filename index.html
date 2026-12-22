@@ -273,6 +273,177 @@ const PATHS=[
 {t:'한 장면에 여러 기법 엮기',p:['비핸스에서 인기 있는 모션그래픽 작품들은 기법 하나로 승부하지 않아요. 마스크, 스태거, 오버슈트, 시퀀스를 한 장면 안에 자연스럽게 엮어요.','챌린저 문제는 지금까지 배운 기법을 동시에 맞혀야 해요. 목표를 0.5배속으로 보면서 장면을 단계별로 쪼개 보는 것부터 시작하세요.'],tip:['장면을 등장·강조·퇴장으로 먼저 쪼개기','요소마다 어떤 곡선인지 하나씩 이름 붙여 보기','템포는 단계 사이 간격이 정한다'],demo:'ch_title'}]}];
 
 
+/* ---------- 에펙 만들기 강의 ----------
+   컴프 800×500, 30fps. keys: L 레이어, p 속성(x,y,s,sx,sy,r,o), k [[프레임,값]], b 구간별 곡선.
+   완성작·타임라인·그래프·키프레임 표가 모두 keys에서 나온다. steps 글의 {Ctrl+N}은 단축키로 바뀐다. */
+const LFPS=30,EZ=[1/3,0,2/3,1],LN=[1/6,1/6,5/6,5/6];
+const LPROP={x:['X Position','px'],y:['Y Position','px'],s:['Scale','%'],sx:['Scale 가로','%'],sy:['Scale 세로','%'],r:['Rotation','°'],o:['Opacity','%']};
+function trackAt(t,f){const k=t.k;if(f<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++){const [f0,a]=k[i],[f1,z]=k[i+1];if(f<f1)return a+(z-a)*bez(...t.b[i])((f-f0)/(f1-f0))}return k[k.length-1][1]}
+/* cubic-bezier → 에펙 Keyframe Velocity 값. ol/il이 true면 그쪽 손잡이가 없는 Linear */
+function aeVel(b,dv,sec){const v=dv/sec,r=n=>Math.round(n*10)/10,[x1,y1,x2,y2]=b;
+return {ol:x1<.001,il:x2>.999,oi:r(x1*100),os:x1<.001?r(v):r(y1/x1*v),ii:r((1-x2)*100),is:x2>.999?r(v):r((1-y2)/(1-x2)*v)}}
+const LG=[['start','에펙 첫걸음','레이어 하나를 만들고, 움직이고, 내보내는 데까지'],['graph','그래프','같은 키프레임인데 느낌이 다른 이유'],['move','움직임 원리','물건처럼 보이게 만드는 여섯 가지']];
+const LESSONS=[
+{id:'sun',g:'start',t:'첫 키프레임 찍기',make:'떠오르듯 나타나는 해',goal:'컴프를 만들고 레이어 하나에 키프레임 두 개를 찍어요.',ch:'fade',len:45,post:30,sc:'sun',
+keys:[{L:'Sun',p:'o',k:[[0,0],[20,100]],b:[LN]}],
+steps:[['컴프 만들기','{Ctrl+N}을 누르고 Width 800, Height 500, Frame Rate 30, Duration 2초로 맞춰요. 이 강의의 연습은 전부 이 크기로 해요.'],
+['시간을 프레임으로 보기','타임라인 왼쪽 위의 시간 숫자를 {Ctrl}을 누른 채 클릭하면 초 대신 프레임 번호가 나와요. 앞으로 나오는 숫자는 모두 프레임이에요.'],
+['배경 깔기','{Ctrl+Y}로 Solid를 만들고 노란색을 골라요. 그다음 레이어 왼쪽 자물쇠를 눌러 잠가 두면 실수로 안 움직여요.'],
+['해 그리기','아무 레이어도 선택하지 않은 상태에서 도형 도구 {Q}를 눌러 Ellipse가 나올 때까지 바꿔요. {Shift}를 누른 채 끌면 정원이 돼요. 레이어를 선택하고 {Enter}로 이름을 Sun으로 바꿔요.'],
+['첫 키프레임','Sun을 선택하고 {T}를 눌러 Opacity를 열어요. {Home}으로 0프레임에 가서 스톱워치를 켜고 값을 0으로 바꿔요. 스톱워치를 켜는 순간 키프레임이 생겨요.'],
+['두 번째 키프레임','20프레임으로 가서 Opacity를 100으로 바꿔요. 스톱워치가 켜져 있으면 값만 바꿔도 키프레임이 저절로 찍혀요.'],
+['재생하고 저장','{Space}로 확인하고 {Ctrl+S}로 저장해요.']],
+miss:[['값을 바꿨는데 움직이지 않고 통째로 바뀌어요','스톱워치가 꺼져 있어요. 켜고 다시 찍으세요.'],['도형을 그렸더니 새 레이어 대신 배경에 구멍이 나요','Solid를 선택한 채로 그리면 마스크가 돼요. {F2}로 선택을 풀고 다시 그리세요.']]},
+
+{id:'pinwheel',g:'start',t:'기준점이 회전을 정해요',make:'제자리에서 도는 바람개비',goal:'Anchor Point를 옮겨서 원하는 축으로 돌려요.',ch:'rot90',len:60,post:12,sc:'pinwheel',
+keys:[{L:'Wheel',p:'r',k:[[0,0],[60,360]],b:[LN]}],
+steps:[['날개 그리기','도형 도구 {Q}를 Star가 나올 때까지 누르고 끌어요. 끄는 동안 {↓}를 누르면 꼭짓점이 줄어요. 네 개면 바람개비 날개로 충분해요. 이름은 Wheel로 바꿔요.'],
+['막대 그리기','선택을 풀고 {Q}로 Rectangle을 골라 세로로 긴 막대를 그려요. 레이어 순서는 Wheel 아래로 내려요.'],
+['기준점 가운데로','Wheel을 선택하고 {Ctrl+Alt+Home}을 눌러요. 새 도형의 기준점은 컴프 한가운데에 있어서, 그냥 돌리면 날개가 멀리 원을 그려요.'],
+['축에 맞추기','다른 곳을 축으로 쓰고 싶으면 {Y}를 누르고 기준점을 끌어요. 그림은 그대로 있고 축만 움직여요.'],
+['회전 넣기','{R}로 Rotation을 열어요. 0프레임에 0도, 60프레임에 360도를 찍어요. 에펙은 360을 1x+0.0°라고 표시해요.'],
+['끊김 없이 반복하기','키프레임은 처음 찍힌 Linear 그대로 두세요. 계속 도는 물건은 속도가 일정해야 이음매가 안 보여요.']],
+miss:[['날개가 화면을 크게 돌아요','기준점이 날개 밖에 있어요. {Ctrl+Alt+Home}을 누르세요.'],['한 바퀴 돌 때마다 멈칫해요','Easy Ease가 걸려 있어요. 키프레임을 {Ctrl}+클릭하면 Linear로 돌아가요.']]},
+
+{id:'belt',g:'start',t:'옮기고, 내보내고, 제출하기',make:'벨트를 타고 가는 상자',goal:'Position을 움직이고 Lottie 파일로 내보내요.',ch:'lin',len:60,post:24,sc:'belt',
+keys:[{L:'Box',p:'x',k:[[0,140],[45,660]],b:[LN]}],
+steps:[['상자 그리기','Rectangle로 상자를 그리고 이름을 Box로 바꿔요. {Ctrl+Alt+Home}으로 기준점도 가운데로 맞춰요.'],
+['X와 Y 나누기','{P}로 Position을 열고 오른쪽 클릭해서 Separate Dimensions를 켜요. X와 Y가 따로 생겨서 가로만 움직이기 편해요.'],
+['움직이기','0프레임에 X Position 140, 45프레임에 660을 찍어요.'],
+['빠르게 돌아다니기','{J}와 {K}는 이전·다음 키프레임으로 가요. {Page Up}과 {Page Down}은 한 프레임씩 움직여요. {U}는 키프레임이 있는 속성만 펼쳐요.'],
+['내보내기 준비','Bodymovin 확장이 없으면 먼저 설치해요. 그리고 Edit > Preferences > Scripting & Expressions에서 Allow Scripts to Write Files and Access Network를 켜요.'],
+['Lottie로 내보내기','Window > Extensions > Bodymovin을 열어요. 컴프를 고르고 저장 위치를 정한 뒤 Render를 누르면 .json 파일이 나와요.'],
+['제출하기','연결된 문제를 열고 에펙으로 풀기에 적힌 레이어 이름을 똑같이 맞춘 뒤 파일을 올려요.']],
+miss:[['제출했더니 레이어가 없다고 나와요','대소문자까지 문제에 적힌 이름과 같아야 해요.'],['내보냈는데 상자가 안 보여요','이미지나 이펙트는 Lottie에서 빠질 수 있어요. Shape Layer로 그리세요.']]},
+
+{id:'lift',g:'graph',t:'Easy Ease 한 번의 차이',make:'나란히 올라가는 엘리베이터 두 대',goal:'Linear와 Easy Ease를 나란히 놓고 차이를 눈으로 봐요.',ch:'eio',len:60,post:18,sc:'lift',
+keys:[{L:'Lift B',p:'y',k:[[0,390],[40,130]],b:[EZ]},{L:'Lift A',p:'y',k:[[0,390],[40,130]],b:[LN]}],
+steps:[['엘리베이터 하나 만들기','둥근 사각형을 그리고 이름을 Lift A로 바꿔요. {P}로 Position을 열고 Separate Dimensions를 켜요.'],
+['올려 보내기','Y Position을 0프레임에 390, 40프레임에 130으로 찍어요. 에펙은 위로 갈수록 Y가 작아져요.'],
+['복제하기','{Ctrl+D}로 복제하고 이름을 Lift B로 바꾼 뒤 X Position만 오른쪽으로 옮겨요.'],
+['Easy Ease 걸기','Lift B의 키프레임 두 개를 끌어서 선택하고 {F9}를 눌러요. 마름모가 모래시계 모양으로 바뀌어요.'],
+['비교하기','재생해 보세요. 출발과 도착 시각은 똑같은데 B만 사람이 탄 것처럼 부드럽게 멈춰요.'],
+['그래프로 확인하기','키프레임이 있는 속성을 선택하고 {Shift+F3}으로 Graph Editor를 열어요. 위 타임라인에서 Value를 눌러 A의 직선과 B의 S자를 비교해 보세요.']],
+miss:[['{F9}를 눌러도 아무 일이 없어요','레이어가 아니라 키프레임을 선택해야 해요. 노트북이라면 {Fn+F9}일 수 있어요.'],['전부 Easy Ease만 걸었더니 밋밋해요','출발과 도착이 똑같이 부드러워서 그래요. 다음 강의에서 한쪽만 바꿔요.']]},
+
+{id:'brake',g:'graph',t:'도착만 부드럽게',make:'달려와서 멈추는 자동차',goal:'Speed 그래프를 읽고 도착 쪽 속도만 줄여요.',ch:'eo',len:60,post:9,sc:'brake',
+keys:[{L:'Car',p:'x',k:[[0,120],[36,620]],b:[[1/6,1/6,.3,1]]}],
+steps:[['자동차 만들기','사각형 두 개를 겹쳐 차체를 그려요. 한 Shape Layer 안에 그리면 한 덩어리로 움직여요. 이름은 Car로 바꿔요.'],
+['달리게 하기','Separate Dimensions를 켜고 X Position을 0프레임에 120, 36프레임에 620으로 찍어요.'],
+['도착 키프레임만 바꾸기','36프레임 키프레임만 선택하고 {Shift+F9}를 눌러요. 들어오는 쪽만 부드러워지는 Easy Ease In이에요.'],
+['Speed 그래프 열기','{Shift+F3}으로 Graph Editor를 열고 아래쪽 그래프 종류 버튼에서 Edit Speed Graph를 골라요. 높이가 곧 속도예요. 바닥에 닿으면 멈춘 거예요.'],
+['브레이크 길게 밟기','도착 쪽 노란 손잡이를 왼쪽으로 끌어 Influence를 70%로 늘려요. 더 일찍부터 천천히 줄어들어요.'],
+['느낌 비교하기','손잡이를 20%까지 줄였다가 90%까지 늘려 보세요. 짧으면 급정거, 길면 고급 세단처럼 멈춰요.']],
+miss:[['출발할 때도 느릿해요','{F9}는 양쪽 모두 바꿔요. 도착만 바꿀 때는 {Shift+F9}예요.'],['그래프가 직선밖에 안 보여요','왼쪽에서 속성 이름을 클릭해야 그 그래프가 나와요.']]},
+
+{id:'velocity',g:'graph',t:'원하는 곡선을 숫자로 넣기',make:'열리는 극장 막',goal:'cubic-bezier 값을 에펙 숫자로 바꿔 정확히 넣어요.',ch:'expo',len:66,post:20,sc:'curtain',calc:true,
+keys:[{L:'Curtain L',p:'sx',k:[[0,100],[40,14]],b:[[.7,0,.15,1]]},{L:'Curtain R',p:'sx',k:[[0,100],[40,14]],b:[[.7,0,.15,1]]}],
+steps:[['막 두 장 만들기','화면 절반 크기의 사각형을 만들고 Curtain L로 이름을 바꿔요. {Y}를 누르고 기준점을 왼쪽 끝으로 옮겨요. 그래야 바깥쪽으로 접혀요.'],
+['가로만 줄이기','{S}로 Scale을 열고 숫자 왼쪽의 사슬 아이콘을 꺼요. 가로값만 0프레임에 100, 40프레임에 14로 찍어요.'],
+['반대쪽 만들기','{Ctrl+D}로 복제해 Curtain R로 바꾸고, 오른쪽에 놓고 기준점을 오른쪽 끝으로 옮겨요.'],
+['숫자로 곡선 넣기','키프레임을 모두 선택하고 {F9}를 누른 다음, 첫 키프레임에서 {Ctrl+Shift+K}를 눌러 Keyframe Velocity를 열어요. Outgoing Influence에 70을 넣어요.'],
+['도착 쪽도 넣기','마지막 키프레임에서도 {Ctrl+Shift+K}를 누르고 Incoming Influence에 85를 넣어요. 무겁게 출발해서 확 열리고 길게 멈춰요.'],
+['다른 곡선 옮겨 보기','아래 변환기에 cubic-bezier 숫자를 넣으면 에펙에 넣을 값이 나와요. 문제에 적힌 곡선도 이렇게 옮기면 돼요.']],
+miss:[['막이 가운데로 오그라들어요','기준점이 사각형 가운데에 있어요. 바깥쪽 끝으로 옮기세요.'],['Velocity 창에 값이 네 개나 나와요','Scale은 가로와 세로가 따로 나와요. 움직이는 쪽인 가로에 넣으면 돼요.']]},
+
+{id:'skyline',g:'move',t:'시차로 리듬 만들기',make:'차례로 솟는 도시',goal:'같은 움직임을 몇 프레임씩 늦춰서 리듬을 만들어요.',ch:'list',len:66,post:17,sc:'skyline',
+keys:[0,1,2,3,4].map(i=>({L:'Tower '+(i+1),p:'y',k:[[i*4,780],[i*4+20,500]],b:[[1/3,0,.2,1]]})),
+steps:[['건물 하나 먼저','사각형을 그리고 Tower 1로 이름을 바꿔요. {Y}로 기준점을 바닥 가운데로 옮겨요.'],
+['솟아오르기','Y Position을 0프레임에 780, 20프레임에 500으로 찍어요. 780은 화면 아래에 숨은 위치예요.'],
+['곡선 잡기','{F9}를 누르고 {Ctrl+Shift+K}로 도착 쪽 Influence를 80으로 올려요. 복제하기 전에 하나를 완성해 두는 게 순서예요.'],
+['네 채 복제하기','{Ctrl+D}를 네 번 누르고 X Position과 높이, 색을 바꿔요.'],
+['4프레임씩 늦추기','Tower 2의 레이어 막대를 선택하고 {Alt+Page Down}을 네 번 눌러요. Tower 3은 여덟 번, 이런 식으로 4프레임씩 더 늦춰요.'],
+['간격 바꿔 보기','간격을 2프레임과 8프레임으로도 바꿔 보세요. 2는 한 덩어리로, 8은 하나씩 따로 읽혀요.']],
+miss:[['건물마다 느낌이 달라요','복제한 뒤에 곡선을 따로 만져서 그래요. 하나를 완성하고 복제하세요.'],['너무 늘어져요','간격만 줄여 보세요. 한 채의 움직임 시간은 그대로 둬도 빨라 보여요.']]},
+
+{id:'pop',g:'move',t:'지나쳤다 돌아오기',make:'톡 튀어나오는 말풍선',goal:'목표보다 조금 더 갔다가 돌아와서 생기를 만들어요.',ch:'back',len:54,post:22,sc:'pop',
+keys:[{L:'Bubble',p:'s',k:[[0,0],[8,112],[13,96],[18,100]],b:[EZ,EZ,EZ]}],
+steps:[['말풍선 만들기','둥근 사각형을 그리고 꼬리로 작은 삼각형을 붙여요. 이름은 Bubble로 바꿔요.'],
+['꼬리 끝을 기준점으로','{Y}를 누르고 기준점을 꼬리 끝으로 옮겨요. 말하는 사람 쪽에서 튀어나와 보여요.'],
+['끝을 먼저 찍기','{S}로 Scale을 열고 18프레임에 100을 먼저 찍어요. 도착 모습을 정해 두면 중간을 마음껏 바꿀 수 있어요.'],
+['지나치게 하기','0프레임에 0, 8프레임에 112를 찍어요. 목표를 넘어간 12%가 튀는 느낌을 만들어요.'],
+['되돌아오기','13프레임에 96을 찍어요. 넘어간 양 12보다 작은 4만큼만 반대로 가야 힘이 빠지는 것처럼 보여요.'],
+['부드럽게 잇기','네 개를 모두 선택하고 {F9}를 눌러요. Value 그래프가 점점 작아지는 물결처럼 보이면 맞아요.'],
+['문제에 써먹기','연결된 문제는 상자가 옆으로 가면서 지나쳐요. Position에서 할 때는 Separate Dimensions를 켜야 X만 따로 넘길 수 있어요.']],
+miss:[['젤리처럼 계속 출렁여요','돌아오는 횟수를 줄이세요. 화면 요소는 한두 번이면 충분해요.'],['튀는 게 아니라 커졌다 작아지는 것 같아요','첫 구간이 너무 길어요. 0에서 112까지를 8프레임 안쪽으로 줄이세요.']]},
+
+{id:'marble',g:'move',t:'무게가 느껴지는 바운스',make:'떨어져서 튀는 구슬',goal:'떨어질 땐 빨라지고 올라갈 땐 느려지는 곡선을 만들어요.',ch:'bounce',len:60,post:20,sc:'marble',
+keys:[{L:'Marble',p:'y',k:[[0,110],[12,400],[20,230],[28,400],[33,330],[38,400]],b:[[.6,0,5/6,5/6],[1/6,1/6,.4,1],[.6,0,5/6,5/6],[1/6,1/6,.4,1],[.6,0,5/6,5/6]]}],
+steps:[['구슬과 바닥','원을 그려 Marble로 이름을 바꾸고 기준점을 가운데로 맞춰요. 바닥에 닿는 위치는 Y 400이에요.'],
+['바닥 키프레임부터','Y Position에 12프레임, 28프레임, 38프레임 모두 400을 찍어요. 간격이 16, 10으로 줄어드는 게 힘이 빠진다는 뜻이에요.'],
+['꼭대기 찍기','0프레임에 110, 20프레임에 230, 33프레임에 330을 찍어요. 튈 때마다 높이도 낮아져요.'],
+['꼭대기만 Easy Ease','꼭대기 세 개만 {Shift}를 누른 채 골라 {F9}를 눌러요. 바닥 키프레임은 Linear로 남겨요.'],
+['공중에 머물게 하기','{Ctrl+Shift+K}로 꼭대기의 Influence를 양쪽 모두 60으로 올려요. 공중에서 잠깐 떠 있는 느낌이 생겨요.'],
+['그래프 확인하기','Value 그래프에서 바닥은 뾰족하고 꼭대기는 둥글어야 해요. 위 타임라인의 그래프와 비교해 보세요.']],
+miss:[['바닥에서 스르르 멈췄다 떠요','바닥 키프레임에도 Easy Ease가 걸렸어요. 부딪히는 순간은 뾰족해야 해요.'],['풍선처럼 가벼워요','튀는 높이를 낮추고 간격을 줄이세요. 무거울수록 덜 튀고 빨리 멈춰요.']]},
+
+{id:'pudding',g:'move',t:'찌그러지고 늘어나기',make:'접시에 떨어지는 푸딩',goal:'가로와 세로를 반대로 바꿔 말랑함을 만들어요.',ch:'squash',len:54,post:13,sc:'pudding',
+keys:[{L:'Pudding',p:'sy',k:[[0,100],[8,112],[10,100],[13,72],[18,110],[24,100]],b:[EZ,EZ,EZ,EZ,EZ]},{L:'Pudding',p:'sx',k:[[0,100],[8,92],[10,100],[13,128],[18,92],[24,100]],b:[EZ,EZ,EZ,EZ,EZ]},{L:'Pudding',p:'y',k:[[0,120],[10,410]],b:[[.6,0,5/6,5/6]]}],
+steps:[['푸딩 만들기','위가 좁은 사각형을 그리고 Pudding으로 이름을 바꿔요. {Y}로 기준점을 바닥 가운데로 옮겨요. 이 강의에서 가장 중요한 단계예요.'],
+['떨어뜨리기','Y Position을 0프레임에 120, 10프레임에 410으로 찍어요. 첫 키프레임만 {F9}를 누르고 Influence를 60으로 올려 점점 빨라지게 해요.'],
+['세로로 늘이기','{S}로 Scale을 열고 사슬 아이콘을 꺼요. 0프레임은 100, 100이에요. 떨어지는 중인 8프레임에 가로 92, 세로 112를, 닿는 10프레임에 100, 100을 찍어요.'],
+['납작하게 누르기','13프레임에 가로 128, 세로 72를 찍어요. 세로가 줄어든 만큼 가로가 늘어야 양이 그대로인 것처럼 보여요.'],
+['튕겨 오르기','18프레임에 가로 92, 세로 110을 찍고 24프레임에 100, 100으로 돌아와요.'],
+['마무리','Scale 키프레임을 모두 선택하고 {F9}를 눌러요. 13프레임에서 멈춰 놓고 봐도 말랑해 보이면 성공이에요.']],
+miss:[['찌그러질 때 공중에 떠요','기준점이 가운데에 있어서 그래요. 바닥으로 옮기세요.'],['고무처럼 흐물거려요','늘어나는 양을 줄이세요. 단단한 물건일수록 5% 안쪽이면 충분해요.']]},
+
+{id:'rocket',g:'move',t:'움직이기 전에 당기기',make:'움츠렸다 날아가는 로켓',goal:'본 동작 전에 반대로 살짝 움직여서 힘을 모아요.',ch:'antic',len:54,post:18,sc:'rocket',
+keys:[{L:'Rocket',p:'y',k:[[0,400],[12,420],[28,-160]],b:[EZ,[.7,0,5/6,5/6]]},{L:'Rocket',p:'sy',k:[[0,100],[12,86],[18,114]],b:[EZ,EZ]}],
+steps:[['로켓 만들기','둥근 몸통과 날개를 한 Shape Layer에 그리고 Rocket으로 이름을 바꿔요. 기준점은 바닥 가운데로 옮겨요.'],
+['발사부터 만들기','Y Position을 12프레임에 420, 28프레임에 -160으로 찍어요. -160이면 화면 밖으로 완전히 나가요.'],
+['반대로 당기기','0프레임에 400을 찍어요. 날아가기 전에 20픽셀 내려앉아요. 거리는 짧고 시간은 넉넉한 게 포인트예요.'],
+['몸도 움츠리기','Scale의 사슬을 끄고 세로만 0프레임 100, 12프레임 86, 18프레임 114로 찍어요. 용수철처럼 눌렸다 펴져요.'],
+['점점 빠르게','처음 두 키프레임에 {F9}를 누르고, 12프레임 키프레임의 Outgoing Influence를 70으로 올려요. 마지막은 Linear로 둬야 속도가 안 줄어요.'],
+['당기기를 빼고 비교하기','0프레임 값을 420으로 바꿔 보세요. 로켓이 갑자기 사라져서 눈이 못 따라가요.']],
+miss:[['날아가다 화면 끝에서 느려져요','마지막 키프레임에 Easy Ease가 걸렸어요. {Ctrl}+클릭해서 Linear로 바꾸세요.'],['당기는 동작이 더 눈에 띄어요','당기는 거리를 본 동작의 10% 아래로 줄이세요.']]},
+
+{id:'ducks',g:'move',t:'뒤따라오는 움직임',make:'엄마 오리와 새끼 오리들',goal:'따라오는 것들을 조금 늦게 출발시키고 조금 늦게 멈춰요.',ch:'follow',len:75,post:18,sc:'ducks',
+keys:[{L:'Mom',p:'x',k:[[0,340],[30,640]],b:[[1/3,0,.25,1]]},...[0,1,2].map(i=>({L:'Duck '+(i+1),p:'x',k:[[4+i*4,240-i*75],[34+i*4,552-i*75],[44+i*4,540-i*75]],b:[[1/3,0,.35,1],EZ]}))],
+steps:[['엄마 오리 먼저','몸통과 머리를 원으로 그리고 Mom으로 이름을 바꿔요. X Position을 0프레임에 340, 30프레임에 640으로 찍고 {F9}를 눌러요.'],
+['새끼 한 마리','작게 하나 더 그려 Duck 1로 이름을 바꿔요. 4프레임에 240, 34프레임에 552, 44프레임에 540을 찍어요. 엄마가 멈춘 뒤에 살짝 더 갔다가 돌아와요.'],
+['두 마리 복제하기','{Ctrl+D}로 복제하고 키프레임을 모두 선택한 뒤 값을 75씩 왼쪽으로 옮겨요.'],
+['키프레임만 늦추기','Duck 2의 키프레임을 모두 고르고 {Alt+→}를 네 번 눌러요. Duck 3은 여덟 번 눌러요. 4프레임씩 물결처럼 전해져요.'],
+['부모 연결은 언제 쓰나요','로켓과 불꽃처럼 딱 붙어 다녀야 하면 Parent & Link를 써요. 따로 늦게 움직여야 할 때는 지금처럼 키프레임을 직접 찍어요.'],
+['응용하기','긴 머리카락, 가방끈, 리본도 같은 방법이에요. 본체에서 멀수록 더 늦게 움직이면 돼요.']],
+miss:[['새끼 오리가 처음에 안 보여요','레이어 막대를 통째로 밀면 시작 전에는 사라져요. 키프레임만 {Alt+→}로 옮기세요.'],['제출하니 부모 레이어 때문에 안 된대요','제출용 파일에서는 Parent를 None으로 바꾸고 직접 찍은 키프레임을 써요.']]}];
+
+/* 강의 완성작 그림. v = {'레이어.속성':값}, 좌표는 컴프 800×500 */
+const LSC=(()=>{
+const rr=(c,x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},ci=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()},
+el=(c,x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(a,0),Math.max(b,0),0,0,7);c.fill()},po=(c,p,f)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()},
+bg=(c,f)=>{c.fillStyle=f;c.fillRect(0,0,800,500)},at=(c,x,y,sx,sy,r,fn)=>{c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);fn();c.restore()};
+const duck=(c,x,y,k,body,t)=>at(c,x,y+Math.abs(Math.sin(t))*-5,k,k,Math.sin(t)*2,()=>{po(c,[[-62,-44],[-30,-34],[-34,-10]],body);el(c,0,-24,48,30,body);ci(c,38,-66,25,body);po(c,[[58,-72],[84,-62],[58,-54]],'#ff7a59');ci(c,46,-72,4,'#191f28');c.fillStyle='rgba(25,31,40,.1)';c.beginPath();c.ellipse(-8,-24,24,14,-.2,0,7);c.fill()});
+return {
+sun(c,v){bg(c,'#ffd84d');c.save();c.globalAlpha=v['Sun.o']/100;ci(c,400,235,150,'#ffe58a');ci(c,400,235,108,'#ff7a59');ci(c,368,200,30,'rgba(255,255,255,.28)');c.restore();
+c.fillStyle='#1f9d77';c.beginPath();c.ellipse(190,540,380,200,0,0,7);c.fill();c.fillStyle='#17805f';c.beginPath();c.ellipse(640,560,360,190,0,0,7);c.fill()},
+pinwheel(c,v){bg(c,'#bfe0ff');el(c,620,110,90,30,'#fff');el(c,570,95,50,32,'#fff');el(c,150,170,70,24,'#fff');rr(c,392,215,16,300,8,'#fff');
+at(c,400,215,1,1,v['Wheel.r'],()=>{for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);const [a,b]=[['#3182f6','#1b64da'],['#ff7a59','#e35b39'],['#ffd84d','#eab308'],['#2bb98a','#17805f']][i];po(c,[[0,0],[0,-150],[95,-95]],a);po(c,[[0,0],[95,-95],[72,0]],b);c.restore()}});ci(c,400,215,15,'#fff');ci(c,400,215,6,'#191f28')},
+belt(c,v){bg(c,'#e9eef5');const x=v['Box.x'];rr(c,40,352,720,58,29,'#2b3441');for(let i=0;i<9;i++)ci(c,80+i*80,381,15,'#5b6777');rr(c,120,410,22,90,0,'#b7c1ce');rr(c,658,410,22,90,0,'#b7c1ce');
+rr(c,x-75,212,150,140,10,'#e0a15a');rr(c,x-75,212,150,34,10,'#eeb676');rr(c,x-17,212,34,62,0,'#fff3dc');rr(c,x+18,310,40,8,4,'#a86d2c');rr(c,x+18,324,26,8,4,'#a86d2c')},
+lift(c,v){bg(c,'#22314f');for(const [x,L,f,g] of [[270,'Lift A','#9fb0cf','#c6d2e8'],[530,'Lift B','#ff7a59','#ffb39d']]){const y=v[L+'.y'];rr(c,x-78,50,156,420,16,'#192540');for(let i=0;i<4;i++)rr(c,x-78,130+i*88,156,2,0,'#2c3d61');rr(c,x-2,50,4,Math.max(0,y-110),0,'#4b5f8a');rr(c,x-58,y-60,116,120,14,f);rr(c,x-46,y-46,44,92,6,g);rr(c,x+2,y-46,44,92,6,g);
+c.fillStyle='#fff';c.font='700 24px Pretendard,sans-serif';c.textAlign='center';c.fillText(L.slice(-1),x,38)}},
+brake(c,v){bg(c,'#9ad8b0');const x=v['Car.x'];ci(c,650,120,46,'#fff3c4');el(c,180,360,240,90,'#7cc596');el(c,620,370,280,110,'#6ab886');rr(c,0,360,800,140,0,'#3a4350');for(let i=0;i<6;i++)rr(c,30+i*140,425,70,9,4,'#ffd84d');
+el(c,x,392,125,10,'rgba(0,0,0,.25)');rr(c,x-66,250,128,76,30,'#1b64da');rr(c,x-50,263,46,38,10,'#d6e8ff');rr(c,x+4,263,44,38,10,'#d6e8ff');rr(c,x-118,298,236,68,24,'#3182f6');rr(c,x+100,314,18,16,6,'#ffd84d');rr(c,x-118,314,12,16,5,'#ff5a5f');
+for(const d of [-66,66])at(c,x+d,368,1,1,(x-120)/27*57.3,()=>{ci(c,0,0,27,'#191f28');ci(c,0,0,13,'#e9eef5');rr(c,-2.5,-13,5,26,2,'#191f28')})},
+curtain(c,v){bg(c,'#1a1033');po(c,[[330,0],[470,0],[620,440],[180,440]],'#3b2a63');el(c,400,440,220,30,'#ffe9a8');at(c,400,290,1,1,0,()=>{c.fillStyle='#ffd84d';c.beginPath();for(let i=0;i<10;i++){const r=i%2?46:104,a=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();ci(c,-20,-6,7,'#191f28');ci(c,20,-6,7,'#191f28');c.strokeStyle='#191f28';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(0,10,14,.3,2.84);c.stroke()});
+for(const [x,d,L] of [[0,1,'Curtain L'],[800,-1,'Curtain R']])at(c,x,0,d*v[L+'.sx']/100,1,0,()=>{rr(c,0,0,402,470,0,'#e2394a');for(let i=0;i<6;i++){rr(c,i*67+38,0,29,470,0,'#bf2437');rr(c,i*67+8,0,9,470,0,'#f2606c')}rr(c,0,452,402,18,0,'#ffd84d')});rr(c,0,0,800,46,0,'#a51b2d');rr(c,0,42,800,8,0,'#ffd84d')},
+skyline(c,v){bg(c,'#ffb59e');ci(c,610,150,72,'#fff1d6');[[90,250,120,'#3182f6'],[225,340,130,'#1f3b73'],[365,210,120,'#ff5f4a'],[500,390,130,'#2b57a8'],[645,280,130,'#ffd84d']].forEach(([x,h,w,f],i)=>{const y=v['Tower '+(i+1)+'.y'];rr(c,x,y-h,w,h+300,10,f);const dark=f==='#ffd84d';for(let r=0;r<Math.floor((h-40)/46);r++)for(let k=0;k<3;k++)rr(c,x+w/2-46+k*35,y-h+28+r*46,22,24,4,(r*3+k+i)%4?(dark?'rgba(25,31,40,.2)':'rgba(255,255,255,.28)'):(dark?'#fff':'#ffe9a8'))});rr(c,0,482,800,18,0,'#191f28')},
+pop(c,v){bg(c,'#3182f6');const k=v['Bubble.s']/100;ci(c,190,430,64,'#ffd9b8');rr(c,90,480,200,120,60,'#191f28');c.fillStyle='#191f28';c.beginPath();c.arc(190,418,66,Math.PI,0);c.fill();ci(c,172,438,6,'#191f28');ci(c,214,438,6,'#191f28');el(c,196,460,9,6,'#e35b39');
+at(c,262,372,k,k,0,()=>{po(c,[[0,0],[34,-86],[104,-70]],'#fff');rr(c,16,-300,420,232,48,'#fff');c.fillStyle='#191f28';c.font='800 92px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('안녕!',226,-182);c.textBaseline='alphabetic'})},
+marble(c,v){bg(c,'#f4ead9');rr(c,0,440,800,60,0,'#d9b98c');rr(c,0,440,800,8,0,'#c49f6c');const y=v['Marble.y'],n=Math.max(0,Math.min(1,(400-y)/290));el(c,400,447,58-n*26,8-n*3,`rgba(90,60,20,${.38-n*.26})`);
+ci(c,400,y,42,'#17805f');c.save();c.beginPath();c.arc(400,y,42,0,7);c.clip();c.fillStyle='#2bb98a';c.beginPath();c.ellipse(388,y-6,46,20,.7,0,7);c.fill();c.fillStyle='#ffd84d';c.beginPath();c.ellipse(406,y+10,40,8,.7,0,7);c.fill();c.restore();el(c,384,y-20,11,8,'rgba(255,255,255,.75)')},
+pudding(c,v){bg(c,'#ffc7d1');el(c,400,440,250,34,'#e98fa1');el(c,400,424,230,32,'#fff');el(c,400,420,176,20,'#f0eef2');
+at(c,400,v['Pudding.y']+8,v['Pudding.sx']/100,v['Pudding.sy']/100,0,()=>{c.fillStyle='#ffd35c';c.beginPath();c.moveTo(-84,-160);c.lineTo(84,-160);c.quadraticCurveTo(100,-160,104,-146);c.lineTo(134,-14);c.quadraticCurveTo(136,0,118,0);c.lineTo(-118,0);c.quadraticCurveTo(-136,0,-134,-14);c.lineTo(-104,-146);c.quadraticCurveTo(-100,-160,-84,-160);c.fill();
+c.fillStyle='#8a4a1f';c.beginPath();c.moveTo(-100,-160);c.quadraticCurveTo(0,-186,100,-160);c.lineTo(110,-122);c.quadraticCurveTo(92,-98,72,-120);c.quadraticCurveTo(46,-84,20,-118);c.quadraticCurveTo(-10,-96,-34,-120);c.quadraticCurveTo(-66,-78,-88,-118);c.quadraticCurveTo(-102,-108,-110,-122);c.closePath();c.fill();ci(c,0,-184,18,'#e2394a');ci(c,-6,-190,5,'rgba(255,255,255,.7)');rr(c,-92,-90,12,60,6,'rgba(255,255,255,.4)');ci(c,-26,-56,6,'#191f28');ci(c,26,-56,6,'#191f28')})},
+rocket(c,v,f){bg(c,'#1f2a5a');for(let i=0;i<34;i++)ci(c,(i*137)%800,(i*89)%380,i%5?1.6:3,i%5?'#8fa0dc':'#ffe9a8');ci(c,650,110,52,'#ffe9a8');ci(c,632,98,10,'#ecd08a');ci(c,668,126,7,'#ecd08a');el(c,400,520,520,90,'#5b6bb5');rr(c,330,430,140,16,8,'#c6d2e8');
+const y=v['Rocket.y']+30,k=v['Rocket.sy']/100;at(c,400,y,2-k,k,0,()=>{if(f>12){const w=1+Math.sin(f*2.3)*.12;po(c,[[-30,-8],[30,-8],[0,110*w]],'#ff7a59');po(c,[[-17,-8],[17,-8],[0,66*w]],'#ffd84d')}
+po(c,[[-46,-86],[-84,-4],[-40,-22]],'#e2394a');po(c,[[46,-86],[84,-4],[40,-22]],'#e2394a');c.fillStyle='#fff';c.beginPath();c.moveTo(0,-236);c.bezierCurveTo(66,-176,60,-70,42,-10);c.lineTo(-42,-10);c.bezierCurveTo(-60,-70,-66,-176,0,-236);c.fill();c.fillStyle='#e2394a';c.beginPath();c.moveTo(0,-236);c.quadraticCurveTo(34,-204,45,-170);c.lineTo(-45,-170);c.quadraticCurveTo(-34,-204,0,-236);c.fill();ci(c,0,-122,25,'#1b64da');ci(c,0,-122,16,'#bfe0ff')});
+if(f>12){const a=Math.min(1,(f-12)/20),e=1-(1-a)*(1-a);for(let i=0;i<9;i++){const d=(i-4)/4,r=(30+((i*5)%4)*7)*(.35+e*.9)*(1-Math.max(0,a-.55)*1.5);if(r>0)ci(c,400+d*(50+e*170),446-(1-d*d)*e*22,r,i%2?'#dfe6f7':'#c6d2ee')}}
+},
+ducks(c,v){bg(c,'#8fd3f5');el(c,170,300,280,60,'#2bb98a');el(c,640,300,320,70,'#1f9d77');rr(c,0,300,800,200,0,'#3a9be0');for(let i=0;i<7;i++)rr(c,(i*173)%760,390+(i*47)%95,80,5,3,'#6bbcf0');
+for(const [L,k,f] of [['Duck 3',.62,'#ffd84d'],['Duck 2',.62,'#ffd84d'],['Duck 1',.62,'#ffd84d'],['Mom',1.45,'#fff']]){const x=v[L+'.x'];el(c,x,366,62*k,8*k,'rgba(12,60,110,.28)');duck(c,x,366,k,f,x/26)}}};
+})();
+
 /* 모션 패턴 DB: 비핸스 인기 카테고리와 실무 관행을 기준으로 정리 */
 const REFS=[
 ['버튼 프레스 피드백','UI 인터랙션','버튼, CTA','누름 80~100ms · 복귀 250~350ms','누름 감속, 복귀 오버슈트','누르면 살짝 줄었다가 놓으면 튕기며 복귀','btn','button micro interaction'],
@@ -475,7 +646,7 @@ const dH=d=>`<span class="dif" style="--dc:${DIFF[d][1]}">${DIFF[d][0]}</span>`;
 const utier=p=>{let t=0;UTIER.forEach((x,i)=>{if(p>=x[0])t=i});return t};
 
 /* ---------- state ---------- */
-const blank=()=>({name:'나',xp:0,rating:1000,solved:{},hints:{},battles:[],days:[],ae:{},ts:0});
+const blank=()=>({name:'나',xp:0,rating:1000,solved:{},hints:{},battles:[],days:[],ae:{},les:{},ts:0});
 let S=blank();try{const v=JSON.parse(localStorage.getItem('motionlab')||'null');if(v)S=Object.assign(blank(),v)}catch(e){}
 /* ===== Supabase 설정은 같은 폴더의 config.js에서 읽어요. 이 파일은 수정하지 않아도 돼요 ===== */
 const SUPABASE_URL=(window.MH_CONFIG&&window.MH_CONFIG.url)||'';
@@ -573,12 +744,79 @@ $('#dl').textContent=nm;if(e>2200){i=(i+1)%list.length;st=now}raf=requestAnimati
 raf=requestAnimationFrame(draw);demoStop=()=>cancelAnimationFrame(raf)}
 
 /* ---------- learn ---------- */
-function vLearn(){const stages=[...new Set(PATHS.map(p=>p.st))];
-app.innerHTML=`<h1>학습</h1><p class="sub" style="margin:8px 0 8px">기초 → 실무 → 연출 → 심화 → 챌린저 순서로 경로 ${PATHS.length}개, 강의 ${PATHS.reduce((a,p)=>a+p.u.length,0)}개가 있어요. 강의마다 실무 수치와 예시 모션이 있고 바로 관련 챌린지로 확인할 수 있어요.</p>
-${stages.map(st=>`<div class="stage-h"><h2>${st}</h2><span class="sub small">${PATHS.filter(p=>p.st===st).length}개 경로</span></div><div class="paths">${PATHS.map((p,i)=>{if(p.st!==st)return'';const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length,ds=cs.map(c=>c.d);
-return `<a class="card" href="#p-${i}"><span class="sub small" style="font-weight:700">경로 ${i+1}</span><h2>${p.t}</h2><p class="sub">${p.d}</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${dH(Math.min(...ds))}${Math.max(...ds)>Math.min(...ds)?'<span class="sub small">~</span>'+dH(Math.max(...ds)):''}<span class="chip">강의 ${p.u.length}</span><span class="chip">문제 ${cs.length}</span></div>
-<div><div class="bar" style="margin-top:4px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div><p class="sub small" style="margin-top:6px">${d} / ${cs.length} 해결</p></div></a>`}).join('')}</div>`).join('')}`}
+/* ---------- 학습: 에펙 만들기 강의 ---------- */
+const kb=s=>esc(s).replace(/\{([^}]+)\}/g,(_,k)=>k.split('+').map(x=>`<kbd>${x}</kbd>`).join('+'));
+const lesDone=l=>((S.les||{})[l.id]||[]).length>=l.steps.length;
+const lesCount=l=>Math.min(((S.les||{})[l.id]||[]).length,l.steps.length);
+function lesDraw(cv,l,f){const w=cv.clientWidth,d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(w*d*.625);if(!w)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+const c=cv.getContext('2d');c.setTransform(W/800,0,0,W/800,0,0);const v={};for(const k of l.keys)v[k.L+'.'+k.p]=trackAt(k,f);LSC[l.sc](c,v,f)}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let lesStop=()=>{};
+function vLearn(){const stages=[...new Set(PATHS.map(p=>p.st))],next=LESSONS.find(l=>!lesDone(l))||LESSONS[0],any=LESSONS.some(l=>lesCount(l)),nd=LESSONS.filter(lesDone).length;
+app.innerHTML=`<div class="lhead"><div><h1>에펙을 켜고<br>하나씩 만들어요</h1><p class="sub">강의마다 완성작이 하나씩 나와요. 단축키와 프레임, 값까지 그대로 따라 한 다음 비슷한 문제에 제출해 채점받아요.</p>
+<div class="ctl"><button class="pri" data-go="l-${next.id}">${any?'이어서 만들기':'첫 강의 시작하기'}</button></div><p class="sub small" style="margin-top:14px">${LESSONS.length}강 중 ${nd}강 완료</p></div>
+<a class="lnext" href="#l-${next.id}" aria-label="${next.t} 강의 열기"><canvas data-auto="${next.id}"></canvas><span><b>${next.t}</b>${next.make}</span></a></div>
+${LG.map(([g,t,d])=>`<section class="lg"><div class="lgt"><h2>${t}</h2><p class="sub">${d}</p></div><div class="lgrid">${LESSONS.filter(l=>l.g===g).map(l=>{const n=lesCount(l);
+return `<a class="les" href="#l-${l.id}"><canvas data-les="${l.id}"></canvas><h3>${LESSONS.indexOf(l)+1}. ${l.t}</h3><p class="sub">${l.make}</p>${lesDone(l)?'<p class="small ok">완료했어요</p>':n?`<p class="small" style="color:var(--blue);font-weight:600">${l.steps.length}단계 중 ${n}단계</p>`:''}</a>`}).join('')}</div></section>`).join('')}
+<section class="lg"><div class="lgt"><h2>이론 더 보기</h2><p class="sub">만들면서 궁금했던 원리와 실무 수치를 읽어요</p></div><div class="lth">${stages.map(st=>`<div><h3>${st}</h3>${PATHS.map((p,i)=>p.st===st?`<a href="#p-${i}">${p.t}<span class="sub small">${p.d}</span></a>`:'').join('')}</div>`).join('')}</div></section>`;
+const els=[...app.querySelectorAll('canvas[data-les],canvas[data-auto]')].map(cv=>({cv,l:LESSONS.find(l=>l.id===(cv.dataset.les||cv.dataset.auto)),on:false,vis:false,t0:0})),still=calm(),touch=matchMedia('(hover: none)').matches;
+els.forEach(e=>{lesDraw(e.cv,e.l,e.l.post);if(still)return;const a=e.cv.closest('a'),go=v=>{e.on=v;e.t0=performance.now();if(!v)lesDraw(e.cv,e.l,e.l.post)};
+if(e.cv.dataset.auto)go(true);else{a.addEventListener('pointerenter',()=>go(true));a.addEventListener('pointerleave',()=>{if(!touch)go(false)});a.addEventListener('focus',()=>go(true));a.addEventListener('blur',()=>go(false))}});
+const io=new IntersectionObserver(en=>en.forEach(x=>{const e=els.find(q=>q.cv===x.target);e.vis=x.isIntersecting;if(touch&&!still&&!e.cv.dataset.auto){e.on=e.vis;e.t0=performance.now()}}),{threshold:.6});els.forEach(e=>io.observe(e.cv));
+const fit=()=>els.forEach(e=>{if(!e.on)lesDraw(e.cv,e.l,e.l.post)});addEventListener('resize',fit);
+let raf=0;const loop=now=>{for(const e of els)if(e.on&&e.vis)lesDraw(e.cv,e.l,((now-e.t0)/1000*LFPS)%(e.l.len+12));raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+lesStop=()=>{cancelAnimationFrame(raf);io.disconnect();removeEventListener('resize',fit)}}
+
+/* 구간 곡선을 에펙 말로: Linear / Easy Ease / Influence n% */
+function easeTxt(b){const side=(x,y)=>Math.abs(x-1/6)<.01&&Math.abs(y-1/6)<.01?'Linear':Math.abs(x-1/3)<.01&&Math.abs(y)<.01?'Easy Ease':`Influence ${Math.round(x*100)}%`;
+const o=side(b[0],b[1]),i=side(1-b[2],1-b[3]);return o===i?o:`출발 ${o}, 도착 ${i}`}
+function vLesson(id){const l=LESSONS.find(x=>x.id===id);if(!l){location.hash='learn';return}const n=LESSONS.indexOf(l),nx=LESSONS[n+1],c=CH.find(x=>x.id===l.ch),done=()=>(S.les||{})[l.id]||[];
+app.innerHTML=`<a href="#learn" class="sub" style="font-weight:600">← 학습</a>
+<div class="lwrap"><div class="lplay"><canvas id="lcv" role="img" aria-label="완성작: ${l.make}"></canvas>
+<div class="lae"><div class="lbar"><button id="lpp" aria-label="재생 또는 멈춤"></button><button id="lprev" aria-label="한 프레임 뒤로">−1</button><button id="lnext" aria-label="한 프레임 앞으로">+1</button><b id="ltc"></b>
+<span class="lgm" role="group" aria-label="보기">${[['keys','키프레임'],['value','Value'],['speed','Speed']].map(([k,t])=>`<button data-gm="${k}">${t}</button>`).join('')}</span></div><div id="lgraph"></div></div></div>
+<div class="ltxt"><h1>${l.t}</h1><p class="sub" style="margin-top:12px;font-size:18px">${l.goal}</p>
+<ol class="lsteps">${l.steps.map(([t,d],i)=>`<li class="step"><label><input type="checkbox" data-st="${i}"><span><b>${i+1}. ${t}</b><span class="d">${kb(d)}</span></span></label></li>`).join('')}</ol></div></div>
+<section class="lg"><h2>키프레임 표</h2><p class="sub" style="margin-top:6px">프레임을 누르면 완성작이 그 순간으로 가요.</p><div class="scroll"><table class="ktab"><thead><tr><th>레이어</th><th>속성</th><th>키프레임</th><th>곡선</th></tr></thead><tbody>${l.keys.map(k=>`<tr><td><b>${k.L}</b></td><td>${LPROP[k.p][0]}</td><td>${k.k.map(([f,v])=>`<button data-f="${f}">${f}f<b>${v}${LPROP[k.p][1]}</b></button>`).join('')}</td><td>${[...new Set(k.b.map(easeTxt))].join('<br>')}</td></tr>`).join('')}</tbody></table></div></section>
+${l.calc?`<section class="lg"><h2>곡선 변환기</h2><p class="sub" style="margin-top:6px">cubic-bezier를 Keyframe Velocity 창에 넣을 숫자로 바꿔요.</p><div class="lcalc"><label>cubic-bezier<input id="cb" value="0.7, 0, 0.15, 1" inputmode="text"></label><label>시작 값<input id="ca" value="100" inputmode="decimal"></label><label>끝 값<input id="cz" value="14" inputmode="decimal"></label><label>길이(프레임)<input id="cf" value="40" inputmode="decimal"></label></div><div id="cout" aria-live="polite"></div></section>`:''}
+<section class="lg"><h2>잘 안 될 때</h2><dl class="lmiss">${l.miss.map(([a,b])=>`<div><dt>${kb(a)}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
+<div class="lend"><div><h2>이제 혼자 해 봐요</h2><p>${c.t} 문제에서 같은 원리를 써요. 에펙에서 만든 Lottie 파일을 올리면 바로 채점돼요. 문제에 적힌 거리는 400×250 기준이라, 800×500으로 만들면 두 배로 움직여야 해요.</p></div><div class="ctl"><button id="lgo" data-go="c-${c.id}">문제 풀러 가기</button>${nx?`<button data-go="l-${nx.id}">다음 강의: ${nx.t}</button>`:'<button data-go="learn">강의 목록 보기</button>'}</div></div>`;
+/* 단계 체크 */
+const sync=()=>app.querySelectorAll('[data-st]').forEach(x=>{x.checked=done().includes(+x.dataset.st)});sync();
+app.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{const s=new Set(done());x.checked?s.add(+x.dataset.st):s.delete(+x.dataset.st);if(!S.les)S.les={};S.les[l.id]=[...s].sort((a,b)=>a-b);save();if(x.checked&&lesDone(l))toast('강의를 끝까지 따라 했어요')});
+/* 플레이어 */
+const cv=$('#lcv'),G=$('#lgraph');let f=0,play=!calm(),last=0,gm='keys',sel=0,raf=0;if(!play)f=l.post;
+const X0=104,X1=588,px=q=>X0+(X1-X0)*q/l.len,tn=(x,y)=>`<text x="${x}" y="${y}"`;
+function graph(){const k=l.keys[sel],rows=l.keys.length,rh=26,gh=150,H=(gm==='keys'?rows*rh+34:rows*0+gh+58);let s='';
+const stepf=l.len>60?15:10;for(let q=0;q<=l.len;q+=stepf)s+=`<line x1="${px(q)}" x2="${px(q)}" y1="22" y2="${H}" class="gg"/>${tn(px(q),14)} text-anchor="middle">${q}</text>`;
+if(gm==='keys')l.keys.forEach((t,i)=>{const y=38+i*rh;s+=`<g data-row="${i}" class="gr${i===sel?' on':''}"><rect x="0" y="${y-13}" width="600" height="${rh}"/>${tn(8,y+4)}>${esc(t.L)}</text>${tn(96,y+4)} text-anchor="end" class="gp">${{x:'X',y:'Y',s:'S',sx:'S↔',sy:'S↕',r:'R',o:'T'}[t.p]}</text><line x1="${px(t.k[0][0])}" x2="${px(t.k[t.k.length-1][0])}" y1="${y}" y2="${y}" class="gk"/>`;
+t.k.forEach(([q],j)=>{const li=j?Math.abs(1-t.b[j-1][3]-1/6)<.01:null,lo=j<t.b.length?Math.abs(t.b[j][1]-1/6)<.01:null,a=(li===null?lo:li),b=(lo===null?li:lo),x=px(q);
+s+=`<path class="gd" d="${a?`M${x},${y-7}L${x-7},${y}L${x},${y+7}`:`M${x},${y-6}h-6l4,6l-4,6h6`}Z"/><path class="gd" d="${b?`M${x},${y-7}L${x+7},${y}L${x},${y+7}`:`M${x},${y-6}h6l-4,6l4,6h-6`}Z"/>`});s+='</g>'});
+else{const N=160,pts=[],vals=[];for(let i=0;i<=N;i++){const q=l.len*i/N;vals.push(gm==='value'?trackAt(k,q):Math.abs(trackAt(k,q+.05)-trackAt(k,q-.05))/.1*LFPS)}
+let lo=gm==='speed'?0:Math.min(...vals),hi=Math.max(...vals);if(hi-lo<1e-6)hi=lo+1;const inv=k.p==='y'&&gm==='value',Y=v=>{const u=(v-lo)/(hi-lo);return inv?36+gh*u:36+gh*(1-u)};
+s+=`${tn(8,40)}>${Math.round(inv?lo:hi)}</text>${tn(8,36+gh)}>${Math.round(inv?hi:lo)}</text>${tn(8,60)} class="gp">${gm==='speed'?LPROP[k.p][1]+'/초':LPROP[k.p][1]}</text>`;
+if(gm==='value'){let d=`M${px(0)},${Y(k.k[0][1])}L${px(k.k[0][0])},${Y(k.k[0][1])}`,hd='';k.b.forEach((b,i)=>{const [a,va]=k.k[i],[z,vz]=k.k[i+1],q=(x,y)=>[px(a+(z-a)*x),Y(va+(vz-va)*y)],p1=q(b[0],b[1]),p2=q(b[2],b[3]);d+=`C${p1},${p2},${px(z)},${Y(vz)}`;hd+=`<path class="gh" d="M${px(a)},${Y(va)}L${p1}M${px(z)},${Y(vz)}L${p2}"/><circle class="ghc" cx="${p1[0]}" cy="${p1[1]}" r="3.5"/><circle class="ghc" cx="${p2[0]}" cy="${p2[1]}" r="3.5"/>`});
+s+=`<path class="gl" d="${d}L${px(l.len)},${Y(k.k[k.k.length-1][1])}"/>${hd}${k.k.map(([q,v])=>`<rect class="gd" x="${px(q)-4}" y="${Y(v)-4}" width="8" height="8"/>`).join('')}`}
+else s+=`<path class="gl" d="M${vals.map((v,i)=>px(l.len*i/N).toFixed(1)+','+Y(v).toFixed(1)).join('L')}"/>`;
+if(rows>1)s+=`<text x="${X1}" y="${H-4}" text-anchor="end" class="gp">${esc(k.L)} ${LPROP[k.p][0]}</text>`}
+G.innerHTML=`<svg viewBox="0 0 600 ${H}" aria-label="${gm==='keys'?'키프레임':gm+' 그래프'}">${s}<g id="lph"><path d="M-6,0h12v10l-6,7l-6,-7Z"/><line y1="14" y2="${H}"/></g></svg>`;
+G.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{sel=+r.dataset.row;graph();show()}));
+app.querySelectorAll('[data-gm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gm===gm))}
+const show=()=>{lesDraw(cv,l,f);$('#lph')?.setAttribute('transform',`translate(${px(Math.min(f,l.len))},0)`);$('#ltc').textContent=String(Math.min(Math.floor(f+1e-6),l.len)).padStart(3,'0')+'f';$('#lpp').textContent=play?'멈춤':'재생'};
+const goF=q=>{play=false;f=Math.max(0,Math.min(l.len,q));show()};
+$('#lpp').onclick=()=>{play=!play;last=0;if(play&&f>=l.len)f=0;show()};$('#lprev').onclick=()=>goF(Math.round(f)-1);$('#lnext').onclick=()=>goF(Math.floor(f)+1);
+app.querySelectorAll('.ktab [data-f]').forEach(b=>b.onclick=()=>{goF(+b.dataset.f);const r=cv.getBoundingClientRect();if(r.bottom<80||r.top>innerHeight-80)cv.scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'})});
+app.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{gm=b.dataset.gm;graph();show()});
+let drag=false;const sc=e=>{const r=G.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600;goF(Math.round((x-X0)/(X1-X0)*l.len))};
+G.addEventListener('pointerdown',e=>{const r=G.getBoundingClientRect();if((e.clientX-r.left)/r.width*600<X0-8)return;drag=true;try{G.setPointerCapture(e.pointerId)}catch(_){}sc(e)});G.addEventListener('pointermove',e=>{if(drag)sc(e)});['pointerup','pointercancel'].forEach(t=>G.addEventListener(t,()=>{drag=false}));
+if(l.calc){const out=()=>{const b=$('#cb').value.match(/-?\d*\.?\d+/g)?.map(Number)||[],a=+$('#ca').value,z=+$('#cz').value,n=+$('#cf').value,o=$('#cout');
+if(b.length!==4||b[0]<0||b[0]>1||b[2]<0||b[2]>1||!(n>0)||!Number.isFinite(a+z)){o.innerHTML='<p class="sub">숫자 네 개를 쉼표로 나눠 적어 주세요. 첫째와 셋째는 0에서 1 사이여야 해요.</p>';return}
+const r=aeVel(b,z-a,n/LFPS),row=(t,lin,i,s)=>`<tr><td><b>${t}</b></td>${lin?'<td colspan="2">손잡이가 없는 곡선이에요. Linear로 두세요</td>':`<td>${i}%</td><td>${s}</td>`}</tr>`;
+o.innerHTML=`<div class="scroll"><table><thead><tr><th>키프레임</th><th>Influence</th><th>Speed (초당)</th></tr></thead><tbody>${row('첫 키프레임의 Outgoing',r.ol,r.oi,r.os)}${row('마지막 키프레임의 Incoming',r.il,r.ii,r.is)}</tbody></table></div><p class="sub small" style="margin-top:8px">${LFPS}fps 기준이에요.${b[1]<0||b[1]>1||b[3]<0||b[3]>1?' 목표를 넘어가는 곡선이라 Position은 Separate Dimensions를 켜고 넣어야 해요.':''}</p>`};
+['cb','ca','cz','cf'].forEach(i=>$('#'+i).oninput=out);out()}
+graph();show();const fit=()=>show();addEventListener('resize',fit);
+const loop=now=>{if(play){if(last)f+=(now-last)/1000*LFPS;last=now;if(f>l.len+14)f=0;show()}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
+lesStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit)}}
 function vPath(i){const p=PATHS[i];if(!p){location.hash='learn';return}const cs=catCh(p.c);
 app.innerHTML=`<a href="#learn" class="sub" style="font-weight:600">← 학습 경로</a><p class="sub small" style="margin-top:12px;font-weight:700">${p.st}</p><h1 style="margin-top:4px">${p.t}</h1><p class="sub" style="margin-top:8px">${p.d}</p>
 <div class="grid" style="margin-top:20px">${p.u.map((u,j)=>`<div class="card unit"><div class="txt"><span class="sub small" style="font-weight:700">강의 ${j+1}</span><h2>${u.t}</h2>${u.p.map(x=>`<p>${x}</p>`).join('')}
@@ -645,7 +883,7 @@ function aePanel(c,stageEl){const box=$('#ae');if(!box)return;
 if(!lottieOK(c)){box.innerHTML=`<h2>에펙으로 풀기</h2><p class="sub" style="margin-top:8px">이 문제는 선 그리기·숫자·마스크처럼 레이어 속 효과를 써서, 다음 업데이트에서 에펙 제출을 지원해요.</p>`;return}
 const R=aeRules(c,stageEl);
 box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h2>에펙으로 풀기</h2><span class="chip" style="background:var(--bw);color:var(--blue)">에펙 인증 시 점수 +50%</span></div>
-<p class="sub" style="margin-top:8px">에펙에서 같은 모션을 만들고 Bodymovin으로 내보낸 .json 파일을 올려 주세요. 위치·회전은 얼마나 움직였는지만 보니까 시작 위치는 대충 맞춰도 돼요.</p>
+<p class="sub" style="margin-top:8px">에펙에서 같은 모션을 만들고 Bodymovin으로 내보낸 .json 파일을 올려 주세요. 위치·회전은 얼마나 움직였는지만 보니까 시작 위치는 대충 맞춰도 돼요.${(l=>l?` 만드는 법은 <a href="#l-${l.id}" style="color:var(--blue);font-weight:600">${l.t} 강의</a>에 있어요.`:'')(LESSONS.find(l=>l.ch===c.id))}</p>
 <div style="background:var(--fill);border-radius:14px;padding:14px 16px;margin-top:14px" class="small"><b>컴포지션</b> 400 × 250 (다른 크기도 비율로 환산돼요) · 프레임레이트 자유 · 0프레임부터 시작</div>
 ${R.layers.map(L=>`<div style="margin-top:14px"><p><b>레이어 이름</b> <code style="background:var(--fill);padding:2px 8px;border-radius:6px;font-weight:700">${L.name}</code> <span class="sub small">· 앵커 ${L.anchor} · 시작 위치 (${L.pos[0]}, ${L.pos[1]})${L.sep?' · 위치 차원 분리(Separate Dimensions) 켜기':''}</span></p>
 <table style="margin-top:6px"><thead><tr><th>속성</th><th>시작 → 끝</th><th>타이밍</th></tr></thead><tbody>${L.props.map(q=>`<tr><td>${q.prop}</td><td>${sgn(q.p,q.from)}${unit(q.p)} → ${sgn(q.p,q.to)}${unit(q.p)}</td><td class="small">${q.fixed?`${q.delay}ms부터 ${q.dur}ms · cubic-bezier(${q.curve}) <span class="sub">(고정)</span>`:'<span class="ok">직접 맞혀요</span>'}</td></tr>`).join('')}</tbody></table></div>`).join('')}
@@ -841,18 +1079,18 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> 학습 리메이크: 에펙으로 따라 만드는 강의 ${LESSONS.length}개, 타임라인과 그래프 보기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
 $('#mc').onclick=closeModal;$('#ry').onclick=()=>{const n=S.name;S=blank();S.name=n;save();closeModal();toast('기록을 초기화했어요');vMe()}}}
 
 /* ---------- router ---------- */
-function render(){players.clear();demoStop();if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf'))closeModal();const r=route0();
+function render(){players.clear();demoStop();lesStop();lesStop=()=>{};if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf'))closeModal();const r=route0();
 if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을 벗어나서 무효 처리됐어요')}
-const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')?'learn':r;
+const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
-if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));
+if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));else if(r.startsWith('l-'))vLesson(r.slice(2));
 else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe,login:vLogin,signup:vSignup}[r]||vHome)();chip()}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
@@ -877,6 +1115,28 @@ h1{font-weight:800;letter-spacing:-.035em}h2{letter-spacing:-.03em}
 .authv .card.auth{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;padding:48px 40px}
 .authv .auth input{background:var(--bg);border-color:transparent;height:54px;border-radius:14px}
 @media(max-width:820px){.authv{grid-template-columns:minmax(0,1fr)}.authv .vbox{min-height:220px}.authv .card.auth{padding:32px 24px}}
+.lhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center;margin:16px 0 24px}
+.lhead h1{font-size:clamp(34px,5vw,60px);line-height:1.12}.lhead p.sub{margin-top:18px;max-width:28em;font-size:17px}.lhead .ctl{margin-top:26px}.lhead button.pri{min-height:54px;padding:0 24px;border-radius:16px;font-size:17px}
+canvas[data-les],canvas[data-auto],#lcv{display:block;width:100%;aspect-ratio:8/5;background:var(--fill)}
+.lnext{position:relative;border-radius:28px;overflow:hidden;display:block}.lnext span{position:absolute;left:20px;bottom:18px;background:#fff;color:#191f28;border-radius:14px;padding:10px 16px;font-size:14px;line-height:1.45}.lnext b{display:block;font-size:16px}
+.lg{margin-top:72px}.lgt{margin-bottom:24px}.lgt p{margin-top:6px}.lg h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.035em}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px}
+.les canvas{border-radius:18px}.les h3{margin-top:14px;font-size:18px}.les p{margin-top:3px;font-size:15px}.les p.small{font-size:13px}.les:hover h3{color:var(--blue)}.les:focus-visible,.lnext:focus-visible{outline-offset:6px;border-radius:18px}
+.lth{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px 24px}.lth h3{margin-bottom:8px}.lth a{display:block;padding:8px 0;font-weight:600}.lth a:hover{color:var(--blue)}.lth a span{display:block;font-weight:400;line-height:1.45}
+.lwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;align-items:start;margin-top:16px}
+.lplay{position:sticky;top:84px;border-radius:24px;overflow:hidden;background:#1d1f24}
+.lae{color:#d5d8de;padding:12px 14px 14px}.lbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lbar button{min-height:36px;padding:0 12px;border-radius:9px;background:#2d3038;color:#e8eaee;font-size:13px}.lbar button:hover{background:#3a3e48}#lpp{min-width:56px}
+#ltc{color:#6cb0ff;font-variant-numeric:tabular-nums;font-size:16px;margin:0 6px}.lgm{margin-left:auto;display:flex;gap:4px}.lgm button[aria-pressed=true]{background:#e8eaee;color:#191f28}
+#lgraph{margin-top:10px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}#lgraph svg{display:block;width:100%;height:auto}#lgraph text{font-size:11.5px;fill:#aeb4bf;font-variant-numeric:tabular-nums}#lgraph .gp{fill:#8b93a1}
+.gg{stroke:#2d3038}.gr rect{fill:transparent}.gr.on rect{fill:#2a2e37}.gr{cursor:pointer}#lgraph .gr.on text{fill:#fff}.gk{stroke:#565d6b;stroke-width:2}.gd{fill:#e8eaee}.gl{fill:none;stroke:#ff7a59;stroke-width:2.5;stroke-linejoin:round}.gh{fill:none;stroke:#ffd84d;stroke-width:1.2}.ghc{fill:#ffd84d}#lph path{fill:#3182f6}#lph line{stroke:#3182f6;stroke-width:1.5}
+.ltxt h1{font-size:clamp(28px,3.6vw,42px)}.lsteps{list-style:none;margin:26px 0 0;padding:0}.step label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;padding:14px 0;cursor:pointer}.step input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--blue)}.step b{font-size:17px}.step .d{display:block;margin-top:4px;line-height:1.75}.step:has(:checked) .d{color:var(--sub)}
+kbd{display:inline-block;font:600 .84em/1.5 inherit;font-family:inherit;padding:1px 7px;border-radius:6px;background:var(--fill);box-shadow:inset 0 -1.5px 0 light-dark(#cdd3da,#3b3b45);white-space:nowrap}
+.ktab{margin-top:16px;min-width:620px}.ktab button{min-height:34px;padding:0 10px;margin:2px 6px 2px 0;border-radius:9px;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}.ktab button b{margin-left:6px}.ktab button:hover{background:var(--bw);color:var(--blue)}
+.lcalc{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin:18px 0}.lcalc label{font-size:14px;font-weight:600}.lcalc input{display:block;width:100%;height:48px;margin-top:6px;border:0;border-radius:12px;background:var(--fill);padding:0 14px;font-size:16px}
+.lmiss{margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}.lmiss dt{font-weight:700;font-size:17px}.lmiss dd{margin:6px 0 0;color:var(--sub)}
+.lend{margin-top:80px;border-radius:28px;background:#3182f6;color:#fff;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}.lend>div:first-child{flex:1 1 380px}.lend h2{font-size:clamp(24px,3vw,32px);font-weight:800}.lend p{margin-top:10px;max-width:36em}.lend .ctl{margin:0}.lend button{background:rgba(255,255,255,.18);color:#fff;min-height:52px}.lend #lgo{background:#fff;color:#1b64da}
+@media(max-width:900px){.lhead,.lwrap{grid-template-columns:minmax(0,1fr);gap:28px}.lplay{position:static}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lcalc{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){#lgraph text{font-size:15px}.lgrid,.lmiss{grid-template-columns:minmax(0,1fr)}.lgm{margin-left:0}.lend{padding:28px 24px}.lg{margin-top:56px}}
 </style>
 </body>
 </html>
