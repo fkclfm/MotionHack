@@ -2,7 +2,7 @@
 const E=require('./engine');const L=E.LESSONS||[];let bad=0;
 const t=(n,f)=>{try{f();console.log('PASS',n)}catch(e){bad++;console.log('FAIL',n,'-',e.message)}};
 const ok=(c,m)=>{if(!c)throw new Error(m)};
-t('count_24',()=>ok(L.length===24,L.length+'개'));
+t('count_56',()=>ok(L.length===56,L.length+'개'));
 t('every_group_known',()=>{const g=E.LG.filter(x=>!x[3]).map(x=>x[0]);for(const l of L)ok(g.includes(l.g),l.id+' '+l.g);for(const x of g)ok(L.some(l=>l.g===x),x+' 비어 있음')});
 t('unique_ids',()=>ok(new Set(L.map(l=>l.id)).size===L.length&&L.length>0,'중복 id'));
 t('complete',()=>{ok(L.length>0,'강의 없음');for(const l of L){ok(l.t&&l.make&&l.goal&&l.g,l.id+' 제목');ok(l.steps.length>=5,l.id+' 단계 '+l.steps.length);ok(l.miss.length>=2,l.id+' 실수');ok(l.steps.some(s=>/\{[^}]+\}/.test(s[1])),l.id+' 단축키 없음')}});
