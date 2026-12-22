@@ -207,10 +207,19 @@ def test_auth_pages_video_side():
 
 def test_learn_lists_ae_lessons():
     pg = page('learn')
-    assert pg.locator('.les').count() == 12, pg.locator('.les').count()
+    assert pg.locator('.les').count() == 24, pg.locator('.les').count()
     assert pg.locator('a[href="#p-0"]').count() == 1, 'theory path link lost'
     pg.locator('.les').first.click(); pg.wait_for_timeout(300)
     assert h(pg).startswith('l-'), h(pg)
+
+def test_learn_category_filter():
+    pg = page('learn')
+    names = pg.locator('.lcat button').all_inner_texts(); assert names[0].startswith('전체') and any('키네틱' in n for n in names), names
+    click(pg, '.lcat [data-g=type]')
+    assert pg.locator('.les:visible').count() == 7, pg.locator('.les:visible').count()
+    pg.locator('.les:visible').first.click(); pg.wait_for_timeout(200); pg.go_back(); pg.wait_for_timeout(300)
+    assert pg.get_attribute('.lcat [data-g=type]', 'aria-pressed') == 'true', 'filter lost on back'
+    click(pg, '.lcat [data-g=all]'); assert pg.locator('.les:visible').count() == 24
 
 def test_every_lesson_opens():
     pg = page('learn')

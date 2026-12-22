@@ -277,12 +277,14 @@ const PATHS=[
    컴프 800×500, 30fps. keys: L 레이어, p 속성(x,y,s,sx,sy,r,o), k [[프레임,값]], b 구간별 곡선.
    완성작·타임라인·그래프·키프레임 표가 모두 keys에서 나온다. steps 글의 {Ctrl+N}은 단축키로 바뀐다. */
 const LFPS=30,EZ=[1/3,0,2/3,1],LN=[1/6,1/6,5/6,5/6];
-const LPROP={x:['X Position','px'],y:['Y Position','px'],s:['Scale','%'],sx:['Scale 가로','%'],sy:['Scale 세로','%'],r:['Rotation','°'],o:['Opacity','%']};
+const LPROP={x:['X Position','px'],y:['Y Position','px'],s:['Scale','%'],sx:['Scale 가로','%'],sy:['Scale 세로','%'],r:['Rotation','°'],o:['Opacity','%'],n:['Slider',''],z:['Z Position','px'],ry:['Y Rotation','°'],m:['Path','번 모양']};
 function trackAt(t,f){const k=t.k;if(f<=k[0][0])return k[0][1];for(let i=0;i<k.length-1;i++){const [f0,a]=k[i],[f1,z]=k[i+1];if(f<f1)return a+(z-a)*bez(...t.b[i])((f-f0)/(f1-f0))}return k[k.length-1][1]}
 /* cubic-bezier → 에펙 Keyframe Velocity 값. ol/il이 true면 그쪽 손잡이가 없는 Linear */
 function aeVel(b,dv,sec){const v=dv/sec,r=n=>Math.round(n*10)/10,[x1,y1,x2,y2]=b;
 return {ol:x1<.001,il:x2>.999,oi:r(x1*100),os:x1<.001?r(v):r(y1/x1*v),ii:r((1-x2)*100),is:x2>.999?r(v):r((1-y2)/(1-x2)*v)}}
-const LG=[['start','에펙 첫걸음','레이어 하나를 만들고, 움직이고, 내보내는 데까지'],['graph','그래프','같은 키프레임인데 느낌이 다른 이유'],['move','움직임 원리','물건처럼 보이게 만드는 여섯 가지']];
+/* 카테고리: [키, 이름, 설명, 다음에 나올 강의(있으면 준비 중)] */
+const LG=[['start','에펙 첫걸음','레이어 하나를 만들고, 움직이고, 내보내는 데까지'],['graph','그래프','같은 키프레임인데 느낌이 다른 이유'],['move','움직임 원리','물건처럼 보이게 만드는 열한 가지'],['type','키네틱 타이포','글자를 읽히게, 느껴지게 움직이기'],
+['tool','에펙 기능','','트림 패스, 홀드 키프레임, 타임 리맵, 3D 레이어, 널과 패스, 루프'],['object','오브젝트','','아이스크림, 열기구, 기차, 도장, 드립커피, 신발끈, 달력, 핀볼'],['char','캐릭터','','관절 연결, 고갯짓, 까꿍, 날갯짓, 피아노 치기, 먹기, 춤추기, 손인사, 표정']];
 const LESSONS=[
 {id:'sun',g:'start',t:'첫 키프레임 찍기',make:'떠오르듯 나타나는 해',goal:'컴프를 만들고 레이어 하나에 키프레임 두 개를 찍어요.',ch:'fade',len:45,post:30,sc:'sun',
 keys:[{L:'Sun',p:'o',k:[[0,0],[20,100]],b:[LN]}],
@@ -359,7 +361,7 @@ miss:[['건물마다 느낌이 달라요','복제한 뒤에 곡선을 따로 만
 {id:'pop',g:'move',t:'지나쳤다 돌아오기',make:'톡 튀어나오는 말풍선',goal:'목표보다 조금 더 갔다가 돌아와서 생기를 만들어요.',ch:'back',len:54,post:22,sc:'pop',
 keys:[{L:'Bubble',p:'s',k:[[0,0],[8,112],[13,96],[18,100]],b:[EZ,EZ,EZ]}],
 steps:[['말풍선 만들기','둥근 사각형을 그리고 꼬리로 작은 삼각형을 붙여요. 이름은 Bubble로 바꿔요.'],
-['꼬리 끝을 기준점으로','{Y}를 누르고 기준점을 꼬리 끝으로 옮겨요. 말하는 사람 쪽에서 튀어나와 보여요.'],
+['꼬리 끝을 기준점으로','{Y}를 누르고 기준점을 꼬리 끝으로 옮겨요. 말하는 쪽에서 튀어나와 보여요.'],
 ['끝을 먼저 찍기','{S}로 Scale을 열고 18프레임에 100을 먼저 찍어요. 도착 모습을 정해 두면 중간을 마음껏 바꿀 수 있어요.'],
 ['지나치게 하기','0프레임에 0, 8프레임에 112를 찍어요. 목표를 넘어간 12%가 튀는 느낌을 만들어요.'],
 ['되돌아오기','13프레임에 96을 찍어요. 넘어간 양 12보다 작은 4만큼만 반대로 가야 힘이 빠지는 것처럼 보여요.'],
@@ -405,44 +407,223 @@ steps:[['엄마 오리 먼저','몸통과 머리를 원으로 그리고 Mom으�
 ['키프레임만 늦추기','Duck 2의 키프레임을 모두 고르고 {Alt+→}를 네 번 눌러요. Duck 3은 여덟 번 눌러요. 4프레임씩 물결처럼 전해져요.'],
 ['부모 연결은 언제 쓰나요','로켓과 불꽃처럼 딱 붙어 다녀야 하면 Parent & Link를 써요. 따로 늦게 움직여야 할 때는 지금처럼 키프레임을 직접 찍어요.'],
 ['응용하기','긴 머리카락, 가방끈, 리본도 같은 방법이에요. 본체에서 멀수록 더 늦게 움직이면 돼요.']],
-miss:[['새끼 오리가 처음에 안 보여요','레이어 막대를 통째로 밀면 시작 전에는 사라져요. 키프레임만 {Alt+→}로 옮기세요.'],['제출하니 부모 레이어 때문에 안 된대요','제출용 파일에서는 Parent를 None으로 바꾸고 직접 찍은 키프레임을 써요.']]}];
+miss:[['새끼 오리가 처음에 안 보여요','레이어 막대를 통째로 밀면 시작 전에는 사라져요. 키프레임만 {Alt+→}로 옮기세요.'],['제출하니 부모 레이어 때문에 안 된대요','제출용 파일에서는 Parent를 None으로 바꾸고 직접 찍은 키프레임을 써요.']]},
 
-/* 강의 완성작 그림. v = {'레이어.속성':값}, 좌표는 컴프 800×500 */
+{id:'sign',g:'move',t:'점점 잦아드는 흔들림',make:'바람에 흔들리는 간판',goal:'매달린 물건이 좌우로 흔들리다 멈추게 해요.',ch:'badge',len:72,post:6,sc:'sign',
+keys:[{L:'Sign',p:'r',k:[[0,0],[6,26],[15,-19],[24,13],[33,-8],[42,4],[51,0]],b:[[.2,.6,.6,1],EZ,EZ,EZ,EZ,EZ]}],
+steps:[['간판 그리기','둥근 사각형에 글자를 얹고 끈 두 줄을 그려요. 모두 한 Shape Layer에 넣거나 글자를 도형으로 바꿔 합친 뒤 Sign으로 이름을 바꿔요.'],
+['매달린 곳을 기준점으로','{Y}를 누르고 기준점을 못이 박힌 자리로 옮겨요. 흔들리는 물건은 매달린 점이 축이에요.'],
+['첫 흔들림','{R}로 Rotation을 열고 0프레임에 0, 6프레임에 26을 찍어요. 바람을 맞는 순간이라 첫 구간은 짧고 세요.'],
+['반대로 갔다 오기','15프레임에 -19, 24프레임에 13을 찍어요. 방향을 바꿀 때마다 각도를 30%쯤 줄여요.'],
+['끝까지 잦아들게','33프레임에 -8, 42프레임에 4, 51프레임에 0을 찍어요. 각도는 줄지만 간격은 9프레임으로 똑같아요. 진자는 작게 흔들려도 한 번 오가는 시간이 거의 같거든요.'],
+['부드럽게 잇기','모두 선택하고 {F9}를 눌러요. Value 그래프가 점점 낮아지는 물결이면 맞아요.'],
+['두께 주기','Sign을 {Ctrl+D}로 복제해 아래 레이어를 어두운 색으로 바꾸고 왼쪽 아래로 조금 옮겨요. 기준점을 같이 두면 옆면처럼 보여요.']],
+miss:[['흔들리는 게 기계 같아요','각도가 매번 같으면 메트로놈처럼 보여요. 갈수록 줄이세요.'],['갈수록 급해 보여요','간격까지 줄여서 그래요. 진자는 간격을 일정하게 두세요.']]},
+
+{id:'jack',g:'move',t:'튕기는 스프링',make:'상자에서 튀어나온 용수철',goal:'길이가 변하는 스프링을 만들고 출렁임을 줄여 가요.',ch:'jelly',len:60,post:26,sc:'jack',
+keys:[{L:'Head',p:'y',k:[[0,360],[7,140],[13,246],[19,186],[25,222],[31,204],[37,210]],b:[[1/6,1/6,.4,1],EZ,EZ,EZ,EZ,EZ]}],
+steps:[['공과 상자','원 하나를 그려 Head, 사각형을 그려 Box로 이름을 바꿔요. Box를 맨 위 레이어에 두면 Head가 안에서 나오는 것처럼 보여요.'],
+['스프링 만들기','Pen 도구 {G}로 세로 직선을 하나 긋고 Add > Zig Zag를 넣어요. Points를 Smooth로 바꾸면 둥근 용수철이 돼요.'],
+['튀어나오기','Head의 Y Position을 0프레임에 360, 7프레임에 140으로 찍어요. 도착할 210보다 70이나 더 올라가요.'],
+['출렁이기','13프레임에 246, 19프레임에 186을 찍어요. 210을 가운데 두고 위아래로 오가요.'],
+['힘 빼기','25프레임에 222, 31프레임에 204, 37프레임에 210을 찍어요. 210에서 벗어나는 양이 70, 36, 24, 12, 6으로 줄어요.'],
+['스프링 따라붙이기','스프링의 Path에도 같은 프레임마다 키프레임을 찍고, 윗점을 Head 아래로 맞춰요. 아랫점은 상자 안에 고정해요.'],
+['부드럽게 잇기','모든 키프레임을 선택하고 {F9}를 눌러요. 처음 0프레임만 {Ctrl}+클릭으로 Linear로 되돌리면 확 튀어나와요.']],
+miss:[['스프링이 늘어나면 굵기까지 변해요','Scale로 늘려서 그래요. Path의 점을 움직이면 선 굵기가 그대로예요.'],['고무줄처럼 느려요','한 번 출렁이는 간격을 6프레임보다 짧게 줄여 보세요.']]},
+
+{id:'tiles',g:'move',t:'반복으로 만드는 패턴',make:'물결치며 도는 타일',goal:'조각 하나를 복제하고 시차를 줘서 끝없는 무늬를 만들어요.',ch:'grid',len:44,post:12,sc:'tiles',
+keys:[0,1,2,3].map(i=>({L:'Tile '+(i+1),p:'r',k:[[i*5,0],[i*5+20,90]],b:[[.6,0,.2,1]]})),
+steps:[['조각 하나 만들기','정사각형 안에 꽉 차는 부채꼴을 그리고 Tile 1로 이름을 바꿔요. {Ctrl+Alt+Home}으로 기준점을 가운데로 맞춰요.'],
+['90도 돌리기','{R}로 Rotation을 열고 0프레임에 0, 20프레임에 90을 찍어요. 네 번 돌면 처음 모양이라 딱 맞게 반복돼요.'],
+['곡선 넣기','{Ctrl+Shift+K}로 Outgoing 60, Incoming 80을 넣어요. 묵직하게 돌기 시작해서 착 멈춰요.'],
+['한 줄 만들기','{Ctrl+D}로 세 개 더 복제해 Tile 2, 3, 4로 이름을 바꾸고 나란히 놓아요.'],
+['시차 주기','Tile 2의 키프레임을 모두 선택하고 {Alt+→}를 다섯 번 눌러 5프레임 늦춰요. Tile 3은 10, Tile 4는 15프레임이에요.'],
+['화면 채우기','네 개를 통째로 복제해 아랫줄에 놓되 한 칸씩 밀어서 배치해요. 대각선으로 물결이 지나가요.'],
+['색은 적게','색을 네 가지 안으로 정해요. 움직임이 복잡할수록 색은 단순해야 무늬가 읽혀요.']],
+miss:[['타일 사이에 틈이 생겨요','조각이 정사각형이 아니에요. {Shift}를 누른 채 그려서 가로세로를 맞추세요.'],['산만해 보여요','시차를 무작위로 주지 말고 한 방향으로만 흐르게 하세요.']]},
+
+{id:'domino',g:'move',t:'부딪히면 반응하기',make:'공에 맞아 넘어지는 도미노',goal:'원인과 결과의 순서를 맞춰서 힘이 전해지게 해요.',ch:'dots',len:60,post:26,sc:'domino',
+keys:[{L:'Ball',p:'x',k:[[0,-60],[12,160]],b:[LN]},...[0,1,2,3,4].map(i=>({L:'Domino '+(i+1),p:'r',k:i<4?[[12+i*5,0],[37+i*5,68]]:[[32,0],[47,90]],b:[i<4?[1/6,1/6,.5,1]:[.6,0,5/6,5/6]]}))],
+steps:[['도미노 세우기','길쭉한 사각형을 그려 Domino 1로 이름을 바꿔요. {Y}로 기준점을 오른쪽 아래 모서리로 옮겨요. 넘어질 때 그 모서리가 바닥에 붙어 있어야 해요.'],
+['공 굴리기','Ball의 X Position을 0프레임에 -60, 12프레임에 160으로 찍어요. 12프레임이 부딪히는 순간이에요.'],
+['넘어뜨리기','Domino 1의 Rotation을 12프레임에 0, 37프레임에 68로 찍어요. 공이 닿기 전에는 절대 움직이면 안 돼요.'],
+['밀면서 느려지게','도착 키프레임만 {Shift+F9}를 누르고 Influence를 50으로 올려요. 다음 도미노를 밀고 가느라 힘이 빠지는 거예요.'],
+['줄줄이 복제하기','{Ctrl+D}로 네 개 더 복제하고, 키프레임을 5프레임씩 늦춰요. 앞 도미노의 윗모서리가 닿는 때와 맞아야 해요.'],
+['마지막은 다르게','마지막 도미노는 기댈 곳이 없어요. 32프레임에서 47프레임 사이에 90도까지, 갈수록 빨라지게 완전히 눕혀요.'],
+['닿는 순간 확인하기','{Page Down}으로 한 프레임씩 넘기며 닿는 프레임과 움직이는 프레임이 같은지 봐요.']],
+miss:[['닿기도 전에 넘어져요','시작 키프레임을 한두 프레임 늦추세요. 반응은 원인보다 빠를 수 없어요.'],['힘이 없어 보여요','출발에 Easy Ease가 걸려서 그래요. 맞자마자 속도가 붙게 출발은 Linear로 두세요.']]},
+
+{id:'match',g:'move',t:'컷을 이어 주는 매치컷',make:'동전이 보름달로 바뀌는 컷',goal:'앞 컷의 모양과 속도를 다음 컷이 이어받게 해요.',ch:'page',len:60,post:34,sc:'match',
+keys:[{L:'Coin',p:'x',k:[[0,-140],[18,330]],b:[[.6,0,5/6,5/6]]},{L:'Moon',p:'x',k:[[18,330],[40,480]],b:[[1/6,1/6,.2,1]]}],
+steps:[['컷 두 개 나누기','동전 장면과 달 장면을 따로 만들고 18프레임에서 바뀌게 해요. 레이어를 선택하고 {Alt+[}와 {Alt+]}를 누르면 지금 시간에 맞춰 잘려요.'],
+['모양 맞추기','동전과 달의 크기와 높이를 똑같이 맞춰요. 색과 배경은 달라도 돼요.'],
+['앞 컷: 빨라지며 끝내기','Coin의 X Position을 0프레임에 -140, 18프레임에 330으로 찍고 출발에만 Influence 60을 줘요. 가장 빠를 때 컷이 바뀌어요.'],
+['뒤 컷: 빠르게 시작하기','Moon의 X Position을 18프레임에 330, 40프레임에 480으로 찍어요. 도착에만 Influence 80을 줘서 천천히 멈춰요.'],
+['자리 확인하기','18프레임 앞뒤를 {Page Up}과 {Page Down}으로 오가 봐요. 물체가 같은 자리에 있어야 해요.'],
+['속도 맞추기','Speed 그래프에서 앞 컷의 끝 높이와 뒤 컷의 시작 높이가 비슷할수록 자연스러워요.']],
+miss:[['컷이 툭 끊겨요','앞 컷 끝에 Easy Ease가 걸려 멈췄다가 바뀌어서 그래요. 끝을 Linear로 두세요.'],['무엇이 이어지는지 모르겠어요','모양, 위치, 방향 가운데 두 가지 이상을 맞추세요.']]},
+
+{id:'keyword',g:'type',t:'단어의 뜻대로 움직이기',make:'"쿵"과 "둥실"',goal:'단어가 가진 느낌을 속도와 무게로 바꿔요.',ch:'drop',len:72,post:26,sc:'keyword',
+keys:[{L:'Heavy',p:'y',k:[[0,-120],[8,330]],b:[[.6,0,5/6,5/6]]},{L:'Heavy',p:'sy',k:[[8,100],[11,78],[17,100]],b:[EZ,EZ]},{L:'Light',p:'y',k:[[0,590],[56,220]],b:[[.2,.5,.3,1]]},{L:'Light',p:'r',k:[[0,-9],[18,7],[36,-5],[56,0]],b:[EZ,EZ,EZ]}],
+steps:[['키워드 적어 보기','만들기 전에 단어의 느낌을 세 개씩 적어요. 쿵은 무겁다, 빠르다, 단단하다. 둥실은 가볍다, 느리다, 흔들린다.'],
+['글자 넣기','{Ctrl+T}로 글자를 하나씩 쓰고 Heavy와 Light로 이름을 바꿔요. 굵은 고딕이 두께를 주기 좋아요.'],
+['쿵: 떨어뜨리기','Heavy의 Y Position을 0프레임에 -120, 8프레임에 330으로 찍어요. 빠르기가 곧 무게예요.'],
+['쿵: 눌리기','기준점을 글자 바닥에 두고 Scale 세로를 8프레임 100, 11프레임 78, 17프레임 100으로 찍어요.'],
+['둥실: 떠오르기','Light의 Y Position을 0프레임에 590, 56프레임에 220으로 찍어요. 쿵보다 일곱 배나 느려요.'],
+['둥실: 흔들리기','Rotation을 0프레임 -9, 18프레임 7, 36프레임 -5, 56프레임 0으로 찍고 {F9}를 눌러요.'],
+['바꿔 보기','둘의 움직임을 서로 바꿔 넣어 보세요. 글자를 읽어도 느낌이 안 맞는 걸 바로 알 수 있어요.']],
+miss:[['글자가 읽히기 전에 지나가요','도착한 뒤 1초는 멈춰 두세요.'],['둘 다 비슷해 보여요','빠른 쪽은 더 빠르게, 느린 쪽은 더 느리게 벌리세요. 대비가 커야 뜻이 보여요.']]},
+
+{id:'count',g:'type',t:'숫자로 쌓는 긴장감',make:'100까지 치솟는 점수',goal:'Slider로 숫자를 올리고 끝에서 한 번 터뜨려요.',ch:'counter',noae:true,len:72,post:52,sc:'count',
+keys:[{L:'Score',p:'n',k:[[0,0],[40,100]],b:[[.5,0,.15,1]]},{L:'Score',p:'s',k:[[0,82],[38,92],[43,122],[49,96],[55,100]],b:[LN,EZ,EZ,EZ]}],
+steps:[['숫자 글자 만들기','{Ctrl+T}로 0을 쓰고 Score로 이름을 바꿔요. 굵고 폭이 일정한 숫자가 있는 글꼴을 고르면 덜 흔들려요.'],
+['Slider 넣기','Effect > Expression Controls > Slider Control을 넣어요. 0프레임에 0, 40프레임에 100을 찍어요.'],
+['글자와 연결하기','Source Text의 스톱워치를 {Alt}+클릭하고 Math.round(effect("Slider Control")("Slider"))라고 적어요. 이제 Slider가 숫자를 바꿔요.'],
+['곡선 넣기','{Ctrl+Shift+K}로 Outgoing 50, Incoming 85를 넣어요. 끝에서 느려져야 100이라는 숫자가 읽혀요.'],
+['서서히 커지기','Scale을 0프레임 82, 38프레임 92로 찍어요. 눈치채지 못할 만큼 커지면서 긴장이 쌓여요.'],
+['터뜨리기','43프레임 122, 49프레임 96, 55프레임 100을 찍고 {F9}를 눌러요. 숫자가 100이 된 직후에 터져야 시원해요.']],
+miss:[['숫자가 올라갈 때 좌우로 떨려요','글자를 가운데 정렬로 바꾸거나 숫자 폭이 같은 글꼴을 쓰세요.'],['소수점이 나와요','Math.round를 빼먹었어요. 식 전체를 감싸 주세요.']]},
+
+{id:'jelly',g:'type',t:'말랑한 글자',make:'통통 튀는 "말랑말랑"',goal:'글자마다 스쿼시와 시차를 함께 줘요.',ch:'letters',len:60,post:30,sc:'jelly',
+keys:[0,1,2,3].flatMap(i=>[{L:'Letter '+(i+1),p:'sy',k:[[i*4,0],[i*4+7,132],[i*4+12,82],[i*4+17,107],[i*4+22,100]],b:[EZ,EZ,EZ,EZ]},{L:'Letter '+(i+1),p:'sx',k:[[i*4,0],[i*4+7,76],[i*4+12,120],[i*4+17,95],[i*4+22,100]],b:[EZ,EZ,EZ,EZ]}]),
+steps:[['글자 나누기','한 글자에 레이어 하나씩, 네 개를 만들어 Letter 1부터 4까지 이름을 붙여요.'],
+['바닥에 기준점 두기','{Y}로 기준점을 글자 바닥 가운데로 옮겨요. 네 글자의 바닥 높이도 맞춰요.'],
+['길쭉하게 튀어나오기','Letter 1의 Scale 사슬을 끄고 0프레임에 0, 0을 찍어요. 7프레임에는 가로 76, 세로 132예요.'],
+['납작하게 눌리기','12프레임에 가로 120, 세로 82를 찍어요. 세로가 줄면 가로가 늘어요.'],
+['되돌아오기','17프레임에 가로 95, 세로 107, 22프레임에 100, 100을 찍고 전부 {F9}를 눌러요.'],
+['나머지 글자에 붙이기','키프레임을 {Ctrl+C}로 복사해요. 다음 글자를 고르고 4프레임 뒤로 가서 {Ctrl+V}를 눌러요. 두 글자 더 반복해요.']],
+miss:[['글자가 위로 떠올라요','기준점이 글자 가운데 있어요. 바닥으로 옮기세요.'],['글자가 뭉개져 안 읽혀요','찌그러지는 양을 절반으로 줄이세요. 획이 많은 글자일수록 조금만 움직여야 해요.']]},
+
+{id:'camera',g:'type',t:'글자 사이를 지나가기',make:'카메라가 통과하는 단어들',goal:'글자를 앞뒤로 놓고 카메라를 움직여 깊이를 만들어요.',ch:'scaletext',len:84,post:30,sc:'camera',
+keys:[{L:'Camera',p:'z',k:[[0,-900],[72,1180]],b:[[.3,.12,.25,1]]}],
+steps:[['3D 켜기','글자 레이어를 네 개 만들고 타임라인에서 정육면체 모양 3D Layer 스위치를 켜요. 안 보이면 {F4}를 눌러요.'],
+['앞뒤로 놓기','{P}로 Position을 열어요. 세 번째 숫자가 Z예요. 첫 단어부터 0, 620, 1240, 1860을 넣어요. 클수록 멀어요.'],
+['카메라 만들기','{Ctrl+Alt+Shift+C}로 Camera를 만들고 One-Node Camera를 골라요. 앞으로만 가는 장면에는 이게 다루기 쉬워요.'],
+['지나가기','Camera의 Z Position을 0프레임에 -900, 72프레임에 1180으로 찍어요. 글자 뒤로 넘어가면 그 글자는 화면에서 사라져요.'],
+['천천히 도착하기','도착 쪽 Influence를 75로 올려요. 마지막 단어 앞에서 부드럽게 멈춰요.'],
+['엇갈리게 놓기','단어를 왼쪽과 오른쪽으로 조금씩 비켜 놓아요. 겹치지 않아야 다음 단어가 보여요.'],
+['깊이 더하기','작은 도형을 여러 깊이에 뿌려요. 가까운 것은 빨리, 먼 것은 느리게 지나가서 공간이 느껴져요.']],
+miss:[['글자가 갑자기 화면을 꽉 채워요','카메라가 글자 바로 앞을 지나서 그래요. 지나가기 직전에 Opacity를 0으로 내리세요.'],['카메라를 움직여도 그대로예요','3D 스위치가 꺼진 레이어는 카메라를 따르지 않아요.']]},
+
+{id:'solid',g:'type',t:'두께가 있는 3D 글자',make:'돌아서는 입체 글자',goal:'글자에 두께를 주고 정면으로 돌려세워요.',ch:'spin',len:60,post:9,sc:'solid',
+keys:[{L:'Letter',p:'ry',k:[[0,-86],[20,16],[30,-7],[40,0]],b:[[.5,0,2/3,1],EZ,EZ]}],
+steps:[['글자 쓰기','{Ctrl+T}로 한 글자를 크게 쓰고 Letter로 이름을 바꿔요. 획이 굵은 글자가 입체로 잘 보여요.'],
+['3D로 바꾸기','3D Layer 스위치를 켜요. Composition Settings의 3D Renderer 탭에서 두께를 지원하는 Advanced 3D나 Cinema 4D를 골라요.'],
+['두께 주기','레이어를 펼쳐 Geometry Options의 Extrusion Depth를 올려요. 글자 높이의 4분의 1쯤이 보기 좋아요.'],
+['돌려세우기','{R}을 누르면 X, Y, Z Rotation이 나와요. Y Rotation을 0프레임에 -86, 20프레임에 16으로 찍어요. 옆면부터 보이다가 정면을 지나쳐요.'],
+['멈추기','30프레임에 -7, 40프레임에 0을 찍고 전부 {F9}를 눌러요.'],
+['빛 넣기','Layer > New > Light로 조명을 넣어요. 앞면과 옆면의 밝기가 달라야 두께가 보여요.']],
+miss:[['Geometry Options가 안 보여요','렌더러가 Classic 3D예요. 컴프 설정에서 바꾸세요.'],['옆면과 앞면이 한 덩어리로 보여요','조명이 정면에만 있어요. 옆 위에서 비추세요.']]},
+
+{id:'morph',g:'type',t:'글자가 글자로 바뀌기',make:'ㄱ에서 ㄴ, ㄴ에서 ㄷ으로',goal:'Path 키프레임으로 모양을 이어서 바꿔요.',ch:'morph',noae:true,len:72,post:28,sc:'morph',
+keys:[{L:'Letter',p:'m',k:[[8,1],[22,2],[34,2],[48,3]],b:[[.7,0,.15,1],LN,[.7,0,.15,1]]}],
+steps:[['글자를 도형으로','ㄱ, ㄴ, ㄷ을 각각 쓰고 오른쪽 클릭해서 Create > Create Shapes from Text를 골라요. 글자가 Path로 바뀌어요.'],
+['첫 모양 찍기','ㄱ의 Path를 열고 8프레임에 키프레임을 찍어요. 이름은 Letter로 바꿔요.'],
+['다음 모양 붙여넣기','ㄴ의 Path를 {Ctrl+C}로 복사해요. Letter의 Path를 선택하고 22프레임에 {Ctrl+V}로 붙여요. ㄱ이 ㄴ으로 변해요.'],
+['읽을 시간 주기','34프레임에 같은 ㄴ을 한 번 더 찍어요. 12프레임 동안 멈춰 있어야 글자가 읽혀요.'],
+['마지막 모양','48프레임에 ㄷ의 Path를 붙여요. 변하는 구간에는 Outgoing 70, Incoming 85를 넣어 순식간에 바뀌게 해요.'],
+['꼬임 풀기','변하다가 꼬이면 점의 개수와 첫 점의 위치가 달라서예요. Pen 도구 {G}로 점을 더해 개수를 맞추고, 첫 점을 같은 모서리로 정해요.']],
+miss:[['중간에 모양이 뒤집혀요','점의 순서가 반대예요. 같은 방향으로 다시 그리는 게 가장 빨라요.'],['흐물흐물해 보여요','변하는 시간이 너무 길어요. 14프레임 안쪽으로 줄이세요.']]},
+
+{id:'cut',g:'type',t:'단어로 잇는 매치컷',make:'밀고, 돌고, 커진다',goal:'세 컷의 속도를 이어서 한 문장처럼 만들어요.',ch:'wordswap',len:66,post:50,sc:'cut',
+keys:[{L:'Push',p:'x',k:[[0,-280],[15,470]],b:[[.35,.3,5/6,5/6]]},{L:'Turn',p:'r',k:[[15,-62],[30,24]],b:[LN]},{L:'Grow',p:'s',k:[[30,34],[52,100]],b:[[.12,.6,.2,1]]}],
+steps:[['컷 나누기','단어 세 개를 Push, Turn, Grow 레이어로 만들어요. 15프레임과 30프레임에서 바뀌게 {Alt+[}와 {Alt+]}로 잘라요.'],
+['밀기','Push의 X Position을 0프레임에 -280, 15프레임에 470으로 찍어요. 멈추지 않고 가운데를 지나는 중에 끝나요.'],
+['돌기','Turn의 Rotation을 15프레임에 -62, 30프레임에 24로 찍고 Linear로 둬요. 앞 컷의 기세를 그대로 받아요.'],
+['커지기','Grow의 Scale을 30프레임에 34, 52프레임에 100으로 찍어요. 도착 쪽 Influence를 80으로 줘서 여기서만 멈춰요.'],
+['한 곳만 멈추기','세 컷 가운데 마지막에서만 천천히 멈춰요. 컷마다 멈추면 세 문장으로 끊겨 보여요.'],
+['배경 바꾸기','컷마다 배경색을 확 바꿔요. 움직임이 이어지니까 색은 달라도 연결돼 보여요.']],
+miss:[['너무 빨라서 못 읽겠어요','한 컷에 한 단어만 두고, 한 컷을 12프레임보다 짧게 하지 마세요.'],['컷이 바뀔 때 글자가 튀어요','두 단어의 크기와 가운데 위치를 맞추세요.']]}];
+
+/* 강의 완성작 그림. v = {'레이어.속성':값}, 좌표는 컴프 800×500.
+   스타일: 그라데이션 배경 + 화면에 잘린 큰 도형 + 두께(옆면)와 그림자가 있는 면. 얼굴·외곽선 없음 */
 const LSC=(()=>{
-const rr=(c,x,y,w,h,r,f)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()},ci=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,7);c.fill()},
-el=(c,x,y,a,b,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,Math.max(a,0),Math.max(b,0),0,0,7);c.fill()},po=(c,p,f)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()},
-bg=(c,f)=>{c.fillStyle=f;c.fillRect(0,0,800,500)},at=(c,x,y,sx,sy,r,fn)=>{c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);fn();c.restore()};
-const duck=(c,x,y,k,body,t)=>at(c,x,y+Math.abs(Math.sin(t))*-5,k,k,Math.sin(t)*2,()=>{po(c,[[-62,-44],[-30,-34],[-34,-10]],body);el(c,0,-24,48,30,body);ci(c,38,-66,25,body);po(c,[[58,-72],[84,-62],[58,-54]],'#ff7a59');ci(c,46,-72,4,'#191f28');c.fillStyle='rgba(25,31,40,.1)';c.beginPath();c.ellipse(-8,-24,24,14,-.2,0,7);c.fill()});
-return {
-sun(c,v){bg(c,'#ffd84d');c.save();c.globalAlpha=v['Sun.o']/100;ci(c,400,235,150,'#ffe58a');ci(c,400,235,108,'#ff7a59');ci(c,368,200,30,'rgba(255,255,255,.28)');c.restore();
-c.fillStyle='#1f9d77';c.beginPath();c.ellipse(190,540,380,200,0,0,7);c.fill();c.fillStyle='#17805f';c.beginPath();c.ellipse(640,560,360,190,0,0,7);c.fill()},
-pinwheel(c,v){bg(c,'#bfe0ff');el(c,620,110,90,30,'#fff');el(c,570,95,50,32,'#fff');el(c,150,170,70,24,'#fff');rr(c,392,215,16,300,8,'#fff');
-at(c,400,215,1,1,v['Wheel.r'],()=>{for(let i=0;i<4;i++){c.save();c.rotate(i*Math.PI/2);const [a,b]=[['#3182f6','#1b64da'],['#ff7a59','#e35b39'],['#ffd84d','#eab308'],['#2bb98a','#17805f']][i];po(c,[[0,0],[0,-150],[95,-95]],a);po(c,[[0,0],[95,-95],[72,0]],b);c.restore()}});ci(c,400,215,15,'#fff');ci(c,400,215,6,'#191f28')},
-belt(c,v){bg(c,'#e9eef5');const x=v['Box.x'];rr(c,40,352,720,58,29,'#2b3441');for(let i=0;i<9;i++)ci(c,80+i*80,381,15,'#5b6777');rr(c,120,410,22,90,0,'#b7c1ce');rr(c,658,410,22,90,0,'#b7c1ce');
-rr(c,x-75,212,150,140,10,'#e0a15a');rr(c,x-75,212,150,34,10,'#eeb676');rr(c,x-17,212,34,62,0,'#fff3dc');rr(c,x+18,310,40,8,4,'#a86d2c');rr(c,x+18,324,26,8,4,'#a86d2c')},
-lift(c,v){bg(c,'#22314f');for(const [x,L,f,g] of [[270,'Lift A','#9fb0cf','#c6d2e8'],[530,'Lift B','#ff7a59','#ffb39d']]){const y=v[L+'.y'];rr(c,x-78,50,156,420,16,'#192540');for(let i=0;i<4;i++)rr(c,x-78,130+i*88,156,2,0,'#2c3d61');rr(c,x-2,50,4,Math.max(0,y-110),0,'#4b5f8a');rr(c,x-58,y-60,116,120,14,f);rr(c,x-46,y-46,44,92,6,g);rr(c,x+2,y-46,44,92,6,g);
-c.fillStyle='#fff';c.font='700 24px Pretendard,sans-serif';c.textAlign='center';c.fillText(L.slice(-1),x,38)}},
-brake(c,v){bg(c,'#9ad8b0');const x=v['Car.x'];ci(c,650,120,46,'#fff3c4');el(c,180,360,240,90,'#7cc596');el(c,620,370,280,110,'#6ab886');rr(c,0,360,800,140,0,'#3a4350');for(let i=0;i<6;i++)rr(c,30+i*140,425,70,9,4,'#ffd84d');
-el(c,x,392,125,10,'rgba(0,0,0,.25)');rr(c,x-66,250,128,76,30,'#1b64da');rr(c,x-50,263,46,38,10,'#d6e8ff');rr(c,x+4,263,44,38,10,'#d6e8ff');rr(c,x-118,298,236,68,24,'#3182f6');rr(c,x+100,314,18,16,6,'#ffd84d');rr(c,x-118,314,12,16,5,'#ff5a5f');
-for(const d of [-66,66])at(c,x+d,368,1,1,(x-120)/27*57.3,()=>{ci(c,0,0,27,'#191f28');ci(c,0,0,13,'#e9eef5');rr(c,-2.5,-13,5,26,2,'#191f28')})},
-curtain(c,v){bg(c,'#1a1033');po(c,[[330,0],[470,0],[620,440],[180,440]],'#3b2a63');el(c,400,440,220,30,'#ffe9a8');at(c,400,290,1,1,0,()=>{c.fillStyle='#ffd84d';c.beginPath();for(let i=0;i<10;i++){const r=i%2?46:104,a=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.fill();ci(c,-20,-6,7,'#191f28');ci(c,20,-6,7,'#191f28');c.strokeStyle='#191f28';c.lineWidth=5;c.lineCap='round';c.beginPath();c.arc(0,10,14,.3,2.84);c.stroke()});
-for(const [x,d,L] of [[0,1,'Curtain L'],[800,-1,'Curtain R']])at(c,x,0,d*v[L+'.sx']/100,1,0,()=>{rr(c,0,0,402,470,0,'#e2394a');for(let i=0;i<6;i++){rr(c,i*67+38,0,29,470,0,'#bf2437');rr(c,i*67+8,0,9,470,0,'#f2606c')}rr(c,0,452,402,18,0,'#ffd84d')});rr(c,0,0,800,46,0,'#a51b2d');rr(c,0,42,800,8,0,'#ffd84d')},
-skyline(c,v){bg(c,'#ffb59e');ci(c,610,150,72,'#fff1d6');[[90,250,120,'#3182f6'],[225,340,130,'#1f3b73'],[365,210,120,'#ff5f4a'],[500,390,130,'#2b57a8'],[645,280,130,'#ffd84d']].forEach(([x,h,w,f],i)=>{const y=v['Tower '+(i+1)+'.y'];rr(c,x,y-h,w,h+300,10,f);const dark=f==='#ffd84d';for(let r=0;r<Math.floor((h-40)/46);r++)for(let k=0;k<3;k++)rr(c,x+w/2-46+k*35,y-h+28+r*46,22,24,4,(r*3+k+i)%4?(dark?'rgba(25,31,40,.2)':'rgba(255,255,255,.28)'):(dark?'#fff':'#ffe9a8'))});rr(c,0,482,800,18,0,'#191f28')},
-pop(c,v){bg(c,'#3182f6');const k=v['Bubble.s']/100;ci(c,190,430,64,'#ffd9b8');rr(c,90,480,200,120,60,'#191f28');c.fillStyle='#191f28';c.beginPath();c.arc(190,418,66,Math.PI,0);c.fill();ci(c,172,438,6,'#191f28');ci(c,214,438,6,'#191f28');el(c,196,460,9,6,'#e35b39');
-at(c,262,372,k,k,0,()=>{po(c,[[0,0],[34,-86],[104,-70]],'#fff');rr(c,16,-300,420,232,48,'#fff');c.fillStyle='#191f28';c.font='800 92px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('안녕!',226,-182);c.textBaseline='alphabetic'})},
-marble(c,v){bg(c,'#f4ead9');rr(c,0,440,800,60,0,'#d9b98c');rr(c,0,440,800,8,0,'#c49f6c');const y=v['Marble.y'],n=Math.max(0,Math.min(1,(400-y)/290));el(c,400,447,58-n*26,8-n*3,`rgba(90,60,20,${.38-n*.26})`);
-ci(c,400,y,42,'#17805f');c.save();c.beginPath();c.arc(400,y,42,0,7);c.clip();c.fillStyle='#2bb98a';c.beginPath();c.ellipse(388,y-6,46,20,.7,0,7);c.fill();c.fillStyle='#ffd84d';c.beginPath();c.ellipse(406,y+10,40,8,.7,0,7);c.fill();c.restore();el(c,384,y-20,11,8,'rgba(255,255,255,.75)')},
-pudding(c,v){bg(c,'#ffc7d1');el(c,400,440,250,34,'#e98fa1');el(c,400,424,230,32,'#fff');el(c,400,420,176,20,'#f0eef2');
-at(c,400,v['Pudding.y']+8,v['Pudding.sx']/100,v['Pudding.sy']/100,0,()=>{c.fillStyle='#ffd35c';c.beginPath();c.moveTo(-84,-160);c.lineTo(84,-160);c.quadraticCurveTo(100,-160,104,-146);c.lineTo(134,-14);c.quadraticCurveTo(136,0,118,0);c.lineTo(-118,0);c.quadraticCurveTo(-136,0,-134,-14);c.lineTo(-104,-146);c.quadraticCurveTo(-100,-160,-84,-160);c.fill();
-c.fillStyle='#8a4a1f';c.beginPath();c.moveTo(-100,-160);c.quadraticCurveTo(0,-186,100,-160);c.lineTo(110,-122);c.quadraticCurveTo(92,-98,72,-120);c.quadraticCurveTo(46,-84,20,-118);c.quadraticCurveTo(-10,-96,-34,-120);c.quadraticCurveTo(-66,-78,-88,-118);c.quadraticCurveTo(-102,-108,-110,-122);c.closePath();c.fill();ci(c,0,-184,18,'#e2394a');ci(c,-6,-190,5,'rgba(255,255,255,.7)');rr(c,-92,-90,12,60,6,'rgba(255,255,255,.4)');ci(c,-26,-56,6,'#191f28');ci(c,26,-56,6,'#191f28')})},
-rocket(c,v,f){bg(c,'#1f2a5a');for(let i=0;i<34;i++)ci(c,(i*137)%800,(i*89)%380,i%5?1.6:3,i%5?'#8fa0dc':'#ffe9a8');ci(c,650,110,52,'#ffe9a8');ci(c,632,98,10,'#ecd08a');ci(c,668,126,7,'#ecd08a');el(c,400,520,520,90,'#5b6bb5');rr(c,330,430,140,16,8,'#c6d2e8');
-const y=v['Rocket.y']+30,k=v['Rocket.sy']/100;at(c,400,y,2-k,k,0,()=>{if(f>12){const w=1+Math.sin(f*2.3)*.12;po(c,[[-30,-8],[30,-8],[0,110*w]],'#ff7a59');po(c,[[-17,-8],[17,-8],[0,66*w]],'#ffd84d')}
-po(c,[[-46,-86],[-84,-4],[-40,-22]],'#e2394a');po(c,[[46,-86],[84,-4],[40,-22]],'#e2394a');c.fillStyle='#fff';c.beginPath();c.moveTo(0,-236);c.bezierCurveTo(66,-176,60,-70,42,-10);c.lineTo(-42,-10);c.bezierCurveTo(-60,-70,-66,-176,0,-236);c.fill();c.fillStyle='#e2394a';c.beginPath();c.moveTo(0,-236);c.quadraticCurveTo(34,-204,45,-170);c.lineTo(-45,-170);c.quadraticCurveTo(-34,-204,0,-236);c.fill();ci(c,0,-122,25,'#1b64da');ci(c,0,-122,16,'#bfe0ff')});
-if(f>12){const a=Math.min(1,(f-12)/20),e=1-(1-a)*(1-a);for(let i=0;i<9;i++){const d=(i-4)/4,r=(30+((i*5)%4)*7)*(.35+e*.9)*(1-Math.max(0,a-.55)*1.5);if(r>0)ci(c,400+d*(50+e*170),446-(1-d*d)*e*22,r,i%2?'#dfe6f7':'#c6d2ee')}}
-},
-ducks(c,v){bg(c,'#8fd3f5');el(c,170,300,280,60,'#2bb98a');el(c,640,300,320,70,'#1f9d77');rr(c,0,300,800,200,0,'#3a9be0');for(let i=0;i<7;i++)rr(c,(i*173)%760,390+(i*47)%95,80,5,3,'#6bbcf0');
-for(const [L,k,f] of [['Duck 3',.62,'#ffd84d'],['Duck 2',.62,'#ffd84d'],['Duck 1',.62,'#ffd84d'],['Mom',1.45,'#fff']]){const x=v[L+'.x'];el(c,x,366,62*k,8*k,'rgba(12,60,110,.28)');duck(c,x,366,k,f,x/26)}}};
-})();
+const lg=(c,x0,y0,x1,y1,cs)=>{const g=c.createLinearGradient(x0,y0,x1,y1);cs.forEach((q,i)=>g.addColorStop(i/(cs.length-1),q));return g};
+const rg=(c,x,y,r,cs,fx=x,fy=y)=>{const g=c.createRadialGradient(fx,fy,0,x,y,r);cs.forEach((q,i)=>g.addColorStop(i/(cs.length-1),q));return g};
+const bg=(c,cs,blobs=[])=>{c.fillStyle=lg(c,0,0,800,500,cs);c.fillRect(0,0,800,500);for(const [x,y,r,a] of blobs){c.fillStyle=rg(c,x,y,r,[a,a.slice(0,7)+'00']);c.fillRect(0,0,800,500)}};
+const R=(x,y,w,h,r)=>c=>c.roundRect(x,y,w,h,r),C=(x,y,r)=>c=>c.arc(x,y,r,0,7),E=(x,y,a,b)=>c=>c.ellipse(x,y,a,b,0,0,7),P=(...p)=>c=>{p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath()};
+const fl=(c,p,f)=>{c.fillStyle=f;c.beginPath();p(c);c.fill()};
+/* 두께 있는 물체. 옆면은 회전과 상관없이 화면 기준 (dx,dy) 방향으로 쌓는다 */
+const ob=(c,o,p,face,side,dx,dy,sh=.26,sc='40,10,60')=>{const {x=0,y=0,r=0,sx=1,sy=1}=o,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.5)),K=c.getTransform().a,put=t=>{c.save();c.translate(x+dx*t,y+dy*t);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);c.beginPath();p(c);c.restore()};
+c.save();c.fillStyle=side;if(sh){c.shadowColor=`rgba(${sc},${sh})`;c.shadowBlur=34*K;c.shadowOffsetX=dx*1.3*K;c.shadowOffsetY=(Math.abs(dy)*1.1+10)*K}put(1);c.fill();c.restore();c.fillStyle=side;for(let i=n-1;i>0;i--){put(i/n);c.fill()}
+c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);c.beginPath();p(c);c.fillStyle=typeof face==='function'?face(c):face;c.fill();c.restore()};
+const inn=(c,o,fn)=>{const {x=0,y=0,r=0,sx=1,sy=1}=o;c.save();c.translate(x,y);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);fn(c);c.restore()};
+const V=(a,b,cs)=>c=>lg(c,0,a,0,b,cs),D=(x0,y0,x1,y1,cs)=>c=>lg(c,x0,y0,x1,y1,cs);
+const F=(c,s)=>{c.font=`900 ${s}px Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;c.textAlign='center';c.textBaseline='middle'};
+/* 두께 있는 글자 */
+const tx=(c,o,s,size,face,side,dx,dy,sh=.24)=>{const {x=0,y=0,r=0,sx=1,sy=1,base}=o,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/1.5)),K=c.getTransform().a,at=(t,f)=>{c.save();c.translate(x+dx*t,y+dy*t);c.rotate(r*Math.PI/180);c.scale(sx||1e-4,sy||1e-4);F(c,size);if(base)c.textBaseline=base;c.fillStyle=typeof f==='function'?f(c):f;c.fillText(s,0,0);c.restore()};
+c.save();if(sh){c.shadowColor=`rgba(40,10,60,${sh})`;c.shadowBlur=30*K;c.shadowOffsetX=dx*K;c.shadowOffsetY=(Math.abs(dy)+8)*K}at(1,side);c.restore();for(let i=n-1;i>0;i--)at(i/n,side);at(0,face)};
+const hill=(x,y,a,b)=>c=>c.ellipse(x,y,a,b,0,0,7);
+const S={
+sun(c,v){bg(c,['#ffc3a0','#ff9fb2','#b79bff'],[[640,60,300,'#ffe3a8']]);fl(c,C(90,70,190),'rgba(255,255,255,.16)');
+c.save();c.globalAlpha=v['Sun.o']/100;ob(c,{x:408,y:222},C(0,0,132),D(-90,-110,80,120,['#fff0a8','#ffc24a','#ff9a3d']),'#e8662f',-15,13,.3);fl(c,C(408,222,98),lg(c,340,140,470,310,['#ffd76a','#ffb23e']));c.restore();
+ob(c,{},hill(150,560,400,230),D(0,330,200,520,['#8f7bff','#5b45d8']),'#a594ff',0,-3,.3);ob(c,{},hill(690,585,430,220),D(560,370,760,520,['#6a54ea','#3b28a8']),'#8a78f5',0,-3,.34)},
+pinwheel(c,v){bg(c,['#9be7e0','#7cc4ff','#8fa4ff'],[[120,60,320,'#e4fff4']]);fl(c,C(720,90,150),'rgba(255,255,255,.18)');fl(c,C(40,470,190),'rgba(255,255,255,.16)');
+ob(c,{},R(391,225,20,320,10),D(391,0,411,0,['#fff','#dfe6ff']),'#a9b5ea',-8,6,.2);
+for(let k=0;k<2;k++)for(let i=0;i<4;i++){const r=v['Wheel.r']+i*90,red=i%2;if(!k)ob(c,{x:400,y:222,r},c=>{c.moveTo(0,0);c.lineTo(0,-168);c.quadraticCurveTo(96,-168,112,-92);c.closePath()},D(0,-168,90,-40,red?['#ff8f8f','#ff4f6d']:['#fff3c9','#ffc94d']),red?'#b81f45':'#d98a16',-9,8,.16);
+else inn(c,{x:400,y:222,r},c=>fl(c,c=>{c.moveTo(0,0);c.lineTo(112,-92);c.quadraticCurveTo(104,-20,64,0);c.closePath()},lg(c,20,-70,90,0,red?['#d92e55','#a8173d']:['#f3a62b','#cf7a0c'])))}
+ob(c,{x:400,y:222},C(0,0,20),V(-20,20,['#fff','#e3e8ff']),'#8f9bdc',-6,5,.2)},
+belt(c,v){bg(c,['#cdb7ff','#a99bff','#ff9ec7'],[[180,90,300,'#efe5ff']]);fl(c,R(560,-120,420,420,120),'rgba(255,255,255,.15)');const x=v['Box.x'];
+ob(c,{},R(26,350,748,74,37),V(350,424,['#4b39b8','#2f2085']),'#1d1260',-10,14,.34);for(let i=0;i<8;i++){ob(c,{x:82+i*91,y:387},C(0,0,21),V(-21,21,['#c9c0ff','#8f80f2']),'#1d1260',-3,3,0);inn(c,{x:82+i*91,y:387,r:(x-140)*1.6+i*20},c=>fl(c,R(-13,-2.5,26,5,2.5),'#5a47cf'))}
+ob(c,{x,y:0},R(-82,196,164,154,14),D(-80,196,80,350,['#ffd08a','#ff9f4d']),'#c4601c',-16,0,.26);fl(c,R(x-22,196,44,154,0),lg(c,0,196,0,350,['#fff2d6','#ffdca8']));fl(c,R(x-82,196,164,40,[14,14,0,0]),'rgba(255,255,255,.18)');fl(c,R(x+34,312,34,9,4),'#c4601c');fl(c,R(x+34,326,22,9,4),'#c4601c')},
+lift(c,v){bg(c,['#0f8f9e','#146a9a','#2b3f9a'],[[640,80,360,'#35c9b8']]);fl(c,C(60,430,200),'rgba(255,255,255,.06)');
+for(const [x,L,a,s] of [[262,'Lift A',['#d9fff2','#7fe3cb'],'#2a9a86'],[538,'Lift B',['#ffc0a8','#ff6f61'],'#b8323f']]){const y=v[L+'.y'];ob(c,{},R(x-96,26,192,450,34),'#0d3f68','#1c86a6',6,-5,.2);c.save();c.beginPath();R(x-96,26,192,450,34)(c);c.clip();c.fillStyle=lg(c,0,26,0,476,['#082c50','#0f5078']);c.fillRect(x-96,26,192,450);for(let i=0;i<5;i++)fl(c,R(x-96,92+i*84,192,3,0),'rgba(255,255,255,.08)');
+fl(c,R(x-3,0,6,Math.max(0,y-60),0),'#5fb4c9');ob(c,{x,y},R(-66,-62,132,124,20),V(-62,62,a),s,-12,9,.4,'0,10,30');fl(c,R(x-50,y-44,46,88,8),'rgba(255,255,255,.42)');fl(c,R(x+4,y-44,46,88,8),'rgba(255,255,255,.42)');c.restore();
+F(c,26);c.fillStyle='rgba(255,255,255,.75)';c.fillText(L.slice(-1),x+(L==='Lift A'?-126:126),52)}},
+brake(c,v){bg(c,['#ffe08a','#ffb27d','#ff8fa3'],[[690,40,300,'#fff3bf']]);const x=v['Car.x'];ob(c,{},C(640,150,92),D(570,70,700,230,['#fff6d0','#ffd766']),'#f09a3a',-12,10,.14);ob(c,{},hill(210,450,300,130),D(0,320,300,430,['#ff9d8a','#f2607d']),'#ffb3a0',0,-3,.12);
+ob(c,{},R(-40,372,880,200,0),V(372,500,['#7a3f9e','#4a2474']),'#a965c9',0,-10,.2);for(let i=0;i<6;i++)fl(c,R(20+i*150,438,84,11,5),'#ffcf6b');
+ob(c,{x,y:372},c=>{c.moveTo(-128,-24);c.lineTo(-128,-62);c.quadraticCurveTo(-126,-84,-98,-86);c.quadraticCurveTo(-74,-140,-22,-142);c.lineTo(14,-142);c.quadraticCurveTo(56,-140,80,-88);c.quadraticCurveTo(126,-82,128,-52);c.lineTo(128,-24);c.quadraticCurveTo(128,-14,116,-14);c.lineTo(-116,-14);c.quadraticCurveTo(-128,-14,-128,-24)},D(0,-142,20,-10,['#5b8cff','#2348e0']),'#142a9c',-13,8,.34);
+fl(c,P([x-78,-86+372],[x-58,-120+372],[x-22,-126+372],[x-12,-126+372],[x-12,-86+372]),'#cfe0ff');fl(c,P([x+2,286],[x+2,246],[x+16,246],[x+38,256],[x+58,286]),'#cfe0ff');fl(c,R(x+106,302,22,16,8),'#ffe9a0');fl(c,R(x-2,300,26,6,3),'rgba(255,255,255,.55)');
+for(const d of [-72,72]){ob(c,{x:x+d,y:364},C(0,0,33),V(-33,33,['#3a2350','#1f1030']),'#12071f',-7,5,.2);ob(c,{x:x+d,y:364},C(0,0,17),V(-17,17,['#fff','#c9d2f5']),'#8d97c9',-3,2,0);inn(c,{x:x+d,y:364,r:(x-120)*1.75},c=>{for(let i=0;i<3;i++){c.rotate(Math.PI/3*2);fl(c,R(-2.5,-15,5,12,2),'#2348e0')}})}},
+curtain(c,v){bg(c,['#2a0a4a','#4b1173','#1a0838']);fl(c,P([320,-20],[480,-20],[680,460],[120,460]),lg(c,0,0,0,460,['rgba(255,190,240,.55)','rgba(255,170,230,.08)']));ob(c,{},E(400,440,250,38),V(402,478,['#ff9ad5','#c13d9c']),'#7a1a72',0,16,.4);
+ob(c,{x:400,y:268},c=>{for(let i=0;i<10;i++){const r=i%2?58:122,a=i*Math.PI/5-Math.PI/2;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath()},D(-80,-110,80,110,['#fff2a6','#ffb52e']),'#d2670f',-14,12,.4);
+for(const [x,d,L] of [[0,1,'Curtain L'],[800,-1,'Curtain R']])inn(c,{x,sx:d*v[L+'.sx']/100},c=>{c.save();const K=c.getTransform();c.shadowColor='rgba(20,0,40,.5)';c.shadowBlur=30*Math.abs(K.d);fl(c,R(0,-10,402,476,0),'#c21d4f');c.restore();for(let i=0;i<6;i++)fl(c,R(i*67,-10,67,476,[0,0,26,26]),lg(c,i*67,0,i*67+67,0,['#8f0f3d','#ff4f74','#d92758','#8f0f3d']))});
+ob(c,{},R(-20,-40,840,82,0),V(0,42,['#ff5f80','#c21d4f']),'#7d0c34',0,14,.45);for(let i=0;i<11;i++)ob(c,{x:i*80,y:44},c=>c.arc(0,0,34,0,Math.PI),V(0,34,['#e8325f','#b3164a']),'#7d0c34',0,7,0)},
+skyline(c,v){bg(c,['#ffb8c9','#ff9a8b','#ffcf8f'],[[160,80,300,'#ffe4ef']]);ob(c,{},C(590,150,88),D(520,70,650,230,['#fffbe0','#ffe08a']),'#f7a35c',-11,9,.12);
+[[78,236,116,['#ff8fb0','#e8457e'],'#a31d56'],[214,330,126,['#8f7bff','#5a3fe0'],'#3520a0'],[356,204,120,['#ffd36b','#ff9d3c'],'#c65f12'],[492,384,126,['#6f8bff','#3450e0'],'#1d2f9c'],[634,276,122,['#ff9d8a','#f0566a'],'#a82347']].forEach(([x,h,w,f,s],i)=>{const y=v['Tower '+(i+1)+'.y'];ob(c,{x,y},R(0,-h,w,h+320,16),V(-h,0,f),s,-14,8,.3);for(let r=0;r<Math.floor((h-44)/50);r++)for(let k=0;k<3;k++)fl(c,R(x+20+k*(w-40-20)/2,y-h+30+r*50,20,26,6),(r*2+k+i)%4===0?'#fff6cf':'rgba(255,255,255,.24)')});ob(c,{},R(-20,484,840,60,0),'#5b1d5e','#7d2f78',0,-6,.2)},
+pop(c,v){bg(c,['#5fa8ff','#4f6bff','#8a5cff'],[[660,90,320,'#7fe0ff']]);const k=v['Bubble.s']/100;ob(c,{x:86,y:470},C(0,0,170),D(-100,-150,100,60,['#ff9fc0','#ff5f8f']),'#b82a63',14,-10,.24);fl(c,C(760,470,150),'rgba(255,255,255,.12)');
+ob(c,{x:250,y:372,sx:k,sy:k},c=>{c.moveTo(0,0);c.lineTo(38,-92);c.quadraticCurveTo(14,-108,14,-140);c.lineTo(14,-262);c.quadraticCurveTo(14,-312,64,-312);c.lineTo(400,-312);c.quadraticCurveTo(450,-312,450,-262);c.lineTo(450,-128);c.quadraticCurveTo(450,-78,400,-78);c.lineTo(112,-78);c.closePath()},V(-312,-60,['#fff','#e6ebff']),'#a7b4f5',-15*k,13*k,.32);inn(c,{x:250,y:372,sx:k,sy:k},c=>{F(c,118);c.fillStyle=lg(c,0,-260,0,-130,['#4f6bff','#3a2fd0']);c.fillText('안녕!',232,-190)})},
+marble(c,v){bg(c,['#a8f0d8','#6fd3e0','#6aa8ff'],[[640,60,320,'#f0fff0']]);fl(c,C(90,120,130),'rgba(255,255,255,.2)');const y=v['Marble.y'],n=Math.max(0,Math.min(1,(400-y)/290));
+ob(c,{},R(150,452,500,120,40),V(452,520,['#fff','#c9ecff']),'#7fb7e6',-16,12,.24);c.save();c.globalAlpha=.5-n*.34;fl(c,E(400,460,64+n*40,11+n*4),rg(c,400,460,64+n*40,['#0b4a7a','#0b4a7a00']));c.restore();
+fl(c,C(400,y,52),rg(c,400,y,62,['#fff6b8','#ffb63d','#f2603a','#b02a4a'],380,y-22));c.save();c.beginPath();c.arc(400,y,52,0,7);c.clip();c.lineWidth=15;c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(388,y+16,70,34,-.5,0,7);c.stroke();c.restore();fl(c,E(382,y-26,15,10),'rgba(255,255,255,.85)')},
+pudding(c,v){bg(c,['#ffd9c2','#ffb0b8','#ff8fb8'],[[160,80,300,'#fff1e0']]);fl(c,C(720,110,170),'rgba(255,255,255,.18)');ob(c,{},E(400,440,262,46),V(394,486,['#fff','#ffdce6']),'#e07fa0',-8,16,.3);fl(c,E(400,432,196,28),'#ffc9d6');
+inn(c,{x:400,y:v['Pudding.y']+26,sx:v['Pudding.sx']/100,sy:v['Pudding.sy']/100},c=>{const b=c=>{c.moveTo(-96,-176);c.lineTo(96,-176);c.lineTo(136,-20);c.quadraticCurveTo(136,14,0,16);c.quadraticCurveTo(-136,14,-136,-20);c.closePath()};fl(c,b,lg(c,-136,0,136,0,['#f29a2e','#ffd35c','#ffe48f','#ffb93f']));
+fl(c,c=>{c.moveTo(-100,-178);c.lineTo(100,-178);c.lineTo(112,-130);c.quadraticCurveTo(98,-98,76,-122);c.quadraticCurveTo(52,-72,26,-116);c.quadraticCurveTo(0,-92,-24,-118);c.quadraticCurveTo(-54,-64,-80,-120);c.quadraticCurveTo(-98,-104,-112,-130);c.closePath()},lg(c,-110,0,110,0,['#6b2413','#a8481f','#c4622a','#8a3518']));fl(c,E(0,-178,100,24),lg(c,-100,-190,100,-160,['#d9763a','#9c421d']));fl(c,E(-30,-184,34,7),'rgba(255,255,255,.35)');fl(c,R(-96,-92,13,62,7),'rgba(255,255,255,.45)')})},
+rocket(c,v,f){bg(c,['#5a2fd0','#b04bd8','#ff8f9f'],[[90,60,260,'#3a1fa0']]);ob(c,{},C(676,96,120),D(590,0,740,200,['#ffd0a0','#ff7f7a']),'#c0407a',-14,12,.2);fl(c,E(650,70,22,14),'rgba(190,60,110,.35)');fl(c,E(712,132,30,18),'rgba(190,60,110,.35)');[[70,150],[180,70],[250,220],[520,60],[580,270],[120,300]].forEach(([x,y],i)=>fl(c,C(x,y,i%2?3:4.5),'rgba(255,255,255,.75)'));
+ob(c,{},hill(400,610,620,170),V(440,520,['#8f5cf0','#5a2fc0']),'#b58cff',0,-3,.3);ob(c,{},E(400,448,112,15),V(433,463,['#ffd0e0','#e08ac0']),'#9a4aa8',-4,8,.2);
+const y=v['Rocket.y']+42,k=v['Rocket.sy']/100;if(f>12){const w=1+Math.sin(f*2.3)*.1;fl(c,c=>{c.moveTo(366,y-14);c.quadraticCurveTo(360,y+50*w,400,y+126*w);c.quadraticCurveTo(440,y+50*w,434,y-14);c.closePath()},lg(c,0,y-14,0,y+126*w,['#fff3a6','#ff9d3c','#ff4f6d00']))}
+const o={x:400,y,sx:2-k,sy:k};for(const s of [-1,1])ob(c,o,P([s*40,-112],[s*98,-18],[s*92,4],[s*36,-22]),D(0,-100,0,0,['#ff7f9a','#e02f62']),'#8f1248',-10,7,.2);
+ob(c,o,c=>{c.moveTo(0,-268);c.bezierCurveTo(74,-196,66,-76,46,-12);c.lineTo(-46,-12);c.bezierCurveTo(-66,-76,-74,-196,0,-268)},D(-56,0,56,0,['#dcd6ff','#fff','#fff','#e8e2ff']),'#9c8fe0',-12,8,.34);inn(c,o,c=>{c.save();c.beginPath();c.moveTo(0,-268);c.bezierCurveTo(74,-196,66,-76,46,-12);c.lineTo(-46,-12);c.bezierCurveTo(-66,-76,-74,-196,0,-268);c.clip();c.fillStyle=lg(c,-50,0,50,0,['#e02f62','#ff7f9a','#ff5f82']);c.fillRect(-80,-270,160,78);c.restore()});ob(c,{x:400,y:y-140*k,sx:2-k,sy:k},C(0,0,29),D(-20,-20,20,24,['#8fe8ff','#3a6bff']),'#5a4bb0',5,-4,0);
+if(f>12){const a=Math.min(1,(f-12)/20),e=1-(1-a)*(1-a);for(let i=0;i<9;i++){const d=(i-4)/4,r=(34+((i*5)%4)*8)*(.35+e*.9)*(1-Math.max(0,a-.55)*1.5);if(r>0){const X=400+d*(50+e*180),Yy=452-(1-d*d)*e*22;fl(c,C(X,Yy,r),rg(c,X,Yy,r*1.1,['#fff','#f3dcff','#c9a0ea'],X-r*.3,Yy-r*.4))}}}},
+ducks(c,v){bg(c,['#ffe3a0','#ffc0a0','#ff9fb8'],[[650,60,280,'#fff6d0']]);ob(c,{},C(130,120,72),D(70,50,180,190,['#fff8d8','#ffd98a']),'#f2a25a',-9,8,.1);ob(c,{},R(-30,316,860,240,0),V(316,500,['#4fc3f0','#2a6fe0']),'#8fe3ff',0,-9,.16);for(let i=0;i<8;i++)fl(c,R((i*173)%780,392+(i*41)%92,96,7,4),'rgba(255,255,255,.2)');
+const duck=(x,k,f,s)=>{const t=x/26,o={x,y:352+Math.sin(t)*3,r:Math.sin(t)*2,sx:k,sy:k};fl(c,E(x,356,70*k,9*k),'rgba(10,40,120,.28)');ob(c,o,c=>{c.moveTo(-74,-58);c.quadraticCurveTo(-46,-38,-6,-46);c.quadraticCurveTo(14,-52,16,-78);c.arc(44,-84,29,Math.PI,Math.PI*2.35);c.quadraticCurveTo(66,-42,58,-22);c.quadraticCurveTo(44,4,-6,4);c.quadraticCurveTo(-64,4,-74,-58)},D(-40,-100,30,10,f),s,-9*k,6*k,.2);ob(c,{...o},c=>{c.moveTo(70,-92);c.quadraticCurveTo(100,-92,104,-80);c.quadraticCurveTo(88,-70,68,-74);c.closePath()},'#ff8a3c','#c4501c',-3*k,3*k,0);inn(c,o,c=>{fl(c,C(54,-90,4.6),'#4a1f3a');fl(c,c=>{c.moveTo(-46,-30);c.quadraticCurveTo(0,-44,24,-26);c.quadraticCurveTo(4,-4,-22,-8);c.quadraticCurveTo(-40,-12,-46,-30)},'rgba(120,40,60,.13)')})};
+for(const L of ['Duck 3','Duck 2','Duck 1'])duck(v[L+'.x'],.56,['#fff0a0','#ffbf3a'],'#d9811a');duck(v['Mom.x'],1.4,['#fff','#ffe6ea'],'#e09aa8')},
+sign(c,v){bg(c,['#b8f0c8','#6fd0b8','#3fa0b0'],[[140,80,300,'#f4ffd8']]);fl(c,C(720,420,200),'rgba(255,255,255,.12)');ob(c,{},R(-30,44,620,30,15),V(44,74,['#2f6f7a','#174a58']),'#0c2f3c',-6,9,.3);ob(c,{},R(130,-40,30,600,0),D(130,0,160,0,['#3a828c','#174a58']),'#0c2f3c',-9,0,.24);
+const r=v['Sign.r'];inn(c,{x:400,y:66,r},c=>{c.lineWidth=7;c.strokeStyle='#0f3b48';c.lineJoin='round';c.beginPath();c.moveTo(-112,96);c.lineTo(0,0);c.lineTo(112,96);c.stroke()});ob(c,{x:400,y:66,r},R(-160,88,320,196,36),D(-140,88,140,284,['#ffb08a','#ff5f6a']),'#b32448',-16,12,.34);inn(c,{x:400,y:66,r},c=>{c.lineWidth=5;c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();c.roundRect(-144,104,288,164,24);c.stroke();F(c,86);c.fillStyle='#fff6e8';c.fillText('OPEN',0,192)});ob(c,{x:400,y:66},C(0,0,13),V(-13,13,['#ffe9a0','#f2a83a']),'#a8651a',-4,4,.2)},
+jack(c,v){bg(c,['#ffe27a','#ffb35c','#ff7f7a'],[[640,70,320,'#fff6c0']]);fl(c,C(100,130,150),'rgba(255,255,255,.2)');const hy=v['Head.y'],b=402,n=7,h=b-hy;c.lineCap='round';
+for(let k=0;k<2;k++)for(let i=0;i<=n;i++){const y=b-h*i/n;c.lineWidth=15;c.strokeStyle=k?lg(c,335,0,465,0,['#a89aff','#fff','#7f6cf5']):'#4a35b8';c.beginPath();c.ellipse(400,y,58,13,0,k?0:Math.PI,k?Math.PI:Math.PI*2);c.stroke()}
+ob(c,{x:400,y:hy},C(0,-58,72),c=>rg(c,0,-58,96,['#ffc2d8','#ff6f9f','#d92f74'],-26,-86),'#a01c58',-11,9,.3);ob(c,{x:400,y:hy},R(-54,-10,108,24,12),V(-10,14,['#fff','#e0d8ff']),'#9c8fe0',-6,5,.1);
+ob(c,{},R(276,372,248,170,20),D(276,372,524,520,['#5fd0f0','#2f6fe0']),'#1a3f9c',-18,12,.34);ob(c,{x:524,y:372,r:62},R(-6,-18,236,20,10),V(-18,2,['#8fe3ff','#4f9af0']),'#1a3f9c',-6,7,.2);for(let i=0;i<3;i++)fl(c,C(338+i*62,450,17),'rgba(255,255,255,.3)')},
+tiles(c,v){bg(c,['#ff9fd0','#c06cf0','#6f5cf0']);const s=134;for(let j=-1;j<4;j++)for(let i=-1;i<6;i++){const k=((i+j)%4+4)%4,x=66+i*s,y=49+j*s,r=v['Tile '+(k+1)+'.r']+((i*3+j*5)%4)*90,col=[[['#ffe9b0','#ffb84f'],'#c76a1c'],[['#ffb0c8','#ff5f8f'],'#a8265f'],[['#b8f0ff','#5fb0ff'],'#2f5fc0'],[['#fff','#e6d8ff'],'#9a7fd8']][((i*2+j)%4+4)%4];fl(c,R(x-61,y-61,122,122,26),'rgba(60,10,110,.2)');ob(c,{x,y,r},c=>{c.moveTo(-54,-54);c.arc(-54,-54,108,0,Math.PI/2);c.closePath()},D(-54,-54,40,40,col[0]),col[1],-7,6,.16)}},
+domino(c,v){bg(c,['#c8f5a8','#6fd8a8','#2fa8b0'],[[660,60,320,'#fbffd0']]);fl(c,C(110,110,120),'rgba(255,255,255,.22)');ob(c,{},R(-30,418,860,140,0),V(418,500,['#1f8f98','#0f5f78']),'#6fe0c8',0,-11,.2);
+const cs=[[['#fff0a8','#ffbe45'],'#cc7a14'],[['#ffd09a','#ff8f4a'],'#c4501c'],[['#ffb0a0','#ff5f6a'],'#ac2348'],[['#ffaed8','#f05aa8'],'#9c1f70'],[['#d8b8ff','#9a63f0'],'#5a2ab0']];
+for(let i=4;i>=0;i--){const r=v['Domino '+(i+1)+'.r'],x=226+i*98;ob(c,{x:x+17,y:408,r},R(-34,-206,34,206,10),V(-206,0,cs[i][0]),cs[i][1],-13,0,.24);inn(c,{x:x+17,y:408,r},c=>{for(let q=0;q<3;q++)fl(c,C(-17,-170+q*34,5.5),'rgba(255,255,255,.75)');fl(c,R(-29,-92,24,3,1.5),'rgba(255,255,255,.5)')})}
+const x=v['Ball.x'];ob(c,{x,y:368},C(0,0,40),c=>rg(c,0,0,52,['#fff','#8fb8ff','#3a5fe8'],-14,-16),'#2338a8',-7,6,.26);inn(c,{x,y:368,r:x*1.4},c=>fl(c,R(-5,-34,10,26,5),'rgba(255,255,255,.4)'))},
+match(c,v,f){if(f<18){bg(c,['#ffb08a','#ff7f9a','#c85fe0'],[[120,80,300,'#ffe0b0']]);fl(c,R(560,-60,360,360,90),'rgba(255,255,255,.12)');ob(c,{},R(-30,420,860,140,0),V(420,500,['#8f3fd0','#5f22a0']),'#c878f0',0,-9,.2);const x=v['Coin.x'],w=Math.max(.12,Math.abs(Math.cos((18-f)/18*Math.PI*2)));ob(c,{x,y:240,sx:w},C(0,0,118),D(-80,-90,80,90,['#fff3a8','#ffb52e']),'#cc6f10',-16*(1.1-w*.6),6,.3);inn(c,{x,y:240,sx:w},c=>{c.lineWidth=9;c.strokeStyle='#e8921c';c.beginPath();c.arc(0,0,90,0,7);c.stroke();F(c,112);c.fillStyle='#e07f14';c.fillText('₩',0,6)})}
+else{bg(c,['#1f2a80','#4a3ac0','#a060e0'],[[620,420,340,'#ff8fc8']]);[[90,80],[210,180],[640,70],[720,210],[130,330],[560,150]].forEach(([x,y],i)=>fl(c,C(x,y,i%2?3:4.5),'rgba(255,255,255,.8)'));const x=v['Moon.x'];ob(c,{x,y:240},C(0,0,118),D(-80,-90,80,90,['#fffbe0','#ffd98a']),'#d99a5a',-14,11,.4);for(const [a,b,r] of [[-40,-34,24],[36,20,32],[-24,56,15],[50,-52,13]])inn(c,{x,y:240},c=>{fl(c,C(a,b,r),'#efb765');fl(c,C(a+2,b+3,r-2.5),'#f9cc80')});ob(c,{},hill(180,590,420,190),V(400,500,['#6a4ae0','#3a22a0']),'#8a6cf0',0,-3,.3);ob(c,{},hill(680,600,380,180),V(420,500,['#4a30b8','#28157a']),'#6a50d8',0,-3,.3)}},
+keyword(c,v){c.fillStyle=lg(c,0,0,400,500,['#ff9a5c','#f0455f']);c.fillRect(0,0,400,500);c.fillStyle=lg(c,400,0,800,500,['#c8f0ff','#8fb8ff']);c.fillRect(400,0,400,500);fl(c,C(730,90,120),'rgba(255,255,255,.3)');fl(c,C(470,430,90),'rgba(255,255,255,.22)');c.save();c.beginPath();c.rect(0,0,400,500);c.clip();const y=v['Heavy.y'],s=v['Heavy.sy']/100;ob(c,{},R(-20,420,440,120,0),V(420,500,['#a01f50','#6a1040']),'#e0607a',0,-10,.2);tx(c,{x:206,y:y+58,sy:s,sx:1+(1-s)*.6,base:'alphabetic'},'쿵',250,V(-200,0,['#fff3d8','#ffc98a']),'#a02a48',-22,14,.34);c.restore();
+c.save();c.beginPath();c.rect(400,0,400,500);c.clip();const q={x:602,y:v['Light.y'],r:v['Light.r']};tx(c,q,'둥실',138,V(-60,60,['#fff','#e0e8ff']),'#7f95e8',-7,7,.18);c.restore()},
+count(c,v){bg(c,['#1a1f6a','#4a2fc0','#d04fd0'],[[650,60,320,'#ff7fb8']]);fl(c,C(90,420,190),'rgba(255,255,255,.06)');const n=Math.round(v['Score.n']),s=v['Score.s']/100;for(let i=0;i<9;i++){const h=40+i*30,on=n/100*9>i;ob(c,{x:86+i*72,y:492},R(0,-h,52,h+40,12),on?V(-h,0,['#8f7bff','#5a3fe0']):'rgba(255,255,255,.08)',on?'#2f1fa0':'rgba(255,255,255,.03)',on?-8:-1,on?6:1,0)}tx(c,{x:400,y:236,sx:s,sy:s},String(n),270,V(-120,110,['#fff6c0','#ffb84a','#ff7f6a']),'#a82a78',-18,15,.4)},
+jelly(c,v){bg(c,['#ffd0e8','#ff9fc0','#ffb08a'],[[160,80,300,'#fff0fa']]);fl(c,C(700,420,190),'rgba(255,255,255,.18)');ob(c,{},R(-30,404,860,150,0),V(404,500,['#ff7fa8','#e84a88']),'#ffc0d8',0,-9,.14);['말','랑','말','랑'].forEach((t,i)=>{const L='Letter '+(i+1),[f,s]=[[['#fff','#ffe0ec'],'#e87fa8'],[['#fff2a8','#ffc040'],'#d07a18'],[['#b8f0ff','#5fb8ff'],'#2f68c8'],[['#e0ccff','#a070ff'],'#5f35c0']][i];tx(c,{x:142+i*172,y:384,sx:v[L+'.sx']/100,sy:v[L+'.sy']/100,base:'alphabetic'},t,186,V(-150,10,f),s,-12,9,.24)})},
+camera(c,v){bg(c,['#0f1a5a','#3a2aa8','#9a4ad8'],[[400,250,260,'#ff8fd0']]);const z=v['Camera.z'],D0=700;const put=[];['하나씩','지나가면','깊이가','생겨요'].forEach((t,i)=>put.push({t,x:[-150,170,-110,0][i],y:[-40,70,-70,0][i],z:i*620,i}));for(let i=0;i<26;i++)put.push({x:((i*397)%1500)-750,y:((i*251)%900)-450,z:(i*173)%2700,dot:1,i});put.sort((a,b)=>b.z-a.z);
+for(const p of put){const d=p.z-z;if(d<40)continue;const k=D0/d,X=400+p.x*k,Yy=250+p.y*k,a=Math.min(1,(d-40)/260)*Math.min(1,Math.max(0,(3300-d)/1500));if(a<=0||k>9)continue;c.save();c.globalAlpha=a;if(p.dot)fl(c,R(X-9*k,Yy-9*k,18*k,18*k,p.i%2?9*k:4*k),['#ffb0d8','#8fd8ff','#ffe08a'][p.i%3]);else tx(c,{x:X,y:Yy,sx:k,sy:k},p.t,104,V(-50,50,[['#fff','#d8d0ff'],['#ffe9a8','#ffb04a'],['#ffc0d8','#ff6fa8'],['#c8fff0','#5fd8d0']][p.i]),['#7a68d8','#c4661c','#a82a70','#1f8f98'][p.i],-7*k,6*k,.2);c.restore()}},
+solid(c,v){bg(c,['#ffd88a','#ff9a6a','#f0508a'],[[640,80,320,'#fff2b8']]);fl(c,C(120,420,210),'rgba(255,255,255,.14)');const a=v['Letter.ry']*Math.PI/180,co=Math.cos(a),si=Math.sin(a),T=92,n=62;fl(c,E(400,430,190*Math.abs(co)+60,20),rg(c,400,430,200,['rgba(120,10,70,.5)','rgba(120,10,70,0)']));for(let i=n;i>=0;i--){const d=(i/n-.5)*T,k=1-d*co*.0009,x=400+si*d*-1;inn(c,{x,y:236,sx:Math.max(.03,Math.abs(co))*k,sy:k},c=>{F(c,350);if(i){const t=i/n;c.fillStyle=`rgb(${Math.round(150-t*50)},${Math.round(28-t*12)},${Math.round(110-t*20)})`}else c.fillStyle=lg(c,-120,-150,120,150,['#fff','#ffe0f0','#ffb0d0']);c.fillText('봄',0,10)})}},
+morph(c,v){bg(c,['#a8e8ff','#8fa8ff','#c890ff'],[[150,80,300,'#e8fff8']]);fl(c,C(690,430,190),'rgba(255,255,255,.16)');const S=[[[-140,-140],[140,-140],[140,140],[62,140],[62,-62],[62,-62],[-140,-62],[-140,-62]],[[-140,-140],[-62,-140],[-62,62],[140,62],[140,62],[140,140],[-140,140],[-140,140]],[[-140,-140],[140,-140],[140,-62],[-62,-62],[-62,62],[140,62],[140,140],[-140,140]]],m=v['Letter.m']-1,i=Math.max(0,Math.min(1,Math.floor(m))),t=m-i,A=i?[[-140,-140],[-62,-140],[-62,-62],[-62,-62],[-62,62],[140,62],[140,140],[-140,140]]:S[0],B=S[i+1];
+let pts=A.map((p,j)=>[p[0]+(B[j][0]-p[0])*t,p[1]+(B[j][1]-p[1])*t]);ob(c,{x:400,y:246},P(...pts),D(-140,-140,140,140,['#ff9f8a','#ff4f7f','#d92f90']),'#8f1a68',-24,20,.34)},
+cut(c,v,f){if(f<15){bg(c,['#ffcf6a','#ff8f4a'],[[140,80,260,'#fff0b0']]);for(let i=0;i<4;i++)fl(c,R(-60+((i*230)%700),70+i*112,260,18,9),'rgba(255,255,255,.25)');tx(c,{x:v['Push.x'],y:250},'밀고',240,V(-110,110,['#fff','#ffe8c8']),'#c4451c',-20,12,.28)}
+else if(f<30){bg(c,['#7fe8d0','#2f9fd0'],[[640,80,280,'#d8fff0']]);for(let i=0;i<3;i++){c.lineWidth=18;c.strokeStyle='rgba(255,255,255,.18)';c.beginPath();c.arc(400,250,210+i*70,0,7);c.stroke()}tx(c,{x:400,y:250,r:v['Turn.r']},'돌고',240,V(-110,110,['#fff','#d8fff4']),'#17608f',-20,14,.28)}
+else{bg(c,['#ff8fc0','#a050f0'],[[400,250,320,'#ffc0e0']]);for(let i=0;i<4;i++)fl(c,C(400,250,330-i*70),'rgba(255,255,255,.08)');const s=v['Grow.s']/100;tx(c,{x:400,y:250,sx:s,sy:s},'커진다',210,V(-100,100,['#fff','#ffe0f4']),'#5f1fa8',-20*s,16*s,.3)}}};
+return S})();
 
 /* 모션 패턴 DB: 비핸스 인기 카테고리와 실무 관행을 기준으로 정리 */
 const REFS=[
@@ -751,19 +932,22 @@ const lesCount=l=>Math.min(((S.les||{})[l.id]||[]).length,l.steps.length);
 function lesDraw(cv,l,f){const w=cv.clientWidth,d=Math.min(2,devicePixelRatio||1),W=Math.round(w*d),H=Math.round(w*d*.625);if(!w)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
 const c=cv.getContext('2d');c.setTransform(W/800,0,0,W/800,0,0);const v={};for(const k of l.keys)v[k.L+'.'+k.p]=trackAt(k,f);LSC[l.sc](c,v,f)}
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-let lesStop=()=>{};
+let lesStop=()=>{},lcat='all';
 function vLearn(){const stages=[...new Set(PATHS.map(p=>p.st))],next=LESSONS.find(l=>!lesDone(l))||LESSONS[0],any=LESSONS.some(l=>lesCount(l)),nd=LESSONS.filter(lesDone).length;
 app.innerHTML=`<div class="lhead"><div><h1>에펙을 켜고<br>하나씩 만들어요</h1><p class="sub">강의마다 완성작이 하나씩 나와요. 단축키와 프레임, 값까지 그대로 따라 한 다음 비슷한 문제에 제출해 채점받아요.</p>
 <div class="ctl"><button class="pri" data-go="l-${next.id}">${any?'이어서 만들기':'첫 강의 시작하기'}</button></div><p class="sub small" style="margin-top:14px">${LESSONS.length}강 중 ${nd}강 완료</p></div>
 <a class="lnext" href="#l-${next.id}" aria-label="${next.t} 강의 열기"><canvas data-auto="${next.id}"></canvas><span><b>${next.t}</b>${next.make}</span></a></div>
-${LG.map(([g,t,d])=>`<section class="lg"><div class="lgt"><h2>${t}</h2><p class="sub">${d}</p></div><div class="lgrid">${LESSONS.filter(l=>l.g===g).map(l=>{const n=lesCount(l);
-return `<a class="les" href="#l-${l.id}"><canvas data-les="${l.id}"></canvas><h3>${LESSONS.indexOf(l)+1}. ${l.t}</h3><p class="sub">${l.make}</p>${lesDone(l)?'<p class="small ok">완료했어요</p>':n?`<p class="small" style="color:var(--blue);font-weight:600">${l.steps.length}단계 중 ${n}단계</p>`:''}</a>`}).join('')}</div></section>`).join('')}
+<div class="lcat" role="group" aria-label="카테고리">${[['all','전체',LESSONS.length],...LG.filter(x=>!x[3]).map(([g,t])=>[g,t,LESSONS.filter(l=>l.g===g).length])].map(([g,t,n])=>`<button data-g="${g}" aria-pressed="${lcat===g}">${t} <span>${n}</span></button>`).join('')}</div>
+${LG.filter(x=>!x[3]).map(([g,t,d])=>`<section class="lg" data-sec="${g}"${lcat==='all'||lcat===g?'':' hidden'}><div class="lgt"><h2>${t}</h2><p class="sub">${d}</p></div><div class="lgrid">${LESSONS.filter(l=>l.g===g).map((l,i)=>{const n=lesCount(l);
+return `<a class="les" href="#l-${l.id}"><canvas data-les="${l.id}"></canvas><h3>${l.t}</h3><p class="sub">${l.make}</p>${lesDone(l)?'<p class="small ok">완료했어요</p>':n?`<p class="small" style="color:var(--blue);font-weight:600">${l.steps.length}단계 중 ${n}단계</p>`:''}</a>`}).join('')}</div></section>`).join('')}
+<section class="lg" data-sec="soon"${lcat==='all'?'':' hidden'}><div class="lgt"><h2>다음에 열려요</h2></div><dl class="lmiss" style="margin-top:0">${LG.filter(x=>x[3]).map(x=>`<div><dt>${x[1]}</dt><dd>${x[3]}</dd></div>`).join('')}</dl></section>
 <section class="lg"><div class="lgt"><h2>이론 더 보기</h2><p class="sub">만들면서 궁금했던 원리와 실무 수치를 읽어요</p></div><div class="lth">${stages.map(st=>`<div><h3>${st}</h3>${PATHS.map((p,i)=>p.st===st?`<a href="#p-${i}">${p.t}<span class="sub small">${p.d}</span></a>`:'').join('')}</div>`).join('')}</div></section>`;
 const els=[...app.querySelectorAll('canvas[data-les],canvas[data-auto]')].map(cv=>({cv,l:LESSONS.find(l=>l.id===(cv.dataset.les||cv.dataset.auto)),on:false,vis:false,t0:0})),still=calm(),touch=matchMedia('(hover: none)').matches;
 els.forEach(e=>{lesDraw(e.cv,e.l,e.l.post);if(still)return;const a=e.cv.closest('a'),go=v=>{e.on=v;e.t0=performance.now();if(!v)lesDraw(e.cv,e.l,e.l.post)};
 if(e.cv.dataset.auto)go(true);else{a.addEventListener('pointerenter',()=>go(true));a.addEventListener('pointerleave',()=>{if(!touch)go(false)});a.addEventListener('focus',()=>go(true));a.addEventListener('blur',()=>go(false))}});
 const io=new IntersectionObserver(en=>en.forEach(x=>{const e=els.find(q=>q.cv===x.target);e.vis=x.isIntersecting;if(touch&&!still&&!e.cv.dataset.auto){e.on=e.vis;e.t0=performance.now()}}),{threshold:.6});els.forEach(e=>io.observe(e.cv));
-const fit=()=>els.forEach(e=>{if(!e.on)lesDraw(e.cv,e.l,e.l.post)});addEventListener('resize',fit);
+const fit=()=>els.forEach(e=>{if(!e.on)lesDraw(e.cv,e.l,e.l.post)});addEventListener('resize',fit);document.fonts?.ready.then(fit);
+app.querySelectorAll('.lcat [data-g]').forEach(b=>b.onclick=()=>{lcat=b.dataset.g;app.querySelectorAll('.lcat [data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));app.querySelectorAll('[data-sec]').forEach(x=>x.hidden=!(lcat==='all'||x.dataset.sec===lcat));fit()});
 let raf=0;const loop=now=>{for(const e of els)if(e.on&&e.vis)lesDraw(e.cv,e.l,((now-e.t0)/1000*LFPS)%(e.l.len+12));raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 lesStop=()=>{cancelAnimationFrame(raf);io.disconnect();removeEventListener('resize',fit)}}
 
@@ -775,12 +959,12 @@ app.innerHTML=`<a href="#learn" class="sub" style="font-weight:600">← 학습</
 <div class="lwrap"><div class="lplay"><canvas id="lcv" role="img" aria-label="완성작: ${l.make}"></canvas>
 <div class="lae"><div class="lbar"><button id="lpp" aria-label="재생 또는 멈춤"></button><button id="lprev" aria-label="한 프레임 뒤로">−1</button><button id="lnext" aria-label="한 프레임 앞으로">+1</button><b id="ltc"></b>
 <span class="lgm" role="group" aria-label="보기">${[['keys','키프레임'],['value','Value'],['speed','Speed']].map(([k,t])=>`<button data-gm="${k}">${t}</button>`).join('')}</span></div><div id="lgraph"></div></div></div>
-<div class="ltxt"><h1>${l.t}</h1><p class="sub" style="margin-top:12px;font-size:18px">${l.goal}</p>
+<div class="ltxt"><p class="sub small" style="font-weight:600;margin-bottom:8px">${LG.find(x=>x[0]===l.g)[1]}</p><h1>${l.t}</h1><p class="sub" style="margin-top:12px;font-size:18px">${l.goal}</p>
 <ol class="lsteps">${l.steps.map(([t,d],i)=>`<li class="step"><label><input type="checkbox" data-st="${i}"><span><b>${i+1}. ${t}</b><span class="d">${kb(d)}</span></span></label></li>`).join('')}</ol></div></div>
 <section class="lg"><h2>키프레임 표</h2><p class="sub" style="margin-top:6px">프레임을 누르면 완성작이 그 순간으로 가요.</p><div class="scroll"><table class="ktab"><thead><tr><th>레이어</th><th>속성</th><th>키프레임</th><th>곡선</th></tr></thead><tbody>${l.keys.map(k=>`<tr><td><b>${k.L}</b></td><td>${LPROP[k.p][0]}</td><td>${k.k.map(([f,v])=>`<button data-f="${f}">${f}f<b>${v}${LPROP[k.p][1]}</b></button>`).join('')}</td><td>${[...new Set(k.b.map(easeTxt))].join('<br>')}</td></tr>`).join('')}</tbody></table></div></section>
 ${l.calc?`<section class="lg"><h2>곡선 변환기</h2><p class="sub" style="margin-top:6px">cubic-bezier를 Keyframe Velocity 창에 넣을 숫자로 바꿔요.</p><div class="lcalc"><label>cubic-bezier<input id="cb" value="0.7, 0, 0.15, 1" inputmode="text"></label><label>시작 값<input id="ca" value="100" inputmode="decimal"></label><label>끝 값<input id="cz" value="14" inputmode="decimal"></label><label>길이(프레임)<input id="cf" value="40" inputmode="decimal"></label></div><div id="cout" aria-live="polite"></div></section>`:''}
 <section class="lg"><h2>잘 안 될 때</h2><dl class="lmiss">${l.miss.map(([a,b])=>`<div><dt>${kb(a)}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
-<div class="lend"><div><h2>이제 혼자 해 봐요</h2><p>${c.t} 문제에서 같은 원리를 써요. 에펙에서 만든 Lottie 파일을 올리면 바로 채점돼요. 문제에 적힌 거리는 400×250 기준이라, 800×500으로 만들면 두 배로 움직여야 해요.</p></div><div class="ctl"><button id="lgo" data-go="c-${c.id}">문제 풀러 가기</button>${nx?`<button data-go="l-${nx.id}">다음 강의: ${nx.t}</button>`:'<button data-go="learn">강의 목록 보기</button>'}</div></div>`;
+<div class="lend"><div><h2>이제 혼자 해 봐요</h2><p>${c.t} 문제에서 비슷한 원리를 써요. ${l.noae?'이 문제는 에펙 파일 대신 사이트에서 곡선과 시간을 맞혀요.':'에펙에서 만든 Lottie 파일을 올리면 바로 채점돼요. 문제에 적힌 거리는 400×250 기준이라, 800×500으로 만들면 두 배로 움직여야 해요.'}</p></div><div class="ctl"><button id="lgo" data-go="c-${c.id}">문제 풀러 가기</button>${nx?`<button data-go="l-${nx.id}">다음 강의: ${nx.t}</button>`:'<button data-go="learn">강의 목록 보기</button>'}</div></div>`;
 /* 단계 체크 */
 const sync=()=>app.querySelectorAll('[data-st]').forEach(x=>{x.checked=done().includes(+x.dataset.st)});sync();
 app.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{const s=new Set(done());x.checked?s.add(+x.dataset.st):s.delete(+x.dataset.st);if(!S.les)S.les={};S.les[l.id]=[...s].sort((a,b)=>a-b);save();if(x.checked&&lesDone(l))toast('강의를 끝까지 따라 했어요')});
@@ -789,7 +973,7 @@ const cv=$('#lcv'),G=$('#lgraph');let f=0,play=!calm(),last=0,gm='keys',sel=0,ra
 const X0=104,X1=588,px=q=>X0+(X1-X0)*q/l.len,tn=(x,y)=>`<text x="${x}" y="${y}"`;
 function graph(){const k=l.keys[sel],rows=l.keys.length,rh=26,gh=150,H=(gm==='keys'?rows*rh+34:rows*0+gh+58);let s='';
 const stepf=l.len>60?15:10;for(let q=0;q<=l.len;q+=stepf)s+=`<line x1="${px(q)}" x2="${px(q)}" y1="22" y2="${H}" class="gg"/>${tn(px(q),14)} text-anchor="middle">${q}</text>`;
-if(gm==='keys')l.keys.forEach((t,i)=>{const y=38+i*rh;s+=`<g data-row="${i}" class="gr${i===sel?' on':''}"><rect x="0" y="${y-13}" width="600" height="${rh}"/>${tn(8,y+4)}>${esc(t.L)}</text>${tn(96,y+4)} text-anchor="end" class="gp">${{x:'X',y:'Y',s:'S',sx:'S↔',sy:'S↕',r:'R',o:'T'}[t.p]}</text><line x1="${px(t.k[0][0])}" x2="${px(t.k[t.k.length-1][0])}" y1="${y}" y2="${y}" class="gk"/>`;
+if(gm==='keys')l.keys.forEach((t,i)=>{const y=38+i*rh;s+=`<g data-row="${i}" class="gr${i===sel?' on':''}"><rect x="0" y="${y-13}" width="600" height="${rh}"/>${tn(8,y+4)}>${esc(t.L)}</text>${tn(96,y+4)} text-anchor="end" class="gp">${{x:'X',y:'Y',s:'S',sx:'S↔',sy:'S↕',r:'R',o:'T',n:'값',z:'Z',ry:'Y°',m:'Path'}[t.p]}</text><line x1="${px(t.k[0][0])}" x2="${px(t.k[t.k.length-1][0])}" y1="${y}" y2="${y}" class="gk"/>`;
 t.k.forEach(([q],j)=>{const li=j?Math.abs(1-t.b[j-1][3]-1/6)<.01:null,lo=j<t.b.length?Math.abs(t.b[j][1]-1/6)<.01:null,a=(li===null?lo:li),b=(lo===null?li:lo),x=px(q);
 s+=`<path class="gd" d="${a?`M${x},${y-7}L${x-7},${y}L${x},${y+7}`:`M${x},${y-6}h-6l4,6l-4,6h6`}Z"/><path class="gd" d="${b?`M${x},${y-7}L${x+7},${y}L${x},${y+7}`:`M${x},${y-6}h6l-4,6l4,6h-6`}Z"/>`});s+='</g>'});
 else{const N=160,pts=[],vals=[];for(let i=0;i<=N;i++){const q=l.len*i/N;vals.push(gm==='value'?trackAt(k,q):Math.abs(trackAt(k,q+.05)-trackAt(k,q-.05))/.1*LFPS)}
@@ -814,7 +998,7 @@ if(b.length!==4||b[0]<0||b[0]>1||b[2]<0||b[2]>1||!(n>0)||!Number.isFinite(a+z)){
 const r=aeVel(b,z-a,n/LFPS),row=(t,lin,i,s)=>`<tr><td><b>${t}</b></td>${lin?'<td colspan="2">손잡이가 없는 곡선이에요. Linear로 두세요</td>':`<td>${i}%</td><td>${s}</td>`}</tr>`;
 o.innerHTML=`<div class="scroll"><table><thead><tr><th>키프레임</th><th>Influence</th><th>Speed (초당)</th></tr></thead><tbody>${row('첫 키프레임의 Outgoing',r.ol,r.oi,r.os)}${row('마지막 키프레임의 Incoming',r.il,r.ii,r.is)}</tbody></table></div><p class="sub small" style="margin-top:8px">${LFPS}fps 기준이에요.${b[1]<0||b[1]>1||b[3]<0||b[3]>1?' 목표를 넘어가는 곡선이라 Position은 Separate Dimensions를 켜고 넣어야 해요.':''}</p>`};
 ['cb','ca','cz','cf'].forEach(i=>$('#'+i).oninput=out);out()}
-graph();show();const fit=()=>show();addEventListener('resize',fit);
+graph();show();const fit=()=>show();addEventListener('resize',fit);document.fonts?.ready.then(()=>{if(cv.isConnected)show()});
 const loop=now=>{if(play){if(last)f+=(now-last)/1000*LFPS;last=now;if(f>l.len+14)f=0;show()}raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop);
 lesStop=()=>{cancelAnimationFrame(raf);removeEventListener('resize',fit)}}
 function vPath(i){const p=PATHS[i];if(!p){location.hash='learn';return}const cs=catCh(p.c);
@@ -1079,7 +1263,7 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> 학습 리메이크: 에펙으로 따라 만드는 강의 ${LESSONS.length}개, 타임라인과 그래프 보기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.02</b> 학습 리메이크: 에펙으로 따라 만드는 강의 ${LESSONS.length}개, 카테고리 분류, 타임라인과 그래프 보기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
@@ -1120,6 +1304,7 @@ h1{font-weight:800;letter-spacing:-.035em}h2{letter-spacing:-.03em}
 canvas[data-les],canvas[data-auto],#lcv{display:block;width:100%;aspect-ratio:8/5;background:var(--fill)}
 .lnext{position:relative;border-radius:28px;overflow:hidden;display:block}.lnext span{position:absolute;left:20px;bottom:18px;background:#fff;color:#191f28;border-radius:14px;padding:10px 16px;font-size:14px;line-height:1.45}.lnext b{display:block;font-size:16px}
 .lg{margin-top:72px}.lgt{margin-bottom:24px}.lgt p{margin-top:6px}.lg h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.035em}
+.lcat{display:flex;gap:8px;flex-wrap:wrap;margin-top:56px}.lcat button{border-radius:999px;min-height:46px;padding:0 18px;font-size:15px}.lcat button span{opacity:.55;margin-left:3px;font-variant-numeric:tabular-nums}.lcat button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.lcat+.lg{margin-top:40px}.lg[hidden]{display:none}
 .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px}
 .les canvas{border-radius:18px}.les h3{margin-top:14px;font-size:18px}.les p{margin-top:3px;font-size:15px}.les p.small{font-size:13px}.les:hover h3{color:var(--blue)}.les:focus-visible,.lnext:focus-visible{outline-offset:6px;border-radius:18px}
 .lth{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px 24px}.lth h3{margin-bottom:8px}.lth a{display:block;padding:8px 0;font-weight:600}.lth a:hover{color:var(--blue)}.lth a span{display:block;font-weight:400;line-height:1.45}
