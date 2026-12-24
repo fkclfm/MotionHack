@@ -5,5 +5,5 @@ const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
 const cut=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b));
 const src=cut('const VERSION','/* 모션 패턴 DB')+"const P=(l,t,w,h)=>`left:${l}%;top:${t}%;width:${w}%;height:${h}%`;\n"+cut('const BGL','/* ---------- utils')+
 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\nconst fmtB=b=>b.map(v=>+v.toFixed(3)).join(", ");\n'+cut('function bez','/* ---------- engine')+cut('/* ---------- engine','function applyV');
-const names=['CH','DIFF','PTS','SC','bez','ansV','startV','build','endOf','valuesAt','grade','lottieEval','gradeLottie','lottieOK','scoreTracks','LESSONS','LG','VREFS','trackAt','aeVel'];
+const names=['CH','DIFF','PTS','SC','bez','ansV','startV','build','endOf','valuesAt','grade','lottieEval','gradeLottie','lottieOK','scoreTracks','LESSONS','LG','VREFS','BREAK','trackAt','aeVel'];
 module.exports=new Function(src+'\nreturn {'+names.map(n=>`${n}:typeof ${n}!=='undefined'?${n}:undefined`).join(',')+'};')();

@@ -976,21 +976,115 @@ cut(c,v,f){if(f<15){solid(c,'#ff8a2e','#f2701d');T(c,'밀고',v['Push.x'],250,24
 
 /* 작품 갤러리 기본값 (DB 테이블 video_refs가 비었거나 연결이 안 될 때) */
 const VREFS=[
-{youtube_id:"E8DCYeKyJEk",title:"K-POP Demon Hunters - HOW IT'S DONE",creator:"디자이너 덕디",channel:"@DeokDi",seconds:54,published:"2025-07-26",kind:"키네틱 타이포",note:"영상 속 인물의 앞과 뒤로 글자가 겹쳐요. 어떤 단어가 뒤로 숨는지, 색이 언제 빨강으로 바뀌는지 보세요.",lessons:["mask", "order", "keyword"]},
-{youtube_id:"P1dXp9oCNtk",title:".feast \"Tarot\" - Motion Graphics",creator:"y6richo",channel:"@y6richo",seconds:38,published:"2025-05-24",kind:"모션그래픽",note:"빨강, 검정, 하양 세 색뿐이에요. 같은 그림이 되풀이되며 무늬가 되는 장면을 멈춰서 보세요.",lessons:["tiles", "match", "butterfly"]},
-{youtube_id:"X_PQDpmgXeE",title:"BIG Naughty - Actor (Feat. pH-1) 키네틱 타이포그래피",creator:"seven",channel:"@seven_",seconds:25,published:"2022-06-30",kind:"키네틱 타이포",note:"왕관이 글자 앞뒤를 오가며 돌아요. 같은 단어를 여러 줄 쌓아 박자를 만드는 방법도 볼만해요.",lessons:["order", "tiles", "cut"]},
-{youtube_id:"xBZzVNi_4Xw",title:"[motion graphics] hi, aflow. - identity film",creator:"aflow",channel:"@aflow_",seconds:47,published:"2022-12-14",kind:"브랜드 필름",note:"둥근 덩어리, 떠 있는 화면, 한 줄기 빛으로 공간을 만들어요. 카메라가 어디로 가는지 따라가 보세요.",lessons:["camera", "box3d", "match"]},
-{youtube_id:"XDo83PnT-Sk",title:"BLACKPINK - Pink Venom 키네틱 타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:26,published:"2022-09-03",kind:"키네틱 타이포",note:"문틈에서 새는 빛으로 시작해 분홍 하나로 끌고 가요. WALK 글자가 세로로 늘어나는 순간을 보세요.",lessons:["mask", "pudding", "keyword"]},
-{youtube_id:"qaYO4A8Zf5E",title:"[FMV] meenoi(미노이) - sunbeam",creator:"seven",channel:"@seven_",seconds:30,published:"2023-03-25",kind:"키네틱 타이포",note:"표지판과 톱니 모양 해가 글자와 번갈아 나와요. SUN의 가로획이 길게 뻗으며 그림이 되는 장면이 있어요.",lessons:["trimpath", "keyword", "cut"]},
-{youtube_id:"SP2ygyxTPp4",title:"pH-1 - NERDY LOVE (feat. Yerin Back) 키네틱 타이포그래피",creator:"CORE",channel:"@core3166",seconds:34,published:"2023-05-16",kind:"키네틱 타이포",note:"보라와 주황 두 색으로만 만들었어요. 글자가 카드 안에 갇혔다가 화면을 꽉 채우는 크기 차이를 보세요.",lessons:["order", "jelly", "cut"]},
-{youtube_id:"8EATw0pnnpo",title:"[wip] NewJeans - ASAP 키네틱 타이포그래피",creator:"펙린이",channel:"@packlin_",seconds:20,published:"2023-08-08",kind:"키네틱 타이포",note:"굵은 글자 위로 얇은 필기체가 지나가요. 두 글꼴이 나타나는 때가 어떻게 어긋나는지 보세요.",lessons:["trimpath", "skyline", "jelly"]},
-{youtube_id:"mPnes8tF6Qo",title:"[WIP] 기리보이 - 도쿄 키네틱타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:46,published:"2022-06-14",kind:"키네틱 타이포",note:"전광판, 구름, 비행기로 여행을 떠나는 이야기예요. 글자보다 장면이 앞서는 구성을 보세요.",lessons:["match", "loop", "cutlayer"]},
-{youtube_id:"lOzCA7bZG_k",title:"This is Nouns",creator:"Ordinary Folk",channel:"@OrdinaryFolk",seconds:184,published:"2022-12-14",kind:"브랜드 필름",note:"3분 안에 풍선 글자, 콜라주, 커다란 눈처럼 전혀 다른 그림체가 이어져요. 장면이 바뀌는 순간만 골라 보세요.",lessons:["match", "penguin", "pop"]},
-{youtube_id:"flde8js9fDU",title:"【AE】NewJeans - New Jeans 키네틱 타이포그래피",creator:"海",channel:"@Umisann",seconds:26,published:"2024-12-21",kind:"키네틱 타이포",note:"글자 일부를 화살표와 도형으로 바꿔 끼웠어요. 회색 바탕에 포인트 색을 어디에만 쓰는지 보세요.",lessons:["morph", "shape", "cut"]},
-{youtube_id:"E4KWT4dbVBk",title:"KiiKii - 404 (New Era) 키네틱 타이포그래피",creator:"Syun Design",channel:"@Syundesign",seconds:23,published:"2026-05-30",kind:"키네틱 타이포",note:"픽셀 글자와 격자 바닥으로 옛날 컴퓨터 느낌을 내요. 픽셀이 뚝뚝 바뀌는 움직임을 보세요.",lessons:["hold", "camera", "count"]},
-{youtube_id:"cUo55YLvGcU",title:"아일릿 - 빌려온 고양이 (Do the Dance) 키네틱 타이포그래피",creator:"박상연",channel:"@parksangyeon",seconds:13,published:"2025-08-29",kind:"키네틱 타이포",note:"진한 파랑에 흑백 글자만 써서 13초를 채워요. 말풍선이 장면마다 다시 나오는 걸 찾아보세요.",lessons:["pop", "cut", "keyword"]},
-{youtube_id:"TmDMP4FaHpo",title:"[Motion Graphic] Bump!",creator:"펙린이",channel:"@packlin_",seconds:15,published:"2024-05-04",kind:"모션그래픽",note:"별 모양 길로 공들이 모여드는 짧은 작업이에요. 부딪히는 순간과 색이 바뀌는 순간을 한 프레임씩 넘겨 보세요.",lessons:["pinball", "marble", "domino"]},
-{youtube_id:"gD4cLR-5tXg",title:"mario",creator:"박상연",channel:"@parksangyeon",seconds:30,published:"2026-12-16",kind:"키네틱 타이포",note:"빨간 단색 화면에서 입체 배경까지 컷마다 분위기가 확 바뀌어요. 바뀔 때 무엇이 이어지는지 보세요.",lessons:["match", "cut", "cutlayer"]}];
+{youtube_id:"E8DCYeKyJEk",title:"K-POP Demon Hunters - HOW IT'S DONE",creator:"디자이너 덕디",channel:"@DeokDi",seconds:54,published:"2025-07-26",kind:"키네틱 타이포"},
+{youtube_id:"P1dXp9oCNtk",title:".feast \"Tarot\" - Motion Graphics",creator:"y6richo",channel:"@y6richo",seconds:38,published:"2025-05-24",kind:"모션그래픽"},
+{youtube_id:"X_PQDpmgXeE",title:"BIG Naughty - Actor (Feat. pH-1) 키네틱 타이포그래피",creator:"seven",channel:"@seven_",seconds:25,published:"2022-06-30",kind:"키네틱 타이포"},
+{youtube_id:"xBZzVNi_4Xw",title:"[motion graphics] hi, aflow. - identity film",creator:"aflow",channel:"@aflow_",seconds:47,published:"2022-12-14",kind:"브랜드 필름"},
+{youtube_id:"XDo83PnT-Sk",title:"BLACKPINK - Pink Venom 키네틱 타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:26,published:"2022-09-03",kind:"키네틱 타이포"},
+{youtube_id:"qaYO4A8Zf5E",title:"[FMV] meenoi(미노이) - sunbeam",creator:"seven",channel:"@seven_",seconds:30,published:"2023-03-25",kind:"키네틱 타이포"},
+{youtube_id:"SP2ygyxTPp4",title:"pH-1 - NERDY LOVE (feat. Yerin Back) 키네틱 타이포그래피",creator:"CORE",channel:"@core3166",seconds:34,published:"2023-05-16",kind:"키네틱 타이포"},
+{youtube_id:"8EATw0pnnpo",title:"[wip] NewJeans - ASAP 키네틱 타이포그래피",creator:"펙린이",channel:"@packlin_",seconds:20,published:"2023-08-08",kind:"키네틱 타이포"},
+{youtube_id:"mPnes8tF6Qo",title:"[WIP] 기리보이 - 도쿄 키네틱타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:46,published:"2022-06-14",kind:"키네틱 타이포"},
+{youtube_id:"lOzCA7bZG_k",title:"This is Nouns",creator:"Ordinary Folk",channel:"@OrdinaryFolk",seconds:184,published:"2022-12-14",kind:"브랜드 필름"},
+{youtube_id:"flde8js9fDU",title:"【AE】NewJeans - New Jeans 키네틱 타이포그래피",creator:"海",channel:"@Umisann",seconds:26,published:"2024-12-21",kind:"키네틱 타이포"},
+{youtube_id:"E4KWT4dbVBk",title:"KiiKii - 404 (New Era) 키네틱 타이포그래피",creator:"Syun Design",channel:"@Syundesign",seconds:23,published:"2026-05-30",kind:"키네틱 타이포"},
+{youtube_id:"cUo55YLvGcU",title:"아일릿 - 빌려온 고양이 (Do the Dance) 키네틱 타이포그래피",creator:"박상연",channel:"@parksangyeon",seconds:13,published:"2025-08-29",kind:"키네틱 타이포"},
+{youtube_id:"TmDMP4FaHpo",title:"[Motion Graphic] Bump!",creator:"펙린이",channel:"@packlin_",seconds:15,published:"2024-05-04",kind:"모션그래픽"},
+{youtube_id:"gD4cLR-5tXg",title:"mario",creator:"박상연",channel:"@parksangyeon",seconds:30,published:"2026-12-16",kind:"키네틱 타이포"}];
+
+/* 작품 분석. sc: [초, 기술, 이름, 화면에서 보이는 것, 에펙에서 만드는 순서, 강의 id]. first: 먼저 따라 할 장면 번호.
+   1초 간격 장면을 보고 쓴 추정이라 제작자의 실제 방법과 다를 수 있다. {키}는 단축키 */
+const BREAK={
+'E8DCYeKyJEk':{sum:'빨강, 보라, 남색 세 배경을 돌려 쓰면서 원본 영상 속 인물과 글자를 한 공간에 섞은 작업이에요.',first:1,sc:[
+[1,'마스크','가로 띠로 열리는 시작','검은 화면 가운데 얇은 선이 생기고, 5초까지 위아래로 벌어지면서 보라 배경과 제목이 드러나요.',['배경과 제목을 {Ctrl+Shift+C}로 하나로 묶어요.','위에 화면 너비의 사각형을 그리고 묶은 레이어의 Track Matte로 지정해요.','사각형의 Scale 세로를 1에서 시작해 키워요. 처음엔 거의 안 움직이다가 끝에서 벌어지게 Outgoing Influence를 70 이상으로 올려요.'],'velocity'],
+[7,'겹치기','인물이 글자를 가리기','가사가 인물 뒤로 지나가고 어깨와 머리가 글자를 가려요. 같은 방식이 9초, 32초, 48초에도 나와요.',['인물 영상을 {Ctrl+D}로 복제하고, 위쪽 것에 {Alt+W} Roto Brush로 인물만 칠해 오려 내요.','아래부터 원본 영상, 글자, 오려 낸 인물 순서로 쌓아요.','글자는 획이 굵은 글꼴로 크게 써요. 3분의 1쯤 가려져도 읽혀야 해요.','가장자리가 거칠면 Refine Edge로 머리카락 쪽만 다듬어요.'],'order'],
+[20,'색 바꾸기','실루엣과 색칠한 단어','인물을 새까맣게 만들고 단어 하나만 빨강으로 바꿔요. NAILS, BLADE, MASCARA가 1초에 하나씩 지나가요.',['오려 낸 인물에 Fill 이펙트를 넣어 검정으로 칠해요.','단어마다 레이어를 나누고 지나간 단어는 배경에 가까운 색으로 낮춰요.','바뀌는 순간을 박자에 맞춰 {*} 마커로 찍고 {Alt+]}로 잘라요.'],'keyword'],
+[27,'입체','휘어지며 들어오는 즉석사진','네 컷 사진이 종이처럼 휘면서 들어오고, 뒤로는 큰 글자가 지나가요.',['사진 띠를 프리컴프로 묶고 CC Bend It을 넣어요. Bend 값을 크게 줬다가 0으로 돌아오게 해요.','3D Layer를 켜고 Y Rotation도 같이 돌려 정면에서 멈춰요.','아래에 Drop Shadow를 넓고 흐리게 깔면 떠 있는 느낌이 나요.'],'box3d'],
+[42,'선 그리기','화면을 가로지르는 필기선','빨간 선이 글자 위를 지나 45초에 How it\'s라는 글씨가 되고, 끝까지 제목 위에 남아요.',['Pen 도구 {G}로 글씨를 한 줄로 따라 그려요. 끊지 않고 이어야 달려가는 느낌이 나요.','Stroke만 켜고 Trim Paths의 End를 0에서 100으로 찍어요.','Start도 10프레임 늦게 따라가게 하면 꼬리가 사라지며 지나가요.','굵기가 변하는 붓 느낌은 Stroke의 Taper를 켜요.'],'trimpath']]},
+'P1dXp9oCNtk':{sum:'빨강, 검정, 하양만 쓰고 종이를 오려 붙인 질감으로 끌고 가요. 아이콘이 다음 장면의 재료가 돼요.',first:0,sc:[
+[1,'장면 잇기','해가 달로 바뀌는 화면','검은 화면의 해가 떠 있다가, 아래에서 빨간 판이 올라와 덮으면 같은 자리에 달이 있어요.',['해 장면과 달 장면을 따로 만들고, 두 아이콘을 같은 위치에 둬요.','달 장면 전체를 프리컴프로 묶고 빨간 사각형을 매트로 걸어요.','사각형의 Y Position을 아래에서 위로 올려요. 도착 쪽 Influence를 80쯤 주면 착 덮여요.'],'match'],
+[6,'겹치기','오려 붙인 콜라주','흑백 사진 뒤에 톱니 모양 흰 종이가 깔리고, 길쭉한 글자가 그 앞뒤에 끼어요.',['사진을 오려 내고 Black & White와 Curves로 대비를 확 올려요. Threshold를 쓰면 복사기 느낌이 나요.','사진보다 조금 큰 톱니 모양을 Pen으로 그려 흰색으로 채우고 바로 아래에 둬요.','Posterize Time을 8로 넣어 뚝뚝 끊기게 하면 손으로 만든 것 같아요.','종이 질감 사진을 맨 위에 올리고 Multiply로 섞어요.'],'hold'],
+[17,'글자 변형','글자가 손으로 변하기','빨간 글자 두 개가 양옆에서 들어와 찌그러지다가 20초에 해와 달을 쥔 손 모양이 돼요.',['글자를 오른쪽 클릭해 Create Shapes from Text로 바꿔요.','Path에 키프레임을 찍고, 몇 프레임 뒤 점을 끌어 손가락처럼 늘여요.','중간 모양을 두세 개 더 만들고 3프레임씩 {Ctrl+Alt+H} 홀드로 바꾸면 거친 맛이 살아요.'],'morph'],
+[23,'반복','만화경 무늬','흐릿한 붉은 화면이 또렷해지면서 장미와 눈이 둥글게 되풀이되는 무늬가 나타나요.',['장미, 눈, 잎을 한 조각 안에 배치해 프리컴프로 묶어요.','CC Kaleida를 넣거나, 조각을 복제해 45도씩 여덟 번 돌려요.','전체를 천천히 돌리면서 Fast Box Blur를 40에서 0으로 내려요.'],'tiles'],
+[30,'입체','손 위에 펼친 카드','두 손이 카드 네 장을 들고 있고, 31초에 뒤로 물러나면서 둥근 틀이 보여요.',['카드 그림을 프리컴프로 하나씩 만들고 살짝씩 돌려 부채꼴로 놓아요.','손, 카드, 틀을 서로 다른 깊이에 두고 3D Layer를 켜요.','Camera의 Z Position을 뒤로 빼요. 틀이 가장 앞에 있어야 나중에 화면에 들어와요.'],'camera']]},
+'X_PQDpmgXeE':{sum:'파랑, 주황, 크림 세 색으로 25초 동안 그림체를 계속 바꿔요. 바탕 무늬까지 가사에 맞춰 움직여요.',first:3,sc:[
+[3,'선 그리기','사방으로 터지는 선','제목이 사라진 자리에서 보라색 선이 바깥으로 뻗어 나가요.',['가로선 하나를 그리고 기준점을 안쪽 끝에 둬요.','Repeater를 추가해 Copies 16, Rotation 22.5로 둥글게 퍼뜨려요.','Trim Paths의 End를 먼저, Start를 5프레임 늦게 0에서 100으로 찍으면 밖으로 날아가요.','Wiggle Paths를 조금 넣으면 손으로 그은 것 같아요.'],'trimpath'],
+[5,'반복','물결치는 아이콘 무늬','엄지 아이콘이 빼곡히 깔리고, 색이 갈라지면서 화면이 출렁여요.',['아이콘 하나에 Repeater를 두 번 넣어 가로줄과 세로줄로 채워요.','프리컴프로 묶고 Wave Warp를 넣어 천천히 흔들어요.','레이어를 세 개로 복제해 빨강, 초록, 파랑만 남기고 2~3픽셀씩 어긋나게 놓으면 색이 갈라져요.'],'tiles'],
+[6,'겹치기','왕관이 글자를 뚫고 돌기','화면을 꽉 채운 글자 사이에 주황 왕관이 끼어 있고, 바닥에 그림자가 비스듬히 떨어져요.',['왕관을 앞면과 뒷면 두 장으로 나눠 그려요.','뒷면, 글자, 앞면 순서로 쌓으면 글자를 감싼 것처럼 보여요.','그림자는 왕관을 복제해 검정으로 칠하고, 아래로 옮긴 뒤 Opacity를 30으로 낮춰요.','Rotation을 좌우로 5도쯤 흔들면 살아 있는 느낌이 나요.'],'order'],
+[8,'한 글자씩','자음과 모음이 따로 올라오기','"뛰어난게"의 획이 조각난 채 아래에서 올라와 9초에 글자로 맞춰져요.',['글자를 Create Shapes from Text로 바꾸고, Contents 안에서 자음과 모음을 다른 그룹으로 나눠요.','조각마다 Position Y를 아래에서 제자리로 옮기고 2프레임씩 늦춰요.','글자 줄마다 Track Matte로 아래를 가리면 선에서 솟는 것처럼 보여요.'],'skyline'],
+[19,'장면 잇기','접시가 떨어지며 바뀌는 화면','주황 체크 바탕에 흰 접시가 놓이고, 20초에는 같은 주황이 컵 모양이 돼서 그 안에만 글자가 보여요.',['두 장면에 같은 주황색을 쓰고, 뒤 장면에서는 주황 도형을 화면 크기에서 컵 모양으로 줄여요.','컵 모양을 글자의 Track Matte로 걸어요.','크기가 줄어드는 곡선은 앞 장면의 마지막 속도와 비슷하게 맞춰요.'],'match']]},
+'xBZzVNi_4Xw':{sum:'파란 구슬 하나를 주인공으로 47초를 끌고 가요. 장면이 바뀌어도 구슬은 화면을 떠나지 않아요.',first:2,sc:[
+[1,'빛','유리 구슬 만들기','검은 바탕에 얇은 원 두 개가 그려지고, 겹친 자리에서 반짝이는 구슬이 커져요.',['원에 Radial Gradient를 넣고 밝은 쪽을 왼쪽 위로 옮겨요.','작은 흰 타원을 위에 얹고 Fast Box Blur로 살짝 흐려요. 이게 유리의 반짝임이에요.','안쪽 가장자리에 Inner Glow를 밝은 파랑으로 넣어요.','바깥 원 두 개는 Stroke만 켜서 Trim Paths로 그려요.'],'shape'],
+[9,'빛','위로 솟는 빛 꼬리','구슬이 올라가는 동안 아래로 하얀 빛 기둥이 길게 따라와요.',['구슬 폭의 둥근 사각형을 그리고 위는 흰색, 아래는 투명한 그라데이션을 넣어요.','기준점을 구슬 쪽에 두고 구슬에 Parent로 연결해요.','빠를 때 Scale 세로를 길게, 느려질 때 짧게 찍어요. 꼬리 길이가 속도를 말해 줘요.','Blending Mode를 Screen으로 바꾸면 빛처럼 섞여요.'],'pudding'],
+[20,'장면 잇기','구슬이 마우스가 되기','하얀 작업 화면이 나타나고, 구슬이 커서처럼 원을 그리자 23초에 그 안이 주황 구로 차올라요.',['작업 화면은 선과 작은 사각형만으로 단순하게 그려요.','구슬이 끄는 동안 점선 원의 Trim Paths를 같은 프레임에 맞춰요.','원이 닫히는 순간 주황 구의 Scale을 0에서 112, 100으로 튀겨요.'],'pop'],
+[29,'공간과 카메라','둥글게 둘러선 화면들','어두운 공간에 화면 여섯 장이 원을 그리며 서 있고 카메라가 그 둘레를 돌며 다가가요.',['화면 하나를 3D로 켜고 기준점을 뒤쪽으로 멀리 밀어요.','복제하면서 Y Rotation을 60도씩 더하면 저절로 둥글게 놓여요.','Null을 가운데에 두고 카메라를 연결한 다음, Null만 돌려요.','바닥에 Radial Gradient를 깔면 빛이 고인 것처럼 보여요.'],'camera'],
+[39,'장면 잇기','빛으로 하얗게 덮고 넘어가기','판 위로 퍼지던 빛이 화면을 덮고, 40초에 밝은 하늘 풍경으로 이어져요.',['빛 레이어의 Scale과 밝기를 같이 올려 화면을 하얗게 만들어요.','가장 하얀 프레임에서 다음 장면으로 잘라요.','다음 장면도 Exposure를 높게 시작해 0으로 내리면 눈이 적응하는 느낌이 나요.'],'match']]},
+'XDo83PnT-Sk':{sum:'검정과 분홍으로 어둡게 쌓다가 11초에 하얀 화면으로 뒤집어요. 문틈의 빛이 앞뒤를 이어 줘요.',first:1,sc:[
+[1,'선 그리기','붓글씨가 여기저기 써지기','작은 붓글씨가 화면 곳곳에서 획 순서대로 나타났다가 사라져요.',['붓글씨 이미지를 놓고, 위에 글씨보다 굵은 선을 획 순서대로 그려요.','그 선에 Trim Paths를 넣어 End를 0에서 100으로 찍어요.','붓글씨의 Track Matte로 선을 지정하면 쓰는 것처럼 드러나요.','완성한 글씨를 프리컴프로 묶어 크기와 위치만 바꿔 여러 번 써요.'],'trimpath'],
+[4,'빛','문틈으로 새는 빛','세로선 하나가 분홍 문으로 벌어지고, 바닥으로 빛이 점점 길고 넓게 번져요.',['문은 세로로 긴 사각형이에요. Scale 가로를 2에서 시작해 천천히 벌려요.','바닥 빛은 사다리꼴을 그리고 Path의 앞쪽 두 점만 움직여 길어지게 해요.','빛에 분홍에서 투명으로 가는 그라데이션을 넣고, 끝으로 갈수록 흐리게 해요.','문과 빛의 키프레임을 같은 프레임에 맞춰야 한 덩어리로 보여요.'],'mask'],
+[11,'장면 잇기','검정에서 하양으로 뒤집기','어두운 방이 하얀 화면으로 바뀌고, 12초에 같은 문과 빛이 이번에는 흰 배경에 놓여요.',['앞 장면을 프리컴프로 복제해 배경만 흰색으로 바꿔요. 모양이 같아서 이어져 보여요.','바뀌기 직전 2~3프레임은 문을 화면 가득 키워요.','가장 센 박자에 맞춰 잘라요.'],'match'],
+[14,'물건 붙이기','글자 사이에 끼운 그림','글자의 O 두 개가 검은 고리가 되고 가운데 분홍 그림이 들어가요.',['O를 지우고 그 자리에 Ellipse를 Stroke만 켜서 그려요.','고리의 굵기를 글꼴 획과 맞춰야 글자로 읽혀요.','고리는 돌리고 그림은 튀겨서 움직임을 다르게 줘요.'],'shape'],
+[16,'입체','면마다 글자가 있는 상자','분홍 배경 가운데 검은 육면체가 서 있고, 면마다 글자가 빽빽해요. 다음 장면에서는 분홍 판으로 납작해져요.',['글자를 채운 정사각형 프리컴프를 만들고 3D Layer를 켜요.','복제해서 Y Rotation을 90도씩 돌리고 반쪽 길이만큼 밀어 상자로 맞춰요.','네 면을 Null에 연결하고 Null만 돌려요.','마지막에 정면이 화면을 채우게 다가가면 다음 컷으로 이어져요.'],'box3d']]},
+'qaYO4A8Zf5E':{sum:'파란 바탕을 끝까지 유지하면서 풍선 글자, 표지판, 골프공처럼 전혀 다른 그림을 붙여요.',first:2,sc:[
+[1,'한 글자씩','부풀며 나타나는 풍선 글자','작은 점들이 하나씩 통통한 글자로 부풀어 2초에 제목이 완성돼요.',['둥근 글꼴로 한 글자씩 레이어를 나누고 기준점을 가운데로 맞춰요.','글자마다 하늘색 그라데이션과 Inner Shadow를 넣어 부푼 느낌을 줘요.','Scale을 0, 116, 95, 100으로 찍고 3프레임씩 늦춰요.'],'jelly'],
+[5,'공간과 카메라','초점이 맞아 가는 표지판','뿌옇던 표지판과 야자수가 또렷해져요. 야자수는 끝까지 흐리게 남아 앞에 있는 것처럼 보여요.',['표지판, 야자수, 하늘을 따로 두고 야자수만 계속 흐리게 해요.','전체에 Adjustment Layer로 Camera Lens Blur를 넣고 30에서 0으로 내려요.','표지판을 아주 천천히 키우면 카메라가 다가가는 것 같아요.'],'camera'],
+[10,'물건 붙이기','O 자리에 넣은 해','LOOK의 O 하나가 톱니 모양 해로 바뀌어 있고, 단어마다 글꼴이 달라요. 아래 SKY는 옆으로 잔상이 남아요.',['O를 지우고 같은 크기의 톱니 모양을 넣어요. Polystar 도형의 Points를 늘리면 금방 만들어요.','해만 천천히 돌리고 글자는 가만히 둬요. 하나만 움직여야 눈이 가요.','잔상은 글자를 다섯 번 복제해 옆으로 조금씩 밀고, 2프레임씩 늦춰요.'],'shape'],
+[13,'반복','뒤에서 퍼지는 꽃잎 무늬','골프공 뒤로 마름모 무늬가 둥글게 겹겹이 퍼져 나가요. 22초에는 같은 무늬가 회색으로 깔려요.',['마름모 하나를 그리고 Repeater로 둥글게 24개 복사해요.','Repeater를 하나 더 넣어 Scale 120으로 바깥 줄을 만들어요.','안쪽 줄부터 2프레임씩 늦게 커지게 하면 퍼지는 물결이 돼요.'],'tiles'],
+[16,'선 그리기','글자 위를 지나가는 필기체','굵은 CAN\'T OPEN MY 위로 주황색 필기체 eyes가 두껍게 써져요. 24초에 한 번 더 나와요.',['필기체를 Pen으로 한 줄로 그리고 Stroke를 50 이상으로 굵게 해요.','Trim Paths로 써지게 하고, 끝 모양을 Round로 바꿔요.','Stroke를 Gradient Stroke로 바꾸면 주황에서 분홍으로 색이 흘러요.'],'trimpath']]},
+'SP2ygyxTPp4':{sum:'보라, 주황, 검정만 써요. 화면을 작은 창처럼 좁혀 놓고 그 안에서 장면이 꼬리를 물고 이어져요.',first:3,sc:[
+[3,'마스크','화면이 카드로 좁아지기','꽉 찼던 보라 화면이 9초까지 천천히 좁아져서 세로로 긴 카드가 돼요. 글자는 양옆이 잘려 나가요.',['내용을 전부 프리컴프로 묶고 둥근 사각형을 Track Matte로 걸어요.','Scale 대신 Rectangle Path의 Size 가로를 줄여요. 그래야 모서리 둥글기가 안 찌그러져요.','글자는 그대로 두고 창만 줄어야 잘려 나가는 느낌이 나요.'],'velocity'],
+[10,'장면 잇기','휴대폰에서 방으로','빙글 도는 주황 휴대폰 위로 검은 글씨가 휘갈겨지고, 12초에는 같은 휴대폰이 방바닥에 누워 있어요.',['휴대폰을 주황 사각형 하나로 단순하게 그려요. 단순할수록 다른 장면으로 옮기기 쉬워요.','다음 장면 바닥에 같은 색 사각형을 비스듬히 눕혀 놓아요.','회전이 끝나는 각도와 누운 각도를 비슷하게 맞추고 그 순간에 잘라요.'],'match'],
+[15,'반복','글자로 채운 바탕','굵은 글자가 배경을 빈틈없이 메우고, 그 앞으로 티셔츠가 줄지어 지나가요.',['글자를 화면보다 크게 써서 자간과 줄 간격을 바짝 붙여요.','티셔츠 세 장을 나란히 묶고 X Position을 한 칸만큼만 옮겨요.','loopOut("cycle")을 넣으면 한 칸 이동이 끝없이 이어져요.'],'tiles'],
+[19,'장면 잇기','고리가 지하철이 되기','주황 고리가 줄어 노선도의 역이 되고, 그 선 위를 열차가 달리다가 23초에 다리를 건너는 진짜 열차가 돼요.',['고리와 노선을 같은 굵기의 선으로 그려요.','카메라 대신 전체를 Null에 묶어 Scale을 줄이면 멀어지는 것처럼 보여요.','열차는 모양을 그대로 두고 배경만 노선도에서 다리로 바꿔요.','다음에 무엇이 될지 먼저 정하고 거꾸로 그리는 게 요령이에요.'],'match'],
+[26,'글자 변형','선글라스를 감싼 글자','BEING이 가운데 선글라스를 피해 위아래로 부풀어 있어요.',['글자를 Create Shapes from Text로 바꾸고 가운데 쪽 점들을 끌어 벌려요.','간단하게는 Warp 이펙트의 Bulge로도 비슷하게 돼요.','평평한 모양에서 부푼 모양으로 Path를 찍으면 밀려나는 것 같아요.'],'morph']]},
+'8EATw0pnnpo':{sum:'연두와 검정, 그리고 빛으로 만든 작업이에요. 원 안에 다음 장면을 미리 보여 주는 전환이 좋아요.',first:2,sc:[
+[2,'빛','조명이 비춘 글자','어두운 바탕에 위에서 연두색 빛이 내려오고 빛이 닿은 제목이 또렷해져요. 9초에 한 번 더 나와요.',['긴 사다리꼴을 그리고 위는 진하게, 아래는 투명하게 그라데이션을 넣어요.','기준점을 위쪽 꼭짓점에 두고 Rotation으로 조명을 움직여요.','글자를 두 겹으로 만들어, 아래는 어둡게 두고 위의 밝은 글자는 빛 모양을 매트로 걸어요.','까만 배경에 노이즈를 조금 넣으면 벽에 비친 것 같아요.'],'loop'],
+[3,'입체','바닥에 비친 병','누운 병이 굴러 오고 아래에 거꾸로 비친 그림자가 있어요. 둥근 바닥이 원처럼 보여요.',['물건을 복제해 Scale 세로를 -100으로 뒤집고 바닥 아래에 붙여요.','Linear Wipe에 Feather를 크게 줘서 아래로 갈수록 사라지게 해요.','Opacity를 30쯤으로 낮추고, 물건과 반대로 움직이게 해요.'],'precomp'],
+[5,'마스크','원 안에 보이는 다음 장면','연두 화면 가운데 검은 원이 열리고 그 안에 다음 장면이 이미 움직이고 있어요. 6초에 화면을 꽉 채워요. 13초에 또 나와요.',['다음 장면을 프리컴프로 묶고 원을 Track Matte로 걸어요.','원의 Scale을 0에서 작게 한 번 멈췄다가, 화면보다 크게 키워요. 두 번에 나눠야 미리보기가 돼요.','원이 멈춰 있는 동안에도 안쪽은 계속 움직이게 둬요.'],'mask'],
+[14,'픽셀과 홀드','가로줄이 번지는 전환','검은 화면의 왼쪽부터 길이가 다른 가로줄이 밀려 들어오며 연두로 바뀌어요.',['얇은 가로 막대를 스무 개쯤 쌓고 길이를 제각각으로 해요.','모두 왼쪽에서 들어오게 하고 시작을 0~6프레임씩 무작위로 늦춰요.','이 막대들을 프리컴프로 묶어 다음 장면의 Track Matte로 써요.'],'skyline'],
+[15,'겹치기','큰 필기체와 굵은 글자','얇고 큰 필기체가 뒤에, 검고 굵은 글자가 앞에 겹쳐요. 굵기 차이만으로 앞뒤가 생겨요.',['같은 단어를 아주 다른 두 글꼴로 써요.','뒤쪽은 두세 배 크게, 배경과 비슷한 색으로 해요.','뒤쪽을 먼저 써지게 하고 앞쪽은 5프레임 뒤에 밀어 넣어요.'],'order']]},
+'mPnes8tF6Qo':{sum:'가사보다 풍경이 주인공인 작업이에요. 초록 하늘에서 밤거리까지 여행하는 순서로 이어져요.',first:1,sc:[
+[2,'공간과 카메라','구름으로 만든 깊이','구름과 하늘이 아주 천천히 움직이고, 제목은 그 위에 얹혀 있다가 8초에 위로 빠져나가요.',['구름을 앞, 중간, 뒤 세 장으로 나눠요.','앞은 많이, 뒤는 조금만 움직여요. 앞이 뒤보다 세 배쯤 빠르면 깊이가 보여요.','가장자리에 어두운 Vignette를 넣고 해 쪽은 밝게 번지게 해요.'],'balloon'],
+[11,'반복','제자리에서 걷는 사람','사람은 화면 가운데에서 계속 걷고, 14초부터 전봇대가 오른쪽에서 왼쪽으로 지나가요.',['걷는 동작을 한 걸음 분량만 그려 프리컴프로 묶어요.','Time Remap을 켜고 loopOut("cycle")으로 반복해요.','사람은 그대로 두고 배경을 뒤로 옮겨요. 발이 땅에 붙어 보이게 속도를 맞춰요.','전봇대는 배경보다 빠르게 지나가야 가까이 있는 것 같아요.'],'loop'],
+[22,'장면 잇기','밤하늘에서 한낮으로','달 앞을 지나는 비행기가 보이다가, 23초에 하얗게 번쩍이며 노란 낮 하늘로 바뀌어요.',['두 장면의 하늘 구도를 비슷하게 맞춰요.','마지막 3프레임에 흰색 Solid의 Opacity를 0에서 100으로 올려요.','다음 장면은 Exposure를 높게 시작해서 10프레임 동안 내려요.'],'match'],
+[33,'픽셀과 홀드','전광판에 뜬 제목','전광판에 TOKYO가 크게 보이고, 1초마다 더 가까운 장면으로 바뀌어요.',['글자를 쓰고 CC Ball Action을 넣으면 작은 점으로 바뀌어요. Grid Spacing으로 점 크기를 정해요.','복제해서 흐리게 하고 Add로 겹치면 불이 켜진 것 같아요.','3D로 비스듬히 기울이고, 다가간 장면 세 개를 잘라 붙여요.'],'hold'],
+[37,'공간과 카메라','표지판에서 전체로','표지판만 크게 보이다가 39초에 카메라가 빠지며 난간에 선 사람과 야경이 보여요.',['표지판, 사람, 야경을 서로 다른 Z Position에 둬요.','카메라를 표지판 앞에서 시작해 뒤로 빼요.','카메라의 Depth of Field를 켜고 Focus Distance를 같이 옮기면 초점이 이동해요.'],'camera']]},
+'lOzCA7bZG_k':{sum:'3분 동안 그림체가 수십 번 바뀌지만 네모난 빨간 안경 하나가 계속 나와서 흩어지지 않아요.',first:0,sc:[
+[16,'픽셀과 홀드','네모가 모여 캐릭터 되기','색색의 사각형이 날아와 겹치면서 캐릭터 그림이 되고, 24초에 다시 흩어져요.',['완성된 픽셀 그림을 큰 사각형 몇 개로 나눠요.','완성된 상태를 끝에 먼저 찍고, 앞쪽에 흩어진 위치를 찍어요.','회전은 넣지 말고 위치와 크기만 움직여요. 그래야 픽셀답게 딱딱해요.','2프레임씩 늦추고 도착은 아주 급하게 멈춰요.'],'hold'],
+[26,'반복','걸으면서 바뀌는 캐릭터','같은 자세로 걷는데 26초, 28초, 30초마다 다른 캐릭터로 바뀌어요. 140초에는 바지만 걸어요.',['걷는 동작을 하나만 제대로 만들어요.','머리, 몸, 다리를 각각 프리컴프로 묶어요.','프리컴프를 복제해 그림만 바꾸고, 박자마다 {Alt+]}로 잘라 갈아 끼워요.'],'butterfly'],
+[38,'입체','종이가 넘어가는 즉석사진','노란 바탕에 사진이 놓여 있고 귀퉁이가 말리면서 넘어가요.',['사진 프리컴프에 CC Page Turn을 넣어요.','Fold Position을 귀퉁이에서 반대쪽까지 옮겨요.','뒷면 색을 정하고 Drop Shadow를 넓게 깔아요.'],'calendar'],
+[106,'장면 잇기','모니터 속으로 들어가기','책상 위 창에 작은 그림이 있고, 카메라가 그 창으로 들어가면 110초에 그 그림이 진짜 장면이 돼요.',['안쪽 장면을 프리컴프로 완성한 다음, 창 크기로 줄여 넣어요.','전체를 Null에 묶고 창이 화면을 꽉 채울 때까지 키워요.','커지는 곡선이 끝에서 멈추지 않게 하고, 안쪽 장면에서 마저 멈춰요.','흐릿해지지 않게 Continuously Rasterize를 켜요.'],'camera'],
+[120,'입체','풍선으로 만든 글자','반짝이는 풍선 글자가 떠다녀요. 재질을 보면 3D 프로그램으로 만든 장면 같아요.',['에펙만 쓴다면 글자를 쓰고 Advanced 3D 렌더러에서 두께와 둥근 Bevel을 줘요.','Environment Light로 실내 사진을 비추면 반짝임이 생겨요.','조금씩 다른 속도로 위아래로 흔들고 5도쯤 돌려요.','더 진짜 같게 하려면 Blender에서 Cloth로 부풀려 가져와요.'],'solid']]},
+'flde8js9fDU':{sum:'회색 바탕에 선과 도형으로 꾸민 깔끔한 작업이에요. 강조색은 늘 작은 도형에만 써요.',first:0,sc:[
+[1,'물건 붙이기','O 대신 들어간 도형','Look의 o가 파란 점이 되고, 14초에는 TO와 OUT의 O가 톱니 도형으로 바뀌어요. 19초에는 긴 알약 모양이 돼요.',['글자를 쓰고 바꿀 자리를 띄어 둔 채 도형을 넣어요.','도형 지름을 글자 높이와 맞춰요.','글자는 가만히 두고 도형만 돌리거나 톡 튀겨요.','알약은 Rectangle Path의 Size 가로를 늘리고, 뒤 글자도 같은 프레임에 밀어요.'],'shape'],
+[3,'장면 잇기','스위치를 켜면 뒤집히는 화면','작은 토글이 켜지는 순간 회색 화면이 검정으로 바뀌어요. 가사도 Switched it up이에요.',['토글 손잡이의 X Position을 6프레임 동안 옮겨요.','도착하는 프레임에 배경을 바로 바꿔요. 서서히 바꾸면 힘이 빠져요.','글자색도 같은 프레임에 반대로 바꿔요.'],'cut'],
+[5,'반복','쌓이는 알약 글자','단어가 적힌 알약이 하나씩 떨어져 8초까지 비스듬히 쌓여요.',['알약과 글자를 묶어 단어마다 프리컴프를 만들어요.','Y Position으로 떨어뜨리고, 닿을 때 3~5도쯤 기울게 해요.','새 알약이 닿을 때 아래 알약들도 2~3픽셀 눌러 줘요.','진짜처럼 굴리고 싶다면 Newton 같은 물리 플러그인을 써요.'],'icecream'],
+[12,'선 그리기','사방으로 뻗는 선','글자 가운데 도형에서 얇은 선이 화면 끝까지 뻗고, 14초에는 선이 사각형 틀로 정리돼요.',['얇은 직선을 여러 각도로 그리고 Trim Paths로 안에서 밖으로 뻗게 해요.','선마다 2프레임씩 늦추고 속도도 조금씩 다르게 해요.','틀의 모서리에 작은 네모를 붙이면 디자인 프로그램 같은 느낌이 나요.'],'trimpath'],
+[17,'반복','줄줄이 겹친 글자','FOR SHOW가 여러 줄로 쌓이고, 한 줄은 면으로 다른 줄은 선으로만 보여요. 가운데 번개가 가르고 지나가요.',['글자 줄을 복제해 줄 간격을 바짝 붙여요.','홀수 줄은 Fill만, 짝수 줄은 Stroke만 켜요.','줄마다 X Position을 반대로 움직여요.','위에 노란 도형을 올리고 글자를 그 안에서만 검정으로 보이게 매트를 걸어요.'],'tiles']]},
+'E4KWT4dbVBk':{sum:'오류 화면, 격자, 레이더까지 옛날 컴퓨터를 주제로 모았어요. 화면을 4:3으로 좁혀서 모니터처럼 보여요.',first:1,sc:[
+[4,'픽셀과 홀드','오류 화면이 깨지기','파란 오류 화면이 1초 뒤 분홍으로 바뀌면서 글자 가장자리가 부서져요.',['오류 화면을 프리컴프로 만들고 Adjustment Layer를 위에 올려요.','Displacement Map에 Fractal Noise를 연결하면 가로로 찢어져요.','값을 2~3프레임마다 {Ctrl+Alt+H} 홀드로 바꿔요. 부드러우면 오류처럼 안 보여요.','Hue/Saturation도 같은 프레임에 홀드로 돌려요.'],'hold'],
+[6,'픽셀과 홀드','픽셀에서 또렷한 글자로','THE NEW ERA가 굵은 픽셀로 보이다가 18초에 다시 나올 때는 매끈한 글자예요.',['글자 프리컴프에 Mosaic을 넣어요.','Horizontal Blocks와 Vertical Blocks를 30에서 60, 120으로 늘리되 홀드 키프레임으로 찍어요.','복제해서 Fast Box Blur를 넣고 Add로 겹치면 모니터 빛 번짐이 돼요.'],'hold'],
+[7,'한 글자씩','커서가 깜빡이는 타자','주황색 4 옆에 커서가 서 있고 글자가 하나씩 쳐져요.',['Effects & Presets에서 Typewriter를 글자에 끌어다 놓아요.','{U}를 눌러 Start 키프레임 두 개를 꺼내고, 간격을 좁히거나 벌려 타자 속도를 맞춰요.','커서는 얇은 사각형이에요. Opacity를 100과 0으로 15프레임마다 홀드로 바꿔요.'],'count'],
+[8,'공간과 카메라','격자 바닥 위의 창들','파란 격자 바닥이 끝까지 이어지고, 창이 하나씩 서면서 10초에 카메라가 그 사이로 들어가요.',['Solid에 Grid 이펙트를 넣고 3D를 켠 뒤 X Rotation을 90도로 눕혀요.','창은 선으로만 그려 Z Position을 다르게 세워요.','카메라를 앞으로 밀어 두 창 사이를 지나가요.','먼 쪽이 어두워지게 검정 그라데이션을 위에 덮어요.'],'camera'],
+[13,'반복','납작하게 쌓은 404','같은 숫자를 가로로 길게 눌러 다섯 줄로 쌓았어요. 투명 무늬 배경까지 농담처럼 써요.',['숫자 하나를 쓰고 Scale의 사슬을 끈 다음 세로만 40으로 줄여요.','{Ctrl+D}로 복제해 같은 간격으로 쌓아요.','줄마다 2프레임씩 늦게 나타나게 해요.'],'tiles']]},
+'cUo55YLvGcU':{sum:'진한 파랑, 하양, 검정만으로 13초를 꽉 채워요. 1초마다 구성을 갈아엎어도 색이 같아 하나로 보여요.',first:0,sc:[
+[1,'글자 변형','터지는 말풍선','톱니 모양 말풍선이 파란 화면에 톡 나타나고, 3초에는 화면을 채울 만큼 커지며 검은 테두리가 붙어요.',['Star 도형에서 Points를 12, Inner Radius를 절반쯤으로 줘요.','Scale을 0, 115, 100으로 5프레임 안에 튀겨요.','조금 더 큰 검은 복제본을 2프레임 늦게 뒤에 깔아요.','Rotation을 3프레임마다 홀드로 5도씩 틀면 떨리는 것 같아요.'],'pop'],
+[4,'장면 잇기','파란 띠가 미는 글자','흰 바탕에 Do a LITTLE이 쌓이면서 파란 띠가 빈칸을 채우고, 다음엔 DANCE의 한 글자 자리에서 파란 조각이 돌아가요.',['단어와 띠를 한 줄로 묶어 같이 밀려오게 해요.','빈칸을 띠로 채우면 글자 길이가 달라도 화면이 꽉 차 보여요.','다음 컷에서 띠를 글자 한 칸 크기로 줄여 이어받아요.'],'cut'],
+[5,'반복','겹겹이 번지는 별','네 갈래 별이 안에서 밖으로 끝없이 번지다가, 6초에 검은 화면의 별 하나로 남아요.',['네 갈래 별을 그리고 Path의 옆선을 안으로 휘어요.','Repeater로 열 개 복사하고 Scale을 125로 해요.','Offset을 0에서 1로 찍어 반복하면 계속 번져 나와요. 한 칸만 움직이면 처음과 끝이 같아져요.'],'tiles'],
+[7,'장면 잇기','다시 나오는 말풍선','빈틈없이 채운 "대답은 해" 가운데 점 세 개짜리 말풍선이 있고, 8초의 SAY에서도 같은 자리에 있어요.',['글자를 도형으로 바꿔 네모난 칸에 꽉 차게 점을 늘려요.','말풍선을 따로 두고, 앞뒤 컷에서 위치와 크기를 똑같이 맞춰요.','컷이 바뀌어도 말풍선 레이어는 자르지 않고 이어 둬요. 눈이 붙잡을 곳이 생겨요.'],'match'],
+[10,'반복','반대로 흐르는 두 줄','YES가 위로 한 줄, 뒤집힌 채 아래로 한 줄 들어와 서로 반대쪽으로 지나가요.',['YES를 여러 번 이어 쓴 긴 줄을 만들어요.','한 줄은 왼쪽, 한 줄은 오른쪽으로 같은 거리만큼 움직여요.','아랫줄은 Rotation을 180으로 돌려요.','끝없이 흐르게 하려면 Offset 이펙트를 써요.'],'loop']]},
+'TmDMP4FaHpo':{sum:'움직이는 부분은 4초 남짓이에요. 그 뒤로 레이어를 나눠 보여 줘서 만드는 과정을 볼 수 있어요.',first:0,sc:[
+[1,'공간과 카메라','별 속으로 계속 들어가기','별 모양 구멍 안에 또 별이 있고, 바깥 별이 커지면서 안쪽으로 빨려 들어가요.',['별 모양 테두리를 색만 다르게 여섯 겹 만들어요.','한 겹씩 Scale을 10에서 1000까지 키우고 4프레임씩 늦춰요.','Keyframe Assistant의 Exponential Scale을 쓰면 일정하게 다가오는 느낌이 나요.','바깥으로 나간 겹은 {Alt+]}로 잘라요.'],'camera'],
+[1,'입체','사방에서 모이는 공','길쭉하게 보이던 공들이 둥글게 돌아서며 별 둘레에 모여요.',['원에 Radial Gradient를 넣고 밝은 쪽을 별 쪽으로 맞춰요. 가운데서 빛이 나오는 것처럼 보여요.','공 하나를 만들고 Null 둘레로 45도씩 여덟 개 복제해요.','Null의 Rotation과 공들의 거리를 같이 줄이면 휘감겨 모여요.'],'parent'],
+[2,'색 바꾸기','부딪힐 때마다 바뀌는 배경','하양, 주황, 보라, 초록으로 배경 그라데이션이 짧게 바뀌어요. 공 색도 같이 바뀌어서 다른 장면처럼 보여요.',['4-Color Gradient나 Gradient Ramp로 배경을 여러 벌 만들어요.','공이 부딪히는 프레임에 맞춰 잘라 바꿔요.','공에는 Hue/Saturation을 얹어 배경과 함께 돌려요.'],'cutlayer'],
+[3,'한 글자씩','튕겨 나가는 Bump 글자','공이 부딪히면 글자 네 개가 따로 튕겨 나가 돌다가 4초 무렵 가운데로 모여요.',['글자마다 레이어를 나누고 가운데에서 바깥으로 날려요.','거리와 회전을 글자마다 다르게 줘요. 같으면 폭발처럼 안 보여요.','되돌아올 때는 안쪽 글자부터 3프레임씩 늦춰 모아요.','4~6초에 나오는 분해 화면에서 레이어 순서를 확인해 보세요.'],'pinball']]},
+'gD4cLR-5tXg':{sum:'앞부분은 빨간 정사각형 안의 글자 놀이, 뒷부분은 빛이 번지는 풍경이에요. 글자를 일부러 작게 써요.',first:1,sc:[
+[3,'물건 붙이기','O 자리의 동전','빨간 정사각형 안에서 COINS의 O가 동전이 되어 돌아가요. 글자 높이가 제각각이라 장난감 같아요.',['O를 지우고 원 두 겹으로 동전을 그려요.','Scale 가로를 100, 0, -100으로 찍으면 뒤집히며 도는 것처럼 보여요.','다른 글자는 한 글자씩 세로 Scale을 다르게 늘려요.'],'shape'],
+[5,'마스크','별 모양으로 오므라들기','OH YEAH가 있던 빨간 화면이 6초에 별 모양으로 작아지고 바깥이 검정이 돼요.',['빨간 장면 전체를 프리컴프로 묶고 별을 Track Matte로 걸어요.','별의 Scale을 화면을 덮을 만큼 크게 시작해 작게 줄여요.','작아진 상태에서 10프레임쯤 멈췄다가 0으로 없애요. 옛날 만화의 끝 장면과 같은 방법이에요.'],'mask'],
+[9,'빛','글자 뒤에서 터지는 불꽃','보라색 하늘에 하얗고 분홍인 입자 덩어리가 터져요. 글자는 왼쪽에 작게 있어요.',['Solid에 CC Particle World를 넣고 Physics를 Explosive로 바꿔요.','Birth Rate를 한 프레임만 높였다가 0으로 내려 한 번에 터지게 해요.','Glow를 넣고 Add로 섞으면 빛이 돼요.','터지는 시작을 박자에 맞춰 세 번 겹쳐요.'],'pop'],
+[14,'공간과 카메라','느리게 다가가는 성','성 뒤로 불꽃이 피고 17초까지 거의 멈춘 듯 천천히 다가가요. 위아래 작은 표시들은 고정돼 있어요.',['성, 구름, 언덕을 나눠 Z Position을 다르게 놓아요.','카메라를 4초 동안 조금만 앞으로 밀어요. Linear에 가깝게 둬야 계속 움직이는 느낌이 나요.','작은 표시들은 3D를 끄고 맨 위에 둬서 화면에 붙어 있게 해요.'],'camera'],
+[19,'장면 잇기','하얀 빛을 지나 다음 세계로','화면이 하얗게 번졌다가 초록 들판이 되고, 멀리 있던 버섯이 20초에 눈앞까지 다가와요.',['앞 장면 끝을 Exposure로 하얗게 태우고 그 순간 잘라요.','버섯의 Scale을 작게 시작해 빠르게 키우고 도착에서 천천히 멈춰요.','다가오는 동안만 배경에 Camera Lens Blur를 넣어 버섯에 눈이 가게 해요.'],'match']]}
+};
 
 /* 모션 패턴 DB: 비핸스 인기 카테고리와 실무 관행을 기준으로 정리 */
 const REFS=[
@@ -1243,9 +1337,8 @@ function chip(){const p=myPts();$('#mechip').innerHTML=`${dH(utier(p))}<span cla
 const ha=$('#hdrauth');ha.innerHTML=sb&&!sbUser?'<a id="hdrlogin" href="#login">로그인</a>':'';if($('#hdrlogin'))$('#hdrlogin').onclick=()=>{const r=route0();if(r!=='login'&&r!=='signup')afterLogin=r}}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('show')}
-function closeModal(){$('#ov').classList.remove('show');$('#modal').classList.remove('wide');if($('#modal iframe'))$('#modal').innerHTML='';$('#modal').style.maxHeight='';$('#modal').style.overflowY=''}
+function closeModal(){$('#ov').classList.remove('show');$('#modal').style.maxHeight='';$('#modal').style.overflowY=''}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal iframe'))closeModal()});
 let demoStop=()=>{};let battle=null,battleTimer=null;
 const route0=()=>location.hash.slice(1)||'home';
 const catCh=c=>CH.filter(x=>x.c===c);
@@ -1332,7 +1425,7 @@ app.innerHTML=`<a href="#learn" class="sub" style="font-weight:600">← 학습</
 <section class="lg"><h2>키프레임 표</h2><p class="sub" style="margin-top:6px">프레임을 누르면 완성작이 그 순간으로 가요.</p><div class="scroll"><table class="ktab"><thead><tr><th>레이어</th><th>속성</th><th>키프레임</th><th>곡선</th></tr></thead><tbody>${l.keys.map(k=>`<tr><td><b>${k.L}</b></td><td>${LPROP[k.p][0]}</td><td>${k.k.map(([f,v])=>`<button data-f="${f}">${f}f<b>${v}${LPROP[k.p][1]}</b></button>`).join('')}</td><td>${[...new Set(k.b.map(easeTxt))].join('<br>')}</td></tr>`).join('')}</tbody></table></div></section>
 ${l.calc?`<section class="lg"><h2>곡선 변환기</h2><p class="sub" style="margin-top:6px">cubic-bezier를 Keyframe Velocity 창에 넣을 숫자로 바꿔요.</p><div class="lcalc"><label>cubic-bezier<input id="cb" value="0.7, 0, 0.15, 1" inputmode="text"></label><label>시작 값<input id="ca" value="100" inputmode="decimal"></label><label>끝 값<input id="cz" value="14" inputmode="decimal"></label><label>길이(프레임)<input id="cf" value="40" inputmode="decimal"></label></div><div id="cout" aria-live="polite"></div></section>`:''}
 <section class="lg"><h2>잘 안 될 때</h2><dl class="lmiss">${l.miss.map(([a,b])=>`<div><dt>${kb(a)}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
-${(vs=>vs.length?`<section class="lg"><h2>이렇게 쓴 작품</h2><p class="sub" style="margin-top:6px">배운 움직임이 실제 작업에서 어떻게 쓰이는지 보세요.</p><div class="vgrid" id="lvid">${vs.map(vidCard).join('')}</div></section>`:'')(vids().filter(v=>(v.lessons||[]).includes(l.id)).slice(0,3))}
+${(vs=>vs.length?`<section class="lg"><h2>이렇게 쓴 작품</h2><p class="sub" style="margin-top:6px">배운 움직임이 실제 작업에서 어떻게 쓰이는지 보세요.</p><div class="vgrid" id="lvid">${vs.map(([v,i])=>vidCard(v,i)).join('')}</div></section>`:'')(vids().map(v=>[v,vsc(v).findIndex(x=>x[5]===l.id)]).filter(([v,i])=>i>=0||(v.lessons||[]).includes(l.id)&&!vsc(v).length).slice(0,3))}
 <div class="lend"><div><h2>이제 혼자 해 봐요</h2><p>${c.t} 문제에서 비슷한 원리를 써요. ${l.noae?'이 문제는 에펙 파일 대신 사이트에서 곡선과 시간을 맞혀요.':'에펙에서 만든 Lottie 파일을 올리면 바로 채점돼요. 문제에 적힌 거리는 400×250 기준이라, 800×500으로 만들면 두 배로 움직여야 해요.'}</p></div><div class="ctl"><button id="lgo" data-go="c-${c.id}">문제 풀러 가기</button>${nx?`<button data-go="l-${nx.id}">다음 강의: ${nx.t}</button>`:'<button data-go="learn">강의 목록 보기</button>'}</div></div>`;
 if($('#lvid'))vidBind($('#lvid'));
 /* 단계 체크 */
@@ -1547,24 +1640,36 @@ ${rows.map((r,i)=>`<tr class="${r.me?'mine':''}"><td><b>${i+1}</b></td><td><div 
 $('#rt').onclick=e=>{const k=e.target.dataset?.k;if(k){rk=k;vRanking()}}}
 
 /* ---------- 작품 갤러리 (YouTube) ---------- */
-let vidRows=null,vidSrc='local',vk='전체';
+let vidRows=null,vidSrc='local',vk='전체',vsy=0;
 const vids=()=>vidRows&&vidRows.length?vidRows:VREFS;
 async function loadVids(){if(!sb)return;try{const {data,error}=await sb.from('video_refs').select('*').order('sort',{ascending:true});if(error)throw error;vidRows=data||[];vidSrc='db'}catch(e){vidRows=null;vidSrc='local'}}
 const vidOk=v=>/^[\w-]{11}$/.test(v.youtube_id||''),vidT=n=>n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'';
-const vidCard=v=>vidOk(v)?`<button class="vid" data-v="${v.youtube_id}"><span class="vt"><img src="https://i.ytimg.com/vi/${v.youtube_id}/maxresdefault.jpg" alt="" loading="lazy">${v.seconds?`<i>${vidT(v.seconds)}</i>`:''}</span><b>${esc(v.title)}</b><span class="sub">${esc(v.creator)}</span></button>`:'';
+const vsc=v=>BREAK[v.youtube_id]?.sc||[];
+/* i가 있으면 그 장면으로 바로 간다 */
+const vidCard=(v,i=-1)=>{if(!vidOk(v))return '';const c=vsc(v),tags=[...new Set(c.map(x=>x[1]))];return `<a class="vid" data-v="${v.youtube_id}" href="#v-${v.youtube_id}${i>=0?'.'+i:''}"><span class="vt"><img src="https://i.ytimg.com/vi/${v.youtube_id}/maxresdefault.jpg" alt="" loading="lazy">${v.seconds?`<i>${vidT(v.seconds)}</i>`:''}</span><b>${esc(v.title)}</b><span class="sub">${esc(v.creator)}</span>${i>=0?`<span class="vtag">${vidT(c[i][0]||0)||'0:00'} ${esc(c[i][2])}</span>`:tags.length?`<span class="vtag">${tags.map(esc).join(', ')}</span>`:''}</a>`};
 /* 썸네일: 큰 이미지가 없으면 작은 것으로, 마우스를 올리면 장면 세 컷을 넘겨 보여 준다 */
 function vidBind(root){root.querySelectorAll('.vid').forEach(b=>{const im=b.querySelector('img'),id=b.dataset.v,U=n=>`https://i.ytimg.com/vi/${id}/${n}.jpg`;let main=U('maxresdefault'),t=0,k=0;const low=()=>{if(main!==U('hqdefault')){main=U('hqdefault');im.src=main}};
 im.addEventListener('load',()=>{if(im.src===U('maxresdefault')&&im.naturalWidth<200)low()});im.addEventListener('error',low);
 const stop=()=>{clearInterval(t);t=0;im.src=main};b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||t||calm())return;k=0;const n=()=>{if(!b.isConnected)return clearInterval(t);im.src=U('hq'+(k++%3+1))};n();t=setInterval(n,650)});b.addEventListener('pointerleave',()=>{if(t)stop()});
-b.onclick=()=>{if(t)stop();vidOpen(id)}})}
-function vidOpen(id){const v=vids().find(x=>x.youtube_id===id);if(!v)return;const ls=(v.lessons||[]).map(i=>LESSONS.find(l=>l.id===i)).filter(Boolean),ch=/^@[^\s/?#]+$/.test(v.channel||'')?v.channel:'';
-modal(`<div class="vplay"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-<div class="vinfo"><div><h2>${esc(v.title)}</h2><p class="sub" style="margin-top:4px">${ch?`<a href="https://www.youtube.com/${encodeURI(ch)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--blue)">${esc(v.creator)}</a>`:esc(v.creator)}${v.published?', '+esc(String(v.published).slice(0,4))+'년':''}</p>${v.note?`<p style="margin-top:14px">${esc(v.note)}</p>`:''}
-${ls.length?`<p class="small sub" style="margin-top:18px">비슷하게 만들어 보기</p><div class="vles">${ls.map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div>`:''}
-<p class="small sub vkey" style="margin-top:18px">영상을 멈춘 뒤 <kbd>.</kbd>과 <kbd>,</kbd>를 누르면 한 프레임씩 넘어가요.</p></div>
-<div class="acts"><a class="vbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube에서 보기</a>${vidSrc==='db'&&sbUser&&v.id?'<button id="vdel" style="color:var(--red)">삭제</button>':''}<button id="vclose" class="pri">닫기</button></div></div>`);
-$('#modal').classList.add('wide');$('#vclose').onclick=closeModal;$('#modal').querySelectorAll('.vles a').forEach(x=>x.onclick=closeModal);$('#vclose').focus({preventScroll:true});
-if($('#vdel'))$('#vdel').onclick=async()=>{const b=$('#vdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';return}const r=await sb.from('video_refs').delete().eq('id',v.id).select();if(r.error||!(r.data||[]).length){toast('삭제하지 못했어요. 관리자 계정인지 확인해 주세요');return}closeModal();toast('삭제했어요');await loadVids();if(route0()==='refs')vRefs()}}
+b.addEventListener('click',()=>{if(t)stop();if(route0()==='refs')vsy=scrollY})})}
+function vVideo(arg){if(vidRows===null&&sb&&vidSrc==='local'&&!vVideo.tried){vVideo.tried=1;app.innerHTML='<p class="sub">불러오는 중이에요…</p>';loadVids().then(()=>{if(route0()==='v-'+arg)vVideo(arg)});return}
+const [id,at]=arg.split('.'),v=vids().find(x=>x.youtube_id===id&&vidOk(x));if(!v){location.replace('#refs');return}
+const br=BREAK[id],sc=vsc(v),ch=/^@[^\s/?#]+$/.test(v.channel||'')?v.channel:'',ls=(v.lessons||[]).map(i=>LESSONS.find(l=>l.id===i)).filter(Boolean);
+const src=t=>`https://www.youtube-nocookie.com/embed/${id}?${t==null?'':`start=${t}&autoplay=1&`}rel=0&playsinline=1`;
+app.innerHTML=`<a href="#refs" class="sub" style="font-weight:600">레퍼런스로 돌아가기</a>
+<h1 style="margin-top:12px;font-size:clamp(26px,3.6vw,40px);word-break:keep-all;overflow-wrap:anywhere">${esc(v.title)}</h1>
+<p class="sub" style="margin-top:10px">${ch?`<a href="https://www.youtube.com/${encodeURI(ch)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--blue)">${esc(v.creator)}</a>`:esc(v.creator)}${v.published?', '+esc(String(v.published).slice(0,4))+'년':''}</p>
+<div class="vpg"><div class="vleft"><div class="vplay"><iframe id="vf0" src="${src()}" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+${sc.length?`<div class="vjump" role="group" aria-label="장면으로 이동">${sc.map((x,i)=>`<button data-j="${i}">${vidT(x[0])||'0:00'}</button>`).join('')}</div>`:''}
+<p class="vsum">${esc(br?br.sum:v.note||'')}</p>
+<p class="small sub vkey" style="margin-top:12px">영상을 멈춘 뒤 <kbd>.</kbd>과 <kbd>,</kbd>를 누르면 한 프레임씩 넘어가요.</p>
+<div class="acts" style="margin-top:18px"><a class="vbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube에서 보기</a>${vidSrc==='db'&&sbUser&&v.id?'<button id="vdel" style="color:var(--red)">삭제</button>':''}</div></div>
+<div class="vright">${sc.length?sc.map((x,i)=>`<section class="vsc" id="vs${i}"><div class="vhd"><button data-t="${x[0]}" data-i="${i}" aria-label="${x[0]}초부터 재생">${vidT(x[0])||'0:00'} 재생</button><span class="sub">${esc(x[1])}</span>${i===br.first?'<em>먼저 해 보기 좋아요</em>':''}</div><h2>${esc(x[2])}</h2><p>${esc(x[3])}</p><h3>에펙에서 만들기</h3><ol>${x[4].map(k=>`<li>${kb(k)}</li>`).join('')}</ol><a class="vles1" href="#l-${x[5]}">기초부터 배우기: ${LESSONS.find(l=>l.id===x[5]).t}</a></section>`).join('')+'<p class="small sub">화면을 짧은 간격으로 나눠 보고 쓴 분석이에요. 만든 사람의 실제 작업 방식과는 다를 수 있어요.</p>'
+:`<p class="sub">아직 장면 분석이 없는 영상이에요.</p>${ls.length?`<div class="vles" style="margin-top:14px">${ls.map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div>`:''}`}</div></div>`;
+const mark=i=>app.querySelectorAll('.vsc').forEach((e,k)=>e.classList.toggle('on',k===i)),play=i=>{mark(i);$('#vf0').src=src(sc[i][0])},to=i=>$('#vs'+i).scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});
+app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>play(+b.dataset.i));app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{play(+b.dataset.j);to(+b.dataset.j)});
+if(sc[+at]&&at){mark(+at);if(+at)$('#vs'+at).scrollIntoView({block:'start'});$('#vf0').src=src(sc[+at][0])}
+if($('#vdel'))$('#vdel').onclick=async()=>{const b=$('#vdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';return}const r=await sb.from('video_refs').delete().eq('id',v.id).select();if(r.error||!(r.data||[]).length){toast('삭제하지 못했어요. 관리자 계정인지 확인해 주세요');return}toast('삭제했어요');await loadVids();location.hash='refs'}}
 const vidId=u=>{const m=String(u).trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/);return m?m[1]:''};
 function vidForm(){modal(`<form id="vform" class="auth" style="text-align:left"><h2>영상 추가</h2><label>YouTube 링크<input id="v_url" required placeholder="https://www.youtube.com/watch?v=..."></label><label>제목<input id="v_title" required></label><label>만든 사람<input id="v_creator" required></label>
 <label>종류<input id="v_kind" list="vkl" value="키네틱 타이포" required></label><datalist id="vkl">${[...new Set(vids().map(v=>v.kind))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist><label>볼 점<input id="v_note" placeholder="예: 글자가 튀어나오는 타이밍"></label><label>관련 강의<select id="v_les"><option value="">없음</option>${LESSONS.map(l=>`<option value="${l.id}">${l.t}</option>`).join('')}</select></label>
@@ -1584,9 +1689,9 @@ const curveSvg=b=>{const f=bez(...b);let d='';for(let j=0;j<=30;j++){const x=j/3
 function vRefs(){if(refRows===null){app.innerHTML='<h1>레퍼런스</h1><p class="sub" style="margin-top:12px">불러오는 중이에요…</p>';Promise.all([loadRefs(),loadVids()]).then(()=>{if(route0()==='refs')vRefs()});return}
 const cats=['전체',...new Set(refRows.map(r=>r.category))];if(!cats.includes(rc))rc='전체';
 const src=refSrc==='db'?`Supabase DB에서 불러온 패턴 ${refRows.length}개예요.${sbUser?'':' 로그인하면 추가하고 수정할 수 있어요.'}`:`기본 내장 패턴 ${refRows.length}개를 보여주고 있어요.${refErr?' (DB 연결 실패: '+esc(refErr)+')':sb?'':' Supabase를 연결하면 사이트에서 직접 추가하고 수정할 수 있어요.'}`;
-const vkinds=['전체',...new Set(vids().map(v=>v.kind))];if(!vkinds.includes(vk))vk='전체';
-app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>잘 만든 작품을<br>한 프레임씩 봐요</h1><p class="sub" style="margin-top:14px">누르면 바로 재생돼요. 어디를 보면 좋은지와 비슷하게 만들어 볼 강의도 같이 나와요.</p></div>${vidSrc==='db'&&sbUser?'<button class="pri" id="vadd">영상 추가</button>':''}</div>
-<div class="lcat" id="vf" role="group" aria-label="영상 종류" style="margin-top:32px">${vkinds.map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===vk}">${esc(k)} <span>${k==='전체'?vids().length:vids().filter(v=>v.kind===k).length}</span></button>`).join('')}</div>
+const vn=k=>vids().filter(v=>vsc(v).some(x=>x[1]===k)).length,vkinds=['전체',...[...new Set(vids().flatMap(v=>vsc(v).map(x=>x[1])))].sort((a,b)=>vn(b)-vn(a))];if(!vkinds.includes(vk))vk='전체';
+app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>잘 만든 작품을<br>한 프레임씩 봐요</h1><p class="sub" style="margin-top:14px">작품마다 몇 초에 어떤 기술이 쓰였는지, 에펙에서 어떤 순서로 만드는지 정리했어요. 배우고 싶은 기술부터 골라도 돼요.</p></div>${vidSrc==='db'&&sbUser?'<button class="pri" id="vadd">영상 추가</button>':''}</div>
+<div class="lcat" id="vf" role="group" aria-label="기술" style="margin-top:32px">${vkinds.map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===vk}">${esc(k)} <span>${k==='전체'?vids().length:vn(k)}</span></button>`).join('')}</div>
 <div class="vgrid" id="vl"></div>
 <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:88px"><div><h2 style="font-size:clamp(24px,3vw,32px);font-weight:800">움직임 패턴 사전</h2><p class="sub" style="margin-top:8px">${src}</p></div>${canEdit()?'<button class="pri" id="add">+ 패턴 추가</button>':''}</div>
 <input class="srch" id="q" placeholder="패턴, 용도, 기법으로 검색" value="${esc(rq)}" style="margin-top:20px" aria-label="레퍼런스 검색">
@@ -1602,7 +1707,7 @@ return `<div class="card"><span class="chip" style="align-self:flex-start">${esc
 <dl><dt>용도</dt><dd>${esc(r.use_case||'-')}</dd><dt>시간</dt><dd>${esc(r.duration||'-')}</dd><dt>곡선</dt><dd>${esc(r.easing||'-')}</dd></dl>
 <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap">${ch?`<a class="chip" style="background:var(--bw);color:var(--blue)" href="#c-${ch.id}">챌린지 풀기</a>`:''}${url?`<a class="chip" href="${esc(url)}" target="_blank" rel="noopener">참고 작품 ↗</a>`:''}${r.behance_query?`<a class="chip" href="https://www.behance.net/search/projects/${encodeURIComponent(r.behance_query)}" target="_blank" rel="noopener">비핸스에서 보기 ↗</a>`:''}
 ${canEdit()?`<span style="flex:1"></span><button class="chip" data-ed="${esc(r.id)}" style="min-height:28px">수정</button><button class="chip" data-del="${esc(r.id)}" style="min-height:28px;color:var(--red)">삭제</button>`:''}</div></div>`}).join('')||'<p class="sub">검색 결과가 없어요</p>'};
-const vdraw=()=>{$('#vl').innerHTML=vids().filter(v=>vk==='전체'||v.kind===vk).map(vidCard).join('');vidBind($('#vl'))};vdraw();
+const vdraw=()=>{$('#vl').innerHTML=vids().map(v=>vk==='전체'?vidCard(v):(i=>i<0?'':vidCard(v,i))(vsc(v).findIndex(x=>x[1]===vk))).join('');vidBind($('#vl'))};vdraw();if(vsy){const y=vsy;vsy=0;scrollTo(0,y)}
 $('#vf').onclick=e=>{const b=e.target.closest('button');if(!b)return;vk=b.dataset.k;app.querySelectorAll('#vf button').forEach(x=>x.setAttribute('aria-pressed',x===b));vdraw()};if($('#vadd'))$('#vadd').onclick=vidForm;
 draw();$('#q').oninput=e=>{rq=e.target.value;draw()};
 $('#rf').onclick=e=>{const b=e.target.closest('button');if(!b)return;rc=b.dataset.c;app.querySelectorAll('#rf button').forEach(x=>x.classList.toggle('on',x===b));draw()};
@@ -1666,7 +1771,7 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.05</b> 레퍼런스에 작품 갤러리 추가, 강의마다 관련 작품 연결</li><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.05</b> 작품 갤러리: 영상 15개를 장면별로 분석, 쓰인 기술과 에펙 만드는 순서 74가지</li><li><b>v0.05</b> 기술별로 작품 찾기, 강의마다 관련 장면 연결</li><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
@@ -1675,9 +1780,9 @@ $('#mc').onclick=closeModal;$('#ry').onclick=()=>{const n=S.name;S=blank();S.nam
 /* ---------- router ---------- */
 function render(){players.clear();demoStop();lesStop();lesStop=()=>{};if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf')&&!$('#vform'))closeModal();const r=route0();
 if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을 벗어나서 무효 처리됐어요')}
-const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r;
+const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r.startsWith('v-')?'refs':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
-if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));else if(r.startsWith('l-'))vLesson(r.slice(2));
+if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));else if(r.startsWith('l-'))vLesson(r.slice(2));else if(r.startsWith('v-'))vVideo(r.slice(2));
 else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:vRefs,me:vMe,login:vLogin,signup:vSignup}[r]||vHome)();chip()}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
@@ -1726,13 +1831,18 @@ kbd{display:inline-block;font:600 .84em/1.5 inherit;font-family:inherit;padding:
 @media(max-width:900px){.lhead,.lwrap{grid-template-columns:minmax(0,1fr);gap:28px}.lplay{position:static}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lcalc{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#lgraph text{font-size:15px}.lgrid,.lmiss{grid-template-columns:minmax(0,1fr)}.lgm{margin-left:0}.lend{padding:28px 24px}.lg{margin-top:56px}}
 .vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px;margin-top:24px;align-items:start}
-button.vid{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-height:0;padding:0;border:0;border-radius:18px;background:none;text-align:left;color:var(--ink);font-weight:400}button.vid:hover{background:none}
+a.vid{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-height:0;padding:0;border:0;border-radius:18px;background:none;text-align:left;color:var(--ink);font-weight:400}
 .vt{position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--fill);aspect-ratio:16/9}.vt img{display:block;width:100%;height:100%;object-fit:cover}.vt i{position:absolute;right:10px;bottom:10px;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:12px;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.vid .sub{display:block;margin-top:2px;font-size:14px}.vid:hover b{color:var(--blue)}
-.modal.wide{width:min(960px,100%,max(340px,calc((94vh - 330px)*16/9)));max-height:94vh;overflow-y:auto;padding:0;text-align:left}.vplay{aspect-ratio:16/9;background:#000}.vplay iframe{display:block;width:100%;height:100%;border:0}.vinfo{padding:24px 28px 26px;word-break:keep-all}.vinfo h2{font-size:22px;overflow-wrap:anywhere}
-.vles{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vles a{padding:9px 14px;border-radius:12px;background:var(--bw);color:var(--blue);font-weight:600;font-size:15px}.vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--fill);font-weight:600}
+.vtag{display:block;margin-top:6px;font-size:14px;font-weight:600;color:var(--blue);word-break:keep-all}
+.vplay{aspect-ratio:16/9;background:#000;border-radius:20px;overflow:hidden}.vplay iframe{display:block;width:100%;height:100%;border:0}
+.vpg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;margin-top:32px;align-items:start}.vleft{position:sticky;top:88px}.vsum{margin-top:18px;font-size:17px;line-height:1.65;word-break:keep-all}
+.vjump{display:flex;gap:6px;margin-top:12px}.vjump button{flex:1;min-height:42px;padding:0 6px;font-size:15px;font-variant-numeric:tabular-nums}
+.vsc{padding:0 0 40px;margin:0 0 40px;border-bottom:1px solid var(--line);scroll-margin-top:96px;word-break:keep-all}.vhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vhd button{min-height:38px;padding:0 14px;font-size:15px;font-variant-numeric:tabular-nums}.vsc.on .vhd button{background:var(--blue);color:#fff}.vhd em{font-style:normal;font-weight:600;font-size:14px;color:var(--blue)}
+.vsc h2{margin-top:14px;font-size:24px}.vsc>p{margin-top:8px;line-height:1.65}.vsc h3{margin-top:22px;font-size:16px}.vsc ol{margin:10px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.65}.vsc ol li::marker{color:var(--sub);font-weight:600}.vles1{display:inline-block;margin-top:18px;font-weight:600;color:var(--blue)}
+.vles{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vles a{padding:9px 14px;border-radius:12px;background:var(--bw);color:var(--blue);font-weight:600;font-size:15px}.vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--fill);font-weight:600}
 .auth select{width:100%}@media(hover:none){.vkey{display:none}}
-@media(max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr);gap:28px}.vinfo{padding:20px}}
+@media(max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr);gap:28px}}@media(max-width:900px){.vpg{display:block}.vleft{display:contents}.vplay{position:sticky;top:68px;z-index:5;border-radius:14px}.vright{margin-top:44px}.vsc{scroll-margin-top:calc(56.25vw + 84px)}}
 </style>
 </body>
 </html>

@@ -247,7 +247,7 @@ def test_lesson_to_challenge():
     assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
 
 def test_learn_mobile_no_overflow():
-    for hs in ('learn', 'l-velocity', 'refs'):
+    for hs in ('learn', 'l-velocity', 'refs', 'v-E8DCYeKyJEk'):
         pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
 
@@ -255,21 +255,43 @@ def test_learn_mobile_no_overflow():
 def test_video_gallery():
     pg = page('refs')
     assert pg.locator('.vid').count() == 15, pg.locator('.vid').count()
-    pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
-    src = pg.get_attribute('#ov iframe', 'src'); assert src.startswith('https://www.youtube-nocookie.com/embed/'), src
-    assert pg.locator('#ov a[href^="#l-"]').count() >= 1, 'no lesson link'
-    click(pg, '#vclose'); assert pg.locator('#ov iframe').count() == 0, 'still playing after close'
     assert pg.is_visible('#q'), 'pattern search lost'
+    pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
+    assert h(pg).startswith('v-'), h(pg)
+    assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
 
-def test_video_filter():
+def test_every_breakdown_opens():
+    pg = page('refs')
+    for hr in pg.evaluate("[...document.querySelectorAll('.vid')].map(a=>a.getAttribute('href').slice(1))"):
+        pg.evaluate(f"location.hash='{hr}'"); pg.wait_for_timeout(120)
+        n = pg.locator('.vsc').count(); assert n >= 4, (hr, n)
+        assert pg.locator('.vsc ol li').count() >= n * 3, hr
+        assert '{' not in pg.inner_text('#app'), hr
+
+def test_breakdown_time_jump():
+    pg = page('v-E8DCYeKyJEk'); pg.locator('.vsc [data-t]').nth(1).click(); pg.wait_for_timeout(100)
+    t = pg.locator('.vsc [data-t]').nth(1).get_attribute('data-t'); assert f'start={t}&' in pg.get_attribute('#vf0', 'src'), pg.get_attribute('#vf0', 'src')
+    pg.evaluate("location.hash='refs'"); pg.wait_for_timeout(200); assert pg.locator('iframe').count() == 0, 'still playing'
+
+def test_technique_filter():
     pg = page('refs'); n = pg.locator('.vid').count()
-    pg.locator('#vf button', has_text='키네틱').click(); pg.wait_for_timeout(150)
-    assert 0 < pg.locator('.vid').count() < n
+    pg.locator('#vf button', has_text='겹치기').click(); pg.wait_for_timeout(150); m = pg.locator('.vid').count(); assert 0 < m < n, (m, n)
+    pg.locator('.vid').first.click(); pg.wait_for_timeout(200); pg.go_back(); pg.wait_for_timeout(300); assert pg.locator('.vid').count() == m, 'filter lost'
+
+def test_mobile_video_stays():
+    pg = page('v-SP2ygyxTPp4')
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(100)
+    pg.locator('[data-j]').nth(3).click()
+    pg.wait_for_function("(y=>y>=0&&y<innerHeight)(document.querySelector('#vs3').getBoundingClientRect().top)&&window.__y===scrollY||(window.__y=scrollY,false)", polling=200, timeout=15000)
+    v, c = pg.locator('.vplay').bounding_box(), pg.locator('#vs3').bounding_box()
+    assert v['y'] >= 0 and v['y'] + v['height'] <= c['y'] < 844, (v, c)
+
+def test_unknown_video_route():
+    pg = page('v-xxxxxxxxxxx'); assert h(pg) == 'refs', h(pg)
 
 def test_lesson_shows_videos():
     pg = page('l-tiles'); assert pg.locator('.vid').count() >= 1
-    pg.locator('.vid').first.click(); pg.wait_for_timeout(200); assert pg.locator('#ov iframe').count() == 1
-    pg.locator('#ov a[href^="#l-"]').first.click(); pg.wait_for_timeout(300); assert pg.locator('#ov iframe').count() == 0, 'player stays open'
+    pg.locator('.vid').first.click(); pg.wait_for_timeout(200); assert h(pg).startswith('v-'), h(pg)
 
 def test_video_admin_only():
     pg = page('refs'); assert pg.locator('#vadd').count() == 0, 'add button shown when logged out'
