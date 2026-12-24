@@ -15,4 +15,5 @@ t('value_hits_keys',()=>{ok(L.length>0,'강의 없음');for(const l of L)for(con
 t('ae_velocity',()=>{const a=E.aeVel([.7,0,.15,1],100,1);ok(a.oi===70&&a.os===0&&a.ii===85&&a.is===0,JSON.stringify(a));
   const b=E.aeVel([.16,1,.3,1],280,.7);ok(b.oi===16&&Math.round(b.os)===2500&&b.ii===70&&b.is===0,JSON.stringify(b));
   ok(E.aeVel([0,0,.58,1],100,1).ol===true,'x1=0,y1=0은 Linear');});
-console.log(bad?bad+' failed':'9/9 passed');process.exit(bad?1:0);
+t('videos',()=>{const V=E.VREFS||[];ok(V.length>=15,V.length+'개');ok(new Set(V.map(v=>v.youtube_id)).size===V.length,'중복');for(const v of V){ok(/^[\w-]{11}$/.test(v.youtube_id)&&v.title&&v.creator&&v.kind&&v.note,v.title);ok(v.lessons.length&&v.lessons.every(i=>L.some(l=>l.id===i)),v.title+' 강의 '+v.lessons)}});
+console.log(bad?bad+' failed':'10/10 passed');process.exit(bad?1:0);

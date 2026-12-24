@@ -22,6 +22,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `LESSONS` / `LG` — 에펙 만들기 강의와 카테고리. `LG`의 네 번째 값이 있으면 '다음에 열려요'에만 나온다. 강의의 `g`가 카테고리 키. `keys`(레이어, 속성, [프레임,값], 구간 곡선)에서 완성작·타임라인·그래프·키프레임 표를 모두 그린다. `steps` 글의 `{Ctrl+N}`은 단축키 표시, `ch`는 이어질 문제 id (에펙 제출이 안 되는 문제면 `noae:true`). 컴프 800×500, 30fps, 영문판 메뉴·Windows 단축키 기준
 - `LSC` — 강의 완성작 그림 (canvas, 800×500 좌표). **스타일(사용자가 고름)**: 키네틱 타이포(`type`)만 Pretendard Bold 단색 글자 `T()`, 나머지는 모두 그라데이션 도형 그림(`PIC`). 그림은 `S(c, 도형, 색키, 변형, 그림자세기)`로 그리고 색은 `CO`, 도형은 `R` 사각 `O` 원 `L` 타원 `D` SVG 경로. 배경은 은은한 `bg(c,톤)`. 외곽선 없음, 강의 사이트 예제는 베끼지 않는다. 홀드 키프레임은 곡선 자리에 `HD`. `trackAt`은 프레임→값, `aeVel`은 cubic-bezier→Influence·Speed
 - `VERSION` — 사이트 버전. 패치할 때 올리고 내 정보의 패치 노트에 한 줄 추가
+- `VREFS` — 작품 갤러리 기본값 (`video_refs`가 비었거나 연결이 안 될 때). `vidCard`·`vidOpen`이 목록과 재생 창
 - `REFS` — 레퍼런스 패턴 기본값 (Supabase 미연결 시 대체용)
 - `TOKENS` — 디자인 시스템 이징 토큰
 - `SC` — 장면(무대) HTML. 움직이는 요소에는 `data-e="이름"`
@@ -37,6 +38,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - 프로젝트 ref: `nltoixooglaqudmhieof`
 - `progress` — 사용자별 기록 (RLS: 본인만)
 - `motion_refs` — 레퍼런스 DB (RLS: 누구나 읽기, 관리자 이메일만 쓰기)
+- `video_refs` — 작품 갤러리 (YouTube id, 볼 점 `note`, 관련 강의 id 배열 `lessons`). 누구나 읽기, 관리자 이메일만 쓰기
 - `submissions` — Lottie 제출 기록 (RLS: 본인만 읽기·저장, anon 권한 없음)
 - Supabase MCP 커넥터가 연결돼 있으면 테이블 변경은 MCP로 직접 하고 `get_advisors`로 보안 점검. 없으면 SQL을 사용자에게 안내
 

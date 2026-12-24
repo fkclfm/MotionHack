@@ -247,9 +247,37 @@ def test_lesson_to_challenge():
     assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
 
 def test_learn_mobile_no_overflow():
-    for hs in ('learn', 'l-velocity'):
+    for hs in ('learn', 'l-velocity', 'refs'):
         pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
+
+
+def test_video_gallery():
+    pg = page('refs')
+    assert pg.locator('.vid').count() == 15, pg.locator('.vid').count()
+    pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
+    src = pg.get_attribute('#ov iframe', 'src'); assert src.startswith('https://www.youtube-nocookie.com/embed/'), src
+    assert pg.locator('#ov a[href^="#l-"]').count() >= 1, 'no lesson link'
+    click(pg, '#vclose'); assert pg.locator('#ov iframe').count() == 0, 'still playing after close'
+    assert pg.is_visible('#q'), 'pattern search lost'
+
+def test_video_filter():
+    pg = page('refs'); n = pg.locator('.vid').count()
+    pg.locator('#vf button', has_text='키네틱').click(); pg.wait_for_timeout(150)
+    assert 0 < pg.locator('.vid').count() < n
+
+def test_lesson_shows_videos():
+    pg = page('l-tiles'); assert pg.locator('.vid').count() >= 1
+    pg.locator('.vid').first.click(); pg.wait_for_timeout(200); assert pg.locator('#ov iframe').count() == 1
+    pg.locator('#ov a[href^="#l-"]').first.click(); pg.wait_for_timeout(300); assert pg.locator('#ov iframe').count() == 0, 'player stays open'
+
+def test_video_admin_only():
+    pg = page('refs'); assert pg.locator('#vadd').count() == 0, 'add button shown when logged out'
+    pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500)
+    click(pg, '#vadd'); pg.fill('#v_url', 'https://example.com/x'); pg.fill('#v_title', 'x'); pg.fill('#v_creator', 'y'); click(pg, '#vform button.pri')
+    assert pg.is_visible('#verr'), 'bad link accepted'
+    pg.fill('#v_url', 'https://youtu.be/gD4cLR-5tXg?si=abc'); click(pg, '#vform button.pri')
+    assert any('insert video_refs' in x for x in pg.evaluate('__mock.log')), pg.evaluate('__mock.log')
 
 TESTS = [v for k, v in list(globals().items()) if k.startswith('test_')]
 

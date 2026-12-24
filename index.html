@@ -40,7 +40,7 @@ nav a:hover{background:var(--fill)}nav a.on{color:var(--ink);background:var(--fi
 <header><div class="in">
 <a class="logo" href="#home"><i></i>모션핵</a>
 <nav id="nav">
-<a href="#home" data-r="home">홈</a><a href="#learn" data-r="learn">학습</a><a href="#challenges" data-r="challenges">챌린지</a><a href="#battle" data-r="battle">AI 배틀</a><a href="#ranking" data-r="ranking">랭킹</a><a href="#refs" data-r="refs">레퍼런스 DB</a><a href="#me" data-r="me">내 정보</a>
+<a href="#home" data-r="home">홈</a><a href="#learn" data-r="learn">학습</a><a href="#challenges" data-r="challenges">챌린지</a><a href="#battle" data-r="battle">AI 배틀</a><a href="#ranking" data-r="ranking">랭킹</a><a href="#refs" data-r="refs">레퍼런스</a><a href="#me" data-r="me">내 정보</a>
 </nav>
 <div class="me-chip" id="mechip"></div><div id="hdrauth" style="flex:none"></div>
 </div></header>
@@ -139,7 +139,7 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--fill)}
 <script>
 {
 /* ---------- data ---------- */
-const VERSION='0.04';
+const VERSION='0.05';
 const DIFF=[['새싹','#3fb950'],['브론즈','#b07a4f'],['실버','#8a99a8'],['골드','#e5a823'],['플래티넘','#21a6a0'],['다이아','#3182f6'],['마스터','#8b5cf6'],['챌린저','#f04452']];
 const PTS=[10,30,60,100,160,250,400,600];
 const UTIER=[[0,'새싹'],[100,'브론즈'],[400,'실버'],[1000,'골드'],[2000,'플래티넘'],[3500,'다이아'],[5500,'마스터'],[8000,'챌린저']];
@@ -974,6 +974,24 @@ morph(c,v){solid(c,'#12a072','#0a7d58');const S=[[[-140,-140],[140,-140],[140,14
 cut(c,v,f){if(f<15){solid(c,'#ff8a2e','#f2701d');T(c,'밀고',v['Push.x'],250,240,'#fff',{oy:86})}else if(f<30){bg(c,'mint');T(c,'돌고',400,250,240,GR,{oy:86,r:v['Turn.r']})}else{solid(c,'#7450f0','#5633cf');const s=v['Grow.s']/100;T(c,'커진다',400,250,210,'#fff',{oy:75,sx:s,sy:s})}}};
 })();
 
+/* 작품 갤러리 기본값 (DB 테이블 video_refs가 비었거나 연결이 안 될 때) */
+const VREFS=[
+{youtube_id:"E8DCYeKyJEk",title:"K-POP Demon Hunters - HOW IT'S DONE",creator:"디자이너 덕디",channel:"@DeokDi",seconds:54,published:"2025-07-26",kind:"키네틱 타이포",note:"영상 속 인물의 앞과 뒤로 글자가 겹쳐요. 어떤 단어가 뒤로 숨는지, 색이 언제 빨강으로 바뀌는지 보세요.",lessons:["mask", "order", "keyword"]},
+{youtube_id:"P1dXp9oCNtk",title:".feast \"Tarot\" - Motion Graphics",creator:"y6richo",channel:"@y6richo",seconds:38,published:"2025-05-24",kind:"모션그래픽",note:"빨강, 검정, 하양 세 색뿐이에요. 같은 그림이 되풀이되며 무늬가 되는 장면을 멈춰서 보세요.",lessons:["tiles", "match", "butterfly"]},
+{youtube_id:"X_PQDpmgXeE",title:"BIG Naughty - Actor (Feat. pH-1) 키네틱 타이포그래피",creator:"seven",channel:"@seven_",seconds:25,published:"2022-06-30",kind:"키네틱 타이포",note:"왕관이 글자 앞뒤를 오가며 돌아요. 같은 단어를 여러 줄 쌓아 박자를 만드는 방법도 볼만해요.",lessons:["order", "tiles", "cut"]},
+{youtube_id:"xBZzVNi_4Xw",title:"[motion graphics] hi, aflow. - identity film",creator:"aflow",channel:"@aflow_",seconds:47,published:"2022-12-14",kind:"브랜드 필름",note:"둥근 덩어리, 떠 있는 화면, 한 줄기 빛으로 공간을 만들어요. 카메라가 어디로 가는지 따라가 보세요.",lessons:["camera", "box3d", "match"]},
+{youtube_id:"XDo83PnT-Sk",title:"BLACKPINK - Pink Venom 키네틱 타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:26,published:"2022-09-03",kind:"키네틱 타이포",note:"문틈에서 새는 빛으로 시작해 분홍 하나로 끌고 가요. WALK 글자가 세로로 늘어나는 순간을 보세요.",lessons:["mask", "pudding", "keyword"]},
+{youtube_id:"qaYO4A8Zf5E",title:"[FMV] meenoi(미노이) - sunbeam",creator:"seven",channel:"@seven_",seconds:30,published:"2023-03-25",kind:"키네틱 타이포",note:"표지판과 톱니 모양 해가 글자와 번갈아 나와요. SUN의 가로획이 길게 뻗으며 그림이 되는 장면이 있어요.",lessons:["trimpath", "keyword", "cut"]},
+{youtube_id:"SP2ygyxTPp4",title:"pH-1 - NERDY LOVE (feat. Yerin Back) 키네틱 타이포그래피",creator:"CORE",channel:"@core3166",seconds:34,published:"2023-05-16",kind:"키네틱 타이포",note:"보라와 주황 두 색으로만 만들었어요. 글자가 카드 안에 갇혔다가 화면을 꽉 채우는 크기 차이를 보세요.",lessons:["order", "jelly", "cut"]},
+{youtube_id:"8EATw0pnnpo",title:"[wip] NewJeans - ASAP 키네틱 타이포그래피",creator:"펙린이",channel:"@packlin_",seconds:20,published:"2023-08-08",kind:"키네틱 타이포",note:"굵은 글자 위로 얇은 필기체가 지나가요. 두 글꼴이 나타나는 때가 어떻게 어긋나는지 보세요.",lessons:["trimpath", "skyline", "jelly"]},
+{youtube_id:"mPnes8tF6Qo",title:"[WIP] 기리보이 - 도쿄 키네틱타이포그래피 FMV",creator:"seven",channel:"@seven_",seconds:46,published:"2022-06-14",kind:"키네틱 타이포",note:"전광판, 구름, 비행기로 여행을 떠나는 이야기예요. 글자보다 장면이 앞서는 구성을 보세요.",lessons:["match", "loop", "cutlayer"]},
+{youtube_id:"lOzCA7bZG_k",title:"This is Nouns",creator:"Ordinary Folk",channel:"@OrdinaryFolk",seconds:184,published:"2022-12-14",kind:"브랜드 필름",note:"3분 안에 풍선 글자, 콜라주, 커다란 눈처럼 전혀 다른 그림체가 이어져요. 장면이 바뀌는 순간만 골라 보세요.",lessons:["match", "penguin", "pop"]},
+{youtube_id:"flde8js9fDU",title:"【AE】NewJeans - New Jeans 키네틱 타이포그래피",creator:"海",channel:"@Umisann",seconds:26,published:"2024-12-21",kind:"키네틱 타이포",note:"글자 일부를 화살표와 도형으로 바꿔 끼웠어요. 회색 바탕에 포인트 색을 어디에만 쓰는지 보세요.",lessons:["morph", "shape", "cut"]},
+{youtube_id:"E4KWT4dbVBk",title:"KiiKii - 404 (New Era) 키네틱 타이포그래피",creator:"Syun Design",channel:"@Syundesign",seconds:23,published:"2026-05-30",kind:"키네틱 타이포",note:"픽셀 글자와 격자 바닥으로 옛날 컴퓨터 느낌을 내요. 픽셀이 뚝뚝 바뀌는 움직임을 보세요.",lessons:["hold", "camera", "count"]},
+{youtube_id:"cUo55YLvGcU",title:"아일릿 - 빌려온 고양이 (Do the Dance) 키네틱 타이포그래피",creator:"박상연",channel:"@parksangyeon",seconds:13,published:"2025-08-29",kind:"키네틱 타이포",note:"진한 파랑에 흑백 글자만 써서 13초를 채워요. 말풍선이 장면마다 다시 나오는 걸 찾아보세요.",lessons:["pop", "cut", "keyword"]},
+{youtube_id:"TmDMP4FaHpo",title:"[Motion Graphic] Bump!",creator:"펙린이",channel:"@packlin_",seconds:15,published:"2024-05-04",kind:"모션그래픽",note:"별 모양 길로 공들이 모여드는 짧은 작업이에요. 부딪히는 순간과 색이 바뀌는 순간을 한 프레임씩 넘겨 보세요.",lessons:["pinball", "marble", "domino"]},
+{youtube_id:"gD4cLR-5tXg",title:"mario",creator:"박상연",channel:"@parksangyeon",seconds:30,published:"2026-12-16",kind:"키네틱 타이포",note:"빨간 단색 화면에서 입체 배경까지 컷마다 분위기가 확 바뀌어요. 바뀔 때 무엇이 이어지는지 보세요.",lessons:["match", "cut", "cutlayer"]}];
+
 /* 모션 패턴 DB: 비핸스 인기 카테고리와 실무 관행을 기준으로 정리 */
 const REFS=[
 ['버튼 프레스 피드백','UI 인터랙션','버튼, CTA','누름 80~100ms · 복귀 250~350ms','누름 감속, 복귀 오버슈트','누르면 살짝 줄었다가 놓으면 튕기며 복귀','btn','button micro interaction'],
@@ -1225,8 +1243,9 @@ function chip(){const p=myPts();$('#mechip').innerHTML=`${dH(utier(p))}<span cla
 const ha=$('#hdrauth');ha.innerHTML=sb&&!sbUser?'<a id="hdrlogin" href="#login">로그인</a>':'';if($('#hdrlogin'))$('#hdrlogin').onclick=()=>{const r=route0();if(r!=='login'&&r!=='signup')afterLogin=r}}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
 function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('show')}
-function closeModal(){$('#ov').classList.remove('show');$('#modal').style.maxHeight='';$('#modal').style.overflowY=''}
+function closeModal(){$('#ov').classList.remove('show');$('#modal').classList.remove('wide');if($('#modal iframe'))$('#modal').innerHTML='';$('#modal').style.maxHeight='';$('#modal').style.overflowY=''}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal iframe'))closeModal()});
 let demoStop=()=>{};let battle=null,battleTimer=null;
 const route0=()=>location.hash.slice(1)||'home';
 const catCh=c=>CH.filter(x=>x.c===c);
@@ -1313,7 +1332,9 @@ app.innerHTML=`<a href="#learn" class="sub" style="font-weight:600">← 학습</
 <section class="lg"><h2>키프레임 표</h2><p class="sub" style="margin-top:6px">프레임을 누르면 완성작이 그 순간으로 가요.</p><div class="scroll"><table class="ktab"><thead><tr><th>레이어</th><th>속성</th><th>키프레임</th><th>곡선</th></tr></thead><tbody>${l.keys.map(k=>`<tr><td><b>${k.L}</b></td><td>${LPROP[k.p][0]}</td><td>${k.k.map(([f,v])=>`<button data-f="${f}">${f}f<b>${v}${LPROP[k.p][1]}</b></button>`).join('')}</td><td>${[...new Set(k.b.map(easeTxt))].join('<br>')}</td></tr>`).join('')}</tbody></table></div></section>
 ${l.calc?`<section class="lg"><h2>곡선 변환기</h2><p class="sub" style="margin-top:6px">cubic-bezier를 Keyframe Velocity 창에 넣을 숫자로 바꿔요.</p><div class="lcalc"><label>cubic-bezier<input id="cb" value="0.7, 0, 0.15, 1" inputmode="text"></label><label>시작 값<input id="ca" value="100" inputmode="decimal"></label><label>끝 값<input id="cz" value="14" inputmode="decimal"></label><label>길이(프레임)<input id="cf" value="40" inputmode="decimal"></label></div><div id="cout" aria-live="polite"></div></section>`:''}
 <section class="lg"><h2>잘 안 될 때</h2><dl class="lmiss">${l.miss.map(([a,b])=>`<div><dt>${kb(a)}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
+${(vs=>vs.length?`<section class="lg"><h2>이렇게 쓴 작품</h2><p class="sub" style="margin-top:6px">배운 움직임이 실제 작업에서 어떻게 쓰이는지 보세요.</p><div class="vgrid" id="lvid">${vs.map(vidCard).join('')}</div></section>`:'')(vids().filter(v=>(v.lessons||[]).includes(l.id)).slice(0,3))}
 <div class="lend"><div><h2>이제 혼자 해 봐요</h2><p>${c.t} 문제에서 비슷한 원리를 써요. ${l.noae?'이 문제는 에펙 파일 대신 사이트에서 곡선과 시간을 맞혀요.':'에펙에서 만든 Lottie 파일을 올리면 바로 채점돼요. 문제에 적힌 거리는 400×250 기준이라, 800×500으로 만들면 두 배로 움직여야 해요.'}</p></div><div class="ctl"><button id="lgo" data-go="c-${c.id}">문제 풀러 가기</button>${nx?`<button data-go="l-${nx.id}">다음 강의: ${nx.t}</button>`:'<button data-go="learn">강의 목록 보기</button>'}</div></div>`;
+if($('#lvid'))vidBind($('#lvid'));
 /* 단계 체크 */
 const sync=()=>app.querySelectorAll('[data-st]').forEach(x=>{x.checked=done().includes(+x.dataset.st)});sync();
 app.querySelectorAll('[data-st]').forEach(x=>x.onchange=()=>{const s=new Set(done());x.checked?s.add(+x.dataset.st):s.delete(+x.dataset.st);if(!S.les)S.les={};S.les[l.id]=[...s].sort((a,b)=>a-b);save();if(x.checked&&lesDone(l))toast('강의를 끝까지 따라 했어요')});
@@ -1525,6 +1546,33 @@ ${rows.map((r,i)=>`<tr class="${r.me?'mine':''}"><td><b>${i+1}</b></td><td><div 
 <div class="card" style="margin-top:16px"><h3>${rk==='rating'?'배틀 티어 기준 (레이팅)':'모션 티어 기준 (누적 점수)'}</h3><div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px">${rk==='rating'?TIERS.map(t=>`<div>${tierH(t[0])}<p class="sub small">${t[0]}점 이상</p></div>`).join(''):UTIER.map((t,i)=>`<div>${dH(i)}<p class="sub small">${t[0].toLocaleString()}점 이상</p></div>`).join('')}</div></div>`;
 $('#rt').onclick=e=>{const k=e.target.dataset?.k;if(k){rk=k;vRanking()}}}
 
+/* ---------- 작품 갤러리 (YouTube) ---------- */
+let vidRows=null,vidSrc='local',vk='전체';
+const vids=()=>vidRows&&vidRows.length?vidRows:VREFS;
+async function loadVids(){if(!sb)return;try{const {data,error}=await sb.from('video_refs').select('*').order('sort',{ascending:true});if(error)throw error;vidRows=data||[];vidSrc='db'}catch(e){vidRows=null;vidSrc='local'}}
+const vidOk=v=>/^[\w-]{11}$/.test(v.youtube_id||''),vidT=n=>n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):'';
+const vidCard=v=>vidOk(v)?`<button class="vid" data-v="${v.youtube_id}"><span class="vt"><img src="https://i.ytimg.com/vi/${v.youtube_id}/maxresdefault.jpg" alt="" loading="lazy">${v.seconds?`<i>${vidT(v.seconds)}</i>`:''}</span><b>${esc(v.title)}</b><span class="sub">${esc(v.creator)}</span></button>`:'';
+/* 썸네일: 큰 이미지가 없으면 작은 것으로, 마우스를 올리면 장면 세 컷을 넘겨 보여 준다 */
+function vidBind(root){root.querySelectorAll('.vid').forEach(b=>{const im=b.querySelector('img'),id=b.dataset.v,U=n=>`https://i.ytimg.com/vi/${id}/${n}.jpg`;let main=U('maxresdefault'),t=0,k=0;const low=()=>{if(main!==U('hqdefault')){main=U('hqdefault');im.src=main}};
+im.addEventListener('load',()=>{if(im.src===U('maxresdefault')&&im.naturalWidth<200)low()});im.addEventListener('error',low);
+const stop=()=>{clearInterval(t);t=0;im.src=main};b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||t||calm())return;k=0;const n=()=>{if(!b.isConnected)return clearInterval(t);im.src=U('hq'+(k++%3+1))};n();t=setInterval(n,650)});b.addEventListener('pointerleave',()=>{if(t)stop()});
+b.onclick=()=>{if(t)stop();vidOpen(id)}})}
+function vidOpen(id){const v=vids().find(x=>x.youtube_id===id);if(!v)return;const ls=(v.lessons||[]).map(i=>LESSONS.find(l=>l.id===i)).filter(Boolean),ch=/^@[^\s/?#]+$/.test(v.channel||'')?v.channel:'';
+modal(`<div class="vplay"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<div class="vinfo"><div><h2>${esc(v.title)}</h2><p class="sub" style="margin-top:4px">${ch?`<a href="https://www.youtube.com/${encodeURI(ch)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--blue)">${esc(v.creator)}</a>`:esc(v.creator)}${v.published?', '+esc(String(v.published).slice(0,4))+'년':''}</p>${v.note?`<p style="margin-top:14px">${esc(v.note)}</p>`:''}
+${ls.length?`<p class="small sub" style="margin-top:18px">비슷하게 만들어 보기</p><div class="vles">${ls.map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div>`:''}
+<p class="small sub vkey" style="margin-top:18px">영상을 멈춘 뒤 <kbd>.</kbd>과 <kbd>,</kbd>를 누르면 한 프레임씩 넘어가요.</p></div>
+<div class="acts"><a class="vbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube에서 보기</a>${vidSrc==='db'&&sbUser&&v.id?'<button id="vdel" style="color:var(--red)">삭제</button>':''}<button id="vclose" class="pri">닫기</button></div></div>`);
+$('#modal').classList.add('wide');$('#vclose').onclick=closeModal;$('#modal').querySelectorAll('.vles a').forEach(x=>x.onclick=closeModal);$('#vclose').focus({preventScroll:true});
+if($('#vdel'))$('#vdel').onclick=async()=>{const b=$('#vdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';return}const r=await sb.from('video_refs').delete().eq('id',v.id).select();if(r.error||!(r.data||[]).length){toast('삭제하지 못했어요. 관리자 계정인지 확인해 주세요');return}closeModal();toast('삭제했어요');await loadVids();if(route0()==='refs')vRefs()}}
+const vidId=u=>{const m=String(u).trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})(?![\w-])/);return m?m[1]:''};
+function vidForm(){modal(`<form id="vform" class="auth" style="text-align:left"><h2>영상 추가</h2><label>YouTube 링크<input id="v_url" required placeholder="https://www.youtube.com/watch?v=..."></label><label>제목<input id="v_title" required></label><label>만든 사람<input id="v_creator" required></label>
+<label>종류<input id="v_kind" list="vkl" value="키네틱 타이포" required></label><datalist id="vkl">${[...new Set(vids().map(v=>v.kind))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist><label>볼 점<input id="v_note" placeholder="예: 글자가 튀어나오는 타이밍"></label><label>관련 강의<select id="v_les"><option value="">없음</option>${LESSONS.map(l=>`<option value="${l.id}">${l.t}</option>`).join('')}</select></label>
+<p id="verr" class="small" style="color:var(--red);font-weight:600" hidden></p><div class="acts"><button type="button" id="vcancel">취소</button><button class="pri">추가하기</button></div></form>`);
+$('#modal').style.maxHeight='90vh';$('#modal').style.overflowY='auto';$('#vcancel').onclick=closeModal;const err=m=>{$('#verr').hidden=false;$('#verr').textContent=m};
+$('#vform').onsubmit=async e=>{e.preventDefault();const id=vidId($('#v_url').value);if(!id)return err('YouTube 영상 링크를 넣어 주세요.');if(vids().some(v=>v.youtube_id===id)&&vidRows?.length)return err('이미 갤러리에 있는 영상이에요.');
+const g=k=>$('#v_'+k).value.trim(),r=await sb.from('video_refs').insert({youtube_id:id,title:g('title'),creator:g('creator'),kind:g('kind'),note:g('note'),lessons:g('les')?[g('les')]:[],sort:5});if(r.error)return err('저장하지 못했어요. 관리자 계정인지 확인해 주세요.');closeModal();toast('갤러리에 추가했어요');await loadVids();if(route0()==='refs')vRefs()}}
+
 /* ---------- reference DB ---------- */
 let rq='',rc='전체',refRows=null,refSrc='local',refErr='';
 const localRefs=REFS.map((r,i)=>({id:'l'+i,name:r[0],category:r[1],use_case:r[2],duration:r[3],easing:r[4],technique:r[5],challenge_id:r[6],behance_query:r[7],reference_url:''}));
@@ -1533,15 +1581,19 @@ try{const {data,error}=await sb.from('motion_refs').select('*').order('created_a
 catch(e){refRows=localRefs;refSrc='local';refErr=e.message||String(e)}}
 const canEdit=()=>refSrc==='db'&&!!sbUser;
 const curveSvg=b=>{const f=bez(...b);let d='';for(let j=0;j<=30;j++){const x=j/30;d+=(j?'L':'M')+(4+x*36)+' '+(36-f(x)*28)}return `<svg viewBox="0 0 44 44"><rect x="4" y="8" width="36" height="28" rx="4" fill="var(--fill)"/><path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round"/></svg>`};
-function vRefs(){if(refRows===null){app.innerHTML='<h1>레퍼런스 DB</h1><p class="sub" style="margin-top:12px">불러오는 중이에요…</p>';loadRefs().then(()=>{if(route0()==='refs')vRefs()});return}
+function vRefs(){if(refRows===null){app.innerHTML='<h1>레퍼런스</h1><p class="sub" style="margin-top:12px">불러오는 중이에요…</p>';Promise.all([loadRefs(),loadVids()]).then(()=>{if(route0()==='refs')vRefs()});return}
 const cats=['전체',...new Set(refRows.map(r=>r.category))];if(!cats.includes(rc))rc='전체';
 const src=refSrc==='db'?`Supabase DB에서 불러온 패턴 ${refRows.length}개예요.${sbUser?'':' 로그인하면 추가하고 수정할 수 있어요.'}`:`기본 내장 패턴 ${refRows.length}개를 보여주고 있어요.${refErr?' (DB 연결 실패: '+esc(refErr)+')':sb?'':' Supabase를 연결하면 사이트에서 직접 추가하고 수정할 수 있어요.'}`;
-app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>레퍼런스 DB</h1><p class="sub" style="margin-top:8px">${src}</p></div>${canEdit()?'<button class="pri" id="add">+ 패턴 추가</button>':''}</div>
+const vkinds=['전체',...new Set(vids().map(v=>v.kind))];if(!vkinds.includes(vk))vk='전체';
+app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>잘 만든 작품을<br>한 프레임씩 봐요</h1><p class="sub" style="margin-top:14px">누르면 바로 재생돼요. 어디를 보면 좋은지와 비슷하게 만들어 볼 강의도 같이 나와요.</p></div>${vidSrc==='db'&&sbUser?'<button class="pri" id="vadd">영상 추가</button>':''}</div>
+<div class="lcat" id="vf" role="group" aria-label="영상 종류" style="margin-top:32px">${vkinds.map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===vk}">${esc(k)} <span>${k==='전체'?vids().length:vids().filter(v=>v.kind===k).length}</span></button>`).join('')}</div>
+<div class="vgrid" id="vl"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:88px"><div><h2 style="font-size:clamp(24px,3vw,32px);font-weight:800">움직임 패턴 사전</h2><p class="sub" style="margin-top:8px">${src}</p></div>${canEdit()?'<button class="pri" id="add">+ 패턴 추가</button>':''}</div>
 <input class="srch" id="q" placeholder="패턴, 용도, 기법으로 검색" value="${esc(rq)}" style="margin-top:20px" aria-label="레퍼런스 검색">
 <div class="ftr" id="rf">${cats.map(c=>`<button class="${c===rc?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
 <div class="refs" id="rl"></div>
 <h2 style="margin-top:40px">이징 토큰</h2><p class="sub" style="margin:8px 0 16px">주요 디자인 시스템이 실제로 쓰는 곡선이에요. 복사해서 바로 쓸 수 있어요.</p>
-<div class="card" style="padding:8px 16px"><table class="stack tk"><thead><tr><th>곡선</th><th>시스템</th><th>이름</th><th>값</th><th>용도</th><th></th></tr></thead><tbody>
+<div class="card" style="padding:8px 16px;overflow-x:auto"><table class="stack tk"><thead><tr><th>곡선</th><th>시스템</th><th>이름</th><th>값</th><th>용도</th><th></th></tr></thead><tbody>
 ${TOKENS.map((t,i)=>`<tr><td>${curveSvg(t[2])}</td><td><b>${t[0]}</b></td><td>${t[1]}</td><td><code>cubic-bezier(${fmtB(t[2])})</code></td><td class="sub">${t[3]}</td><td><button data-cp="${i}" style="min-height:36px;font-size:13px">복사</button></td></tr>`).join('')}</tbody></table></div>
 <p class="sub small" style="margin-top:12px">출처: 각 디자인 시스템의 공개 모션 토큰 문서 (Material 3, IBM Carbon, Shopify Polaris, Atlassian, eBay Playbook)</p>`;
 const draw=()=>{const q=rq.trim().toLowerCase();const rows=refRows.filter(r=>(rc==='전체'||r.category===rc)&&(!q||[r.name,r.category,r.use_case,r.duration,r.easing,r.technique].join(' ').toLowerCase().includes(q)));
@@ -1550,6 +1602,8 @@ return `<div class="card"><span class="chip" style="align-self:flex-start">${esc
 <dl><dt>용도</dt><dd>${esc(r.use_case||'-')}</dd><dt>시간</dt><dd>${esc(r.duration||'-')}</dd><dt>곡선</dt><dd>${esc(r.easing||'-')}</dd></dl>
 <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;flex-wrap:wrap">${ch?`<a class="chip" style="background:var(--bw);color:var(--blue)" href="#c-${ch.id}">챌린지 풀기</a>`:''}${url?`<a class="chip" href="${esc(url)}" target="_blank" rel="noopener">참고 작품 ↗</a>`:''}${r.behance_query?`<a class="chip" href="https://www.behance.net/search/projects/${encodeURIComponent(r.behance_query)}" target="_blank" rel="noopener">비핸스에서 보기 ↗</a>`:''}
 ${canEdit()?`<span style="flex:1"></span><button class="chip" data-ed="${esc(r.id)}" style="min-height:28px">수정</button><button class="chip" data-del="${esc(r.id)}" style="min-height:28px;color:var(--red)">삭제</button>`:''}</div></div>`}).join('')||'<p class="sub">검색 결과가 없어요</p>'};
+const vdraw=()=>{$('#vl').innerHTML=vids().filter(v=>vk==='전체'||v.kind===vk).map(vidCard).join('');vidBind($('#vl'))};vdraw();
+$('#vf').onclick=e=>{const b=e.target.closest('button');if(!b)return;vk=b.dataset.k;app.querySelectorAll('#vf button').forEach(x=>x.setAttribute('aria-pressed',x===b));vdraw()};if($('#vadd'))$('#vadd').onclick=vidForm;
 draw();$('#q').oninput=e=>{rq=e.target.value;draw()};
 $('#rf').onclick=e=>{const b=e.target.closest('button');if(!b)return;rc=b.dataset.c;app.querySelectorAll('#rf button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('#rl').onclick=e=>{const ed=e.target.dataset?.ed,del=e.target.dataset?.del;if(ed)refForm(refRows.find(r=>String(r.id)===ed));if(del)refDel(refRows.find(r=>String(r.id)===del))};
@@ -1612,14 +1666,14 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.05</b> 레퍼런스에 작품 갤러리 추가, 강의마다 관련 작품 연결</li><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
 $('#mc').onclick=closeModal;$('#ry').onclick=()=>{const n=S.name;S=blank();S.name=n;save();closeModal();toast('기록을 초기화했어요');vMe()}}}
 
 /* ---------- router ---------- */
-function render(){players.clear();demoStop();lesStop();lesStop=()=>{};if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf'))closeModal();const r=route0();
+function render(){players.clear();demoStop();lesStop();lesStop=()=>{};if($('#ov').classList.contains('show')&&!$('#rfm')&&!$('#pwf')&&!$('#vform'))closeModal();const r=route0();
 if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을 벗어나서 무효 처리됐어요')}
 const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));
@@ -1671,6 +1725,14 @@ kbd{display:inline-block;font:600 .84em/1.5 inherit;font-family:inherit;padding:
 .lend{margin-top:80px;border-radius:28px;background:#3182f6;color:#fff;padding:40px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}.lend>div:first-child{flex:1 1 380px}.lend h2{font-size:clamp(24px,3vw,32px);font-weight:800}.lend p{margin-top:10px;max-width:36em}.lend .ctl{margin:0}.lend button{background:rgba(255,255,255,.18);color:#fff;min-height:52px}.lend #lgo{background:#fff;color:#1b64da}
 @media(max-width:900px){.lhead,.lwrap{grid-template-columns:minmax(0,1fr);gap:28px}.lplay{position:static}.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lcalc{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){#lgraph text{font-size:15px}.lgrid,.lmiss{grid-template-columns:minmax(0,1fr)}.lgm{margin-left:0}.lend{padding:28px 24px}.lg{margin-top:56px}}
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px;margin-top:24px;align-items:start}
+button.vid{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-height:0;padding:0;border:0;border-radius:18px;background:none;text-align:left;color:var(--ink);font-weight:400}button.vid:hover{background:none}
+.vt{position:relative;display:block;border-radius:18px;overflow:hidden;background:var(--fill);aspect-ratio:16/9}.vt img{display:block;width:100%;height:100%;object-fit:cover}.vt i{position:absolute;right:10px;bottom:10px;padding:2px 8px;border-radius:8px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:12px;font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}.vid .sub{display:block;margin-top:2px;font-size:14px}.vid:hover b{color:var(--blue)}
+.modal.wide{width:min(960px,100%,max(340px,calc((94vh - 330px)*16/9)));max-height:94vh;overflow-y:auto;padding:0;text-align:left}.vplay{aspect-ratio:16/9;background:#000}.vplay iframe{display:block;width:100%;height:100%;border:0}.vinfo{padding:24px 28px 26px;word-break:keep-all}.vinfo h2{font-size:22px;overflow-wrap:anywhere}
+.vles{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vles a{padding:9px 14px;border-radius:12px;background:var(--bw);color:var(--blue);font-weight:600;font-size:15px}.vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:var(--fill);font-weight:600}
+.auth select{width:100%}@media(hover:none){.vkey{display:none}}
+@media(max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr);gap:28px}.vinfo{padding:20px}}
 </style>
 </body>
 </html>
