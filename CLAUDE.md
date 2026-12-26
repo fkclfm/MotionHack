@@ -25,6 +25,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `VREFS` — 작품 갤러리 기본값 (`video_refs`가 비었거나 연결이 안 될 때). `vidCard`가 목록, `vVideo`가 분석 페이지(`#v-<YouTube id>.<장면 번호>`)
 - 레퍼런스 안에 모션그래픽(`#refs`)·VFX(`#vfx`)·편집(`#edit`), 모두 `vRefs(tab)`. 분야는 영상이 아니라 **기법**(`TECH.f`: 없음=모션, `vfx`, `edit`)으로 정한다. `video_refs.kind`가 `FILM`(뮤직비디오, 광고, 영상)이면 편집에 나오고, VFX 장면이 있으면 VFX에도 나온다
 - 만드는 방법의 프로그램 (사용자 작업 방식): 컷 편집·색보정·마스터링은 **프리미어 프로**, 모션과 VFX(실사 위 합성)는 **애프터이펙트**. 편집 기법은 강의 id를 비워도 된다
+- `vAdmin` — 관리자 페이지(`#admin`). DB 함수 `is_admin()`이 참일 때만 메뉴가 보이고, 실제 보호는 RLS가 한다
 - 챌린지 탭 안에 문제·AI 배틀·랭킹 (`subnav`)
 - `BREAK` — 작품 분석. YouTube id별 `sum`(한 줄 소개), `sc`(장면: 초, 기술, 이름, 보이는 것, 에펙 순서, 강의 id), `first`(먼저 해 볼 장면 번호). 화면을 직접 보고 쓴 것만 넣고, 가사는 옮겨 적지 않는다. DB에만 있는 영상은 `note`가 대신 나온다
 - `TECH` — 기법 설명 (`#t-<id>`, `vTech`). `BREAK`에 나온 기술 이름(`tag`)마다 반드시 하나씩 있어야 한다. 새 영상에 새 기술을 붙이면 여기도 추가. `demo`는 강의 id 또는 직접 만든 장면(`LSC`의 `t_*`). 에펙 기준 쉬운 말로만 쓴다 (앱 화면 용어, 디자인 시스템 용어 금지)
@@ -42,6 +43,9 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `progress` — 사용자별 기록 (RLS: 본인만)
 - `motion_refs` — 예전 패턴 DB. 0.06부터 사이트에서 읽지 않는다
 - `video_refs` — 작품 갤러리 (YouTube id, 볼 점 `note`, 관련 강의 id 배열 `lessons`). 누구나 읽기, 관리자 이메일만 쓰기
+- `video_finds` — 영상 찾기 후보 (관리자만). `status`: new 새 영상, picked 담음, skipped 넘김, done 올림. `find_queries` 검색어, `find_runs` 실행 기록
+- Edge Function `find-videos` (`supabase/functions/find-videos`) — 매일 21:10 UTC(한국 06:10) `pg_cron`이 부른다. YouTube 검색은 하루 100번 한도라 하루 3회까지만 실행. 비밀값 `YOUTUBE_API_KEY`는 Supabase에만 둔다
+- **사용자가 "골라놨어"라고 하면**: `select * from video_finds where status='picked'`를 읽고 → 영상을 분석해 `VREFS`/`BREAK`/`TECH`와 `video_refs`에 추가 → 배포까지 확인한 뒤 해당 행을 `done`으로 바꾼다
 - `submissions` — Lottie 제출 기록 (RLS: 본인만 읽기·저장, anon 권한 없음)
 - Supabase MCP 커넥터가 연결돼 있으면 테이블 변경은 MCP로 직접 하고 `get_advisors`로 보안 점검. 없으면 SQL을 사용자에게 안내
 
@@ -58,6 +62,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
   - `node tests/test_challenges.js` — 모든 챌린지 채점 검사
   - `node tests/test_lessons.js` — 강의 데이터 검사 (글에 적힌 프레임·값이 키프레임과 같은지)
   - `node tests/test_lottie.js` — Lottie 읽기·채점 테스트 (59문제 정답 100점, 오답 90 미만, fps·크기·위치 차이 무관)
+  - `node tests/test_find.js` — 영상 찾기 선별 규칙
   - `python3 tests/test_auth.py` — 로그인·회원가입·에펙 제출 브라우저 테스트 (가짜 Supabase 사용, 실제 계정 안 건드림)
 - 새 화면·흐름을 만들면 `tests/test_auth.py`처럼 브라우저 테스트를 먼저 추가한다
 

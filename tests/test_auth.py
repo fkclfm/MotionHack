@@ -261,7 +261,7 @@ def test_video_gallery():
     assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
 
 def test_nav_tabs():
-    pg = page('home'); assert pg.locator('#nav a').all_inner_texts() == ['홈', '강의', '챌린지', '레퍼런스', '내 정보'], pg.locator('#nav a').all_inner_texts()
+    pg = page('home'); assert pg.locator('#nav a:visible').all_inner_texts() == ['홈', '강의', '챌린지', '레퍼런스', '내 정보'], pg.locator('#nav a:visible').all_inner_texts()
     for r in ('challenges', 'battle', 'ranking'):
         pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(120)
         assert pg.inner_text('#nav a.on') == '챌린지', r
@@ -308,6 +308,40 @@ def test_empty_fields_and_old_link():
         pg = page(r); assert pg.is_visible('.empty') and pg.locator('.vid').count() == 0, r
     pg = page('films'); assert h(pg) == 'edit', h(pg)
     pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500); click(pg, '#vadd'); assert pg.input_value('#v_kind') == '뮤직비디오'
+
+FINDS = [{'id': 1, 'url': 'https://www.youtube.com/watch?v=aaaaaaaaaa1', 'youtube_id': 'aaaaaaaaaa1', 'title': '<img src=x onerror=window.__xss=1>한국 모션', 'channel': 'A', 'country': 'KR', 'field': 'motion', 'status': 'new', 'memo': '', 'views': 12000, 'seconds': 40, 'published_at': '2026-12-01T00:00:00Z'},
+         {'id': 2, 'url': 'https://www.youtube.com/watch?v=aaaaaaaaaa2', 'youtube_id': 'aaaaaaaaaa2', 'title': '일본 VFX', 'channel': 'B', 'country': 'JP', 'field': 'vfx', 'status': 'new', 'memo': '', 'views': 900, 'seconds': 90, 'published_at': '2026-11-01T00:00:00Z'},
+         {'id': 3, 'url': 'https://www.youtube.com/watch?v=aaaaaaaaaa3', 'youtube_id': 'aaaaaaaaaa3', 'title': '담아 둔 것', 'channel': 'C', 'country': 'US', 'field': 'edit', 'status': 'picked', 'memo': '', 'views': 5, 'seconds': 30, 'published_at': None}]
+
+def admin_page():
+    pg = page('home'); pg.evaluate("r=>{__mock.rows.video_finds=r}", FINDS); pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500)
+    click(pg, '#nav a[data-r="admin"]'); pg.wait_for_timeout(300); return pg
+
+def test_admin_hidden_from_others():
+    pg = page('admin'); assert pg.locator('.fnd').count() == 0 and not pg.is_visible('#nav a[data-r="admin"]')
+    pg.evaluate("__login('someone@example.com')"); pg.wait_for_timeout(500); pg.evaluate("location.hash='admin'"); pg.wait_for_timeout(200)
+    assert not pg.is_visible('#nav a[data-r="admin"]') and pg.locator('.fnd').count() == 0 and pg.locator('#fgo').count() == 0
+
+def test_admin_pick_and_skip():
+    pg = admin_page(); assert pg.locator('.fnd').count() == 2, pg.locator('.fnd').count()
+    assert not pg.evaluate('window.__xss'), 'title not escaped'
+    pg.locator('#fc button', has_text='일본').click(); assert pg.locator('.fnd').count() == 1 and '일본 VFX' in pg.inner_text('.fnd')
+    pg.locator('#fc button', has_text='전체').click(); pg.locator('.fnd', has_text='한국 모션').locator('[data-act="picked"]').click(); pg.wait_for_timeout(150)
+    assert pg.locator('.fnd').count() == 1 and pg.evaluate("__mock.rows.video_finds[0].status") == 'picked'
+    pg.locator('.fnd [data-act="skipped"]').click(); pg.wait_for_timeout(150); assert pg.is_visible('.empty')
+    pg.locator('#ft button', has_text='담은 영상').click(); assert pg.locator('.fnd').count() == 2
+    pg.locator('.fnd [data-act="new"]').first.click(); pg.wait_for_timeout(150); assert pg.locator('.fnd').count() == 1
+
+def test_admin_paste_links():
+    pg = admin_page(); pg.locator('#ft button', has_text='링크로 담기').click()
+    pg.fill('#flk', 'https://youtu.be/bbbbbbbbbbb?si=x 1:20 회전 전환\nhttps://www.instagram.com/zzoon.motion/reel/Dfb9xcuqqPP/?igsh=1\nhello'); pg.locator('#flf button', has_text='VFX').click(); click(pg, '#fadd'); pg.wait_for_timeout(300)
+    r = pg.evaluate("__mock.rows.video_finds.slice(3)"); assert [x['url'] for x in r] == ['https://www.youtube.com/watch?v=bbbbbbbbbbb', 'https://www.instagram.com/p/Dfb9xcuqqPP/'], r
+    assert all(x['field'] == 'vfx' and x['status'] == 'picked' for x in r) and r[0]['memo'] == '1:20 회전 전환', r
+    assert pg.input_value('#flk').strip() == 'hello', 'unreadable line should stay'
+
+def test_admin_run_messages():
+    pg = admin_page(); pg.evaluate("__mock.invoke={data:null,error:{context:{json:async()=>({error:'no_key'})}}}"); click(pg, '#fgo'); pg.wait_for_timeout(200); assert 'API 키' in pg.inner_text('#fmsg'), pg.inner_text('#fmsg')
+    pg.evaluate("__mock.invoke={data:{added:7,errors:[]},error:null}"); click(pg, '#fgo'); pg.wait_for_timeout(300); assert '7' in pg.inner_text('#fmsg'), pg.inner_text('#fmsg')
 
 def test_no_leftover_slogans():
     pg = page('home')
@@ -391,6 +425,7 @@ if __name__ == '__main__':
         failed = 0
         for t in TESTS:
             if only and t.__name__ not in only: continue
+            for c in list(_browser.contexts): c.close()
             ERRORS.clear()
             try:
                 t()
