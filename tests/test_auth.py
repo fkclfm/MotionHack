@@ -397,10 +397,22 @@ def test_instagram_references():
     for r in ('vfx', 'refs', 'v-DgUxVGLGMeQ', 't-bolt'):
         pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(200); assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), r
 
+def test_instagram_real_covers():
+    pg = page('vfx'); f = pg.locator('.vid[data-ig] iframe'); assert f.count() == 3, f.count()
+    assert f.first.get_attribute('src') == 'https://www.instagram.com/p/DgUxVGLGMeQ/embed/' and f.first.get_attribute('loading') == 'lazy'
+    assert f.first.evaluate("e=>getComputedStyle(e).pointerEvents") == 'none' and f.first.get_attribute('tabindex') == '-1'
+    for w in (1100, 390):
+        pg.set_viewport_size({'width': w, 'height': 844}); pg.wait_for_timeout(250)
+        a = pg.evaluate("[...document.querySelectorAll('.vid[data-ig]')].map(v=>{const c=v.querySelector('.vt').getBoundingClientRect(),i=v.querySelector('iframe').getBoundingClientRect(),k=i.width/400;return [i.width-c.width,(i.top+54*k)-c.top,c.height/k]})")
+        for dw, gap, hh in a: assert abs(dw) < 1.5 and gap < 1 and hh > 220, (w, a)
+        assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), w
+    pg = page('refs'); assert pg.locator('.vid[data-ig] iframe').count() == 8
+    pg.locator('.vid[data-ig]').first.click(); pg.wait_for_timeout(250); assert h(pg).startswith('v-Dfb9'), h(pg)
+
 def test_breakdown_time_jump():
     pg = page('v-E8DCYeKyJEk'); pg.locator('.vsc [data-t]').nth(1).click(); pg.wait_for_timeout(100)
     t = pg.locator('.vsc [data-t]').nth(1).get_attribute('data-t'); assert f'start={t}&' in pg.get_attribute('#vf0', 'src'), pg.get_attribute('#vf0', 'src')
-    pg.evaluate("location.hash='refs'"); pg.wait_for_timeout(200); assert pg.locator('iframe').count() == 0, 'still playing'
+    pg.evaluate("location.hash='refs'"); pg.wait_for_timeout(200); assert pg.locator('iframe:not([data-ar])').count() == 0, 'still playing'
 
 def test_technique_filter():
     pg = page('refs'); n = pg.locator('.vid').count()
