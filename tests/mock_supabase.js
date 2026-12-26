@@ -1,11 +1,11 @@
 // 테스트용 가짜 Supabase. 실제 계정·DB를 건드리지 않는다.
 (function(){
   let cb = null, user = null;
-  const M = window.__mock = { log: [], signupOpen: false, users: {}, emit(ev, s){ cb && cb(ev, s); } };
+  const M = window.__mock = { rows: window.__rows || {}, log: [], signupOpen: false, users: {}, emit(ev, s){ cb && cb(ev, s); } };
   const q = (tbl) => { const o = { insert(p){ M.log.push('insert ' + tbl + ' ' + (p && p.challenge_id)); return Promise.resolve({data:[p], error:null}); }, select(){return o}, order(){return o}, eq(){return o},
     maybeSingle(){ return Promise.resolve({data:null, error:null}); },
     upsert(){ return Promise.resolve({error:null}); },
-    then(r){ return Promise.resolve({data:[], error:null}).then(r); } }; return o; };
+    then(r){ return Promise.resolve({data:M.rows[tbl]||[], error:null}).then(r); } }; return o; };
   window.supabase = { createClient(){ return { from: q, auth: {
     onAuthStateChange(f){ cb = f; setTimeout(() => f('INITIAL_SESSION', user ? {user} : null), 10); },
     async signInWithPassword({email, password}){ M.log.push('signIn ' + email);

@@ -40,7 +40,7 @@ nav a:hover{background:var(--fill)}nav a.on{color:var(--ink);background:var(--fi
 <header><div class="in">
 <a class="logo" href="#home"><i></i>모션핵</a>
 <nav id="nav">
-<a href="#home" data-r="home">홈</a><a href="#learn" data-r="learn">강의</a><a href="#challenges" data-r="challenges">챌린지</a><a href="#refs" data-r="refs">모션 레퍼런스</a><a href="#films" data-r="films">영상 레퍼런스</a><a href="#me" data-r="me">내 정보</a>
+<a href="#home" data-r="home">홈</a><a href="#learn" data-r="learn">강의</a><a href="#challenges" data-r="challenges">챌린지</a><a href="#refs" data-r="refs">레퍼런스</a><a href="#me" data-r="me">내 정보</a>
 </nav>
 <div class="me-chip" id="mechip"></div><div id="hdrauth" style="flex:none"></div>
 </div></header>
@@ -135,7 +135,7 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--fill)}
 <script>
 {
 /* ---------- data ---------- */
-const VERSION='0.07';
+const VERSION='0.08';
 const DIFF=[['새싹','#3fb950'],['브론즈','#b07a4f'],['실버','#8a99a8'],['골드','#e5a823'],['플래티넘','#21a6a0'],['다이아','#3182f6'],['마스터','#8b5cf6'],['챌린저','#f04452']];
 const PTS=[10,30,60,100,160,250,400,600];
 const UTIER=[[0,'새싹'],[100,'브론즈'],[400,'실버'],[1000,'골드'],[2000,'플래티넘'],[3500,'다이아'],[5500,'마스터'],[8000,'챌린저']];
@@ -1400,8 +1400,9 @@ let demoStop=()=>{};let battle=null,battleTimer=null;
 const route0=()=>location.hash.slice(1)||'home';
 const catCh=c=>CH.filter(x=>x.c===c);
 
-/* 챌린지 탭 안의 작은 탭 */
-const subnav=r=>`<div class="subnav">${[['challenges','문제'],['battle','AI 배틀'],['ranking','랭킹']].map(([k,t])=>`<a href="#${k}"${k===r?' aria-current="page"':''}>${t}</a>`).join('')}</div>`;
+/* 챌린지와 레퍼런스 안의 작은 탭 */
+const SUB=[[['challenges','문제'],['battle','AI 배틀'],['ranking','랭킹']],[['refs','모션그래픽'],['vfx','VFX'],['edit','편집']]];
+const subnav=r=>`<div class="subnav">${SUB.find(g=>g.some(x=>x[0]===r)).map(([k,t])=>`<a href="#${k}"${k===r?' aria-current="page"':''}>${t}</a>`).join('')}</div>`;
 
 /* ---------- home ---------- */
 function vHome(){
@@ -1701,8 +1702,10 @@ $('#rt').onclick=e=>{const k=e.target.dataset?.k;if(k){rk=k;vRanking()}}}
 
 /* ---------- 작품 갤러리 (YouTube) ---------- */
 let vidRows=null,vidSrc='local',vk='전체',vsy=0;
-/* 종류가 여기에 있으면 영상 레퍼런스, 아니면 모션 레퍼런스에 나온다 */
-const FILM=['뮤직비디오','광고','영상'],isFilm=v=>FILM.includes(v.kind),vtab=v=>isFilm(v)?'films':'refs';
+/* 종류가 여기에 있으면 촬영한 영상: 편집에 모두 나오고, VFX 장면이 있으면 VFX에도 나온다. 나머지는 모션그래픽 */
+const FILM=['뮤직비디오','광고','영상'],isFilm=v=>FILM.includes(v.kind),vtab=v=>isFilm(v)?'edit':'refs';
+/* 기법의 분야(TECH.f)와 쓰는 프로그램. 없으면 모션그래픽 */
+const FIELD={refs:['모션그래픽','애프터이펙트'],vfx:['VFX','애프터이펙트'],edit:['편집','프리미어 프로']},fOf=x=>x.f||'refs';
 const vids=()=>vidRows&&vidRows.length?vidRows:VREFS;
 let vidTry=false;
 async function loadVids(){if(!sb)return;vidTry=true;try{const {data,error}=await sb.from('video_refs').select('*').order('sort',{ascending:true});if(error)throw error;vidRows=data||[];vidSrc='db'}catch(e){vidRows=null;vidSrc='local'}}
@@ -1714,12 +1717,12 @@ const vidCard=(v,i=-1)=>{if(!vidOk(v))return '';const c=vsc(v),tags=[...new Set(
 function vidBind(root){root.querySelectorAll('.vid').forEach(b=>{const im=b.querySelector('img'),id=b.dataset.v,U=n=>`https://i.ytimg.com/vi/${id}/${n}.jpg`;let main=U('maxresdefault'),t=0,k=0;const low=()=>{if(main!==U('hqdefault')){main=U('hqdefault');im.src=main}};
 im.addEventListener('load',()=>{if(im.src===U('maxresdefault')&&im.naturalWidth<200)low()});im.addEventListener('error',low);
 const stop=()=>{clearInterval(t);t=0;im.src=main};b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||t||calm())return;k=0;const n=()=>{if(!b.isConnected)return clearInterval(t);im.src=U('hq'+(k++%3+1))};n();t=setInterval(n,650)});b.addEventListener('pointerleave',()=>{if(t)stop()});
-b.addEventListener('click',()=>{if(t)stop();if(['refs','films'].includes(route0()))vsy=scrollY})})}
+b.addEventListener('click',()=>{if(t)stop();if(FIELD[route0()])vsy=scrollY})})}
 function vVideo(arg){if(sb&&!vidTry){app.innerHTML='<p class="sub">불러오는 중이에요…</p>';loadVids().then(()=>{if(route0()==='v-'+arg)vVideo(arg)});return}
 const [id,at]=arg.split('.'),v=vids().find(x=>x.youtube_id===id&&vidOk(x));if(!v){location.replace('#refs');return}
 const br=BREAK[id],sc=vsc(v),ch=/^@[^\s/?#]+$/.test(v.channel||'')?v.channel:'',ls=(v.lessons||[]).map(i=>LESSONS.find(l=>l.id===i)).filter(Boolean);
 const src=t=>`https://www.youtube-nocookie.com/embed/${id}?${t==null?'':`start=${t}&autoplay=1&`}rel=0&playsinline=1`;
-app.innerHTML=`<a href="#${vtab(v)}" class="sub" style="font-weight:600">← ${isFilm(v)?'영상':'모션'} 레퍼런스</a>
+app.innerHTML=`<a href="#${vtab(v)}" class="sub" style="font-weight:600">← ${FIELD[vtab(v)][0]} 레퍼런스</a>
 <h1 style="margin-top:12px;font-size:clamp(26px,3.6vw,40px);word-break:keep-all;overflow-wrap:anywhere">${esc(v.title)}</h1>
 <p class="sub" style="margin-top:10px">${ch?`<a href="https://www.youtube.com/${encodeURI(ch)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--blue)">${esc(v.creator)}</a>`:esc(v.creator)}${v.published?', '+esc(String(v.published).slice(0,4))+'년':''}</p>
 <div class="vpg"><div class="vleft"><div class="vplay"><iframe id="vf0" src="${src()}" title="${esc(v.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -1728,7 +1731,7 @@ ${sc.length?`<div class="vjump" role="group" aria-label="장면으로 이동">${
 ${sc.length?`<p class="vth">사용된 기법</p><div class="vles vtec">${[...new Set(sc.map(x=>x[1]))].map(tecOf).map(x=>`<a href="#t-${x.id}">${x.n}</a>`).join('')}</div>`:''}
 <p class="small sub vkey" style="margin-top:12px">영상을 멈춘 뒤 <kbd>.</kbd>과 <kbd>,</kbd>를 누르면 한 프레임씩 넘어가요.</p>
 <div class="acts" style="margin-top:18px"><a class="vbtn" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube에서 보기</a>${vidSrc==='db'&&sbUser&&v.id?'<button id="vdel" style="color:var(--red)">삭제</button>':''}</div></div>
-<div class="vright">${sc.length?sc.map((x,i)=>`<section class="vsc" id="vs${i}"><div class="vhd"><button data-t="${x[0]}" data-i="${i}" aria-label="${x[0]}초부터 재생">${vidT(x[0])||'0:00'} 재생</button><a class="tlink" href="#t-${tecOf(x[1]).id}">${tecOf(x[1]).n}</a>${i===br.first?'<em>추천</em>':''}</div><h2>${esc(x[2])}</h2><p>${esc(x[3])}</p><h3>만드는 방법</h3><ol>${x[4].map(k=>`<li>${kb(k)}</li>`).join('')}</ol><a class="vles1" href="#t-${tecOf(x[1]).id}">기법 설명</a><a class="vles1" href="#l-${x[5]}">강의: ${LESSONS.find(l=>l.id===x[5]).t}</a></section>`).join('')+'<p class="small sub">영상을 보고 분석한 내용이라 실제 제작 방식과 다를 수 있어요.</p>'
+<div class="vright">${sc.length?sc.map((x,i)=>`<section class="vsc" id="vs${i}"><div class="vhd"><button data-t="${x[0]}" data-i="${i}" aria-label="${x[0]}초부터 재생">${vidT(x[0])||'0:00'} 재생</button><a class="tlink" href="#t-${tecOf(x[1]).id}">${tecOf(x[1]).n}</a>${i===br.first?'<em>추천</em>':''}</div><h2>${esc(x[2])}</h2><p>${esc(x[3])}</p><h3>만드는 방법 <small>${FIELD[fOf(tecOf(x[1]))][1]}</small></h3><ol>${x[4].map(k=>`<li>${kb(k)}</li>`).join('')}</ol><a class="vles1" href="#t-${tecOf(x[1]).id}">기법 설명</a>${x[5]?`<a class="vles1" href="#l-${x[5]}">강의: ${LESSONS.find(l=>l.id===x[5]).t}</a>`:''}</section>`).join('')+'<p class="small sub">영상을 보고 분석한 내용이라 실제 제작 방식과 다를 수 있어요.</p>'
 :`<p class="sub">아직 장면 분석이 없는 영상이에요.</p>${ls.length?`<div class="vles" style="margin-top:14px">${ls.map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div>`:''}`}</div></div>`;
 const mark=i=>app.querySelectorAll('.vsc').forEach((e,k)=>e.classList.toggle('on',k===i)),play=i=>{mark(i);$('#vf0').src=src(sc[i][0])},to=i=>$('#vs'+i).scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'});
 app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>play(+b.dataset.i));app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{play(+b.dataset.j);to(+b.dataset.j)});
@@ -1754,23 +1757,23 @@ const tecCard=x=>`<a class="tec" href="#t-${x.id}"><canvas data-tec="${x.id}" ar
 function vTech(id){const x=TECH.find(q=>q.id===id);if(!x){location.replace('#refs');return}
 if(sb&&!vidTry){app.innerHTML='<p class="sub">불러오는 중이에요…</p>';loadVids().then(()=>{if(route0()==='t-'+id)vTech(id)});return}
 const use=tecUse(x),n=TECH.indexOf(x),nx=TECH[(n+1)%TECH.length];
-app.innerHTML=`<div class="tpg"><a href="#refs" class="sub" style="font-weight:600">← 모션 레퍼런스</a>
-<div class="thero"><div><h1>${x.n}</h1><p class="tone">${x.one}</p><p class="sub" style="margin-top:14px">검색어: ${x.en}</p></div><canvas data-tec="${x.id}" role="img" aria-label="${x.n} 예시 움직임"></canvas></div>
+app.innerHTML=`<div class="tpg"><a href="#${fOf(x)}" class="sub" style="font-weight:600">← ${FIELD[fOf(x)][0]} 레퍼런스</a>
+<div class="thero"><div><h1>${x.n}</h1><p class="tone">${x.one}</p><p class="sub" style="margin-top:14px">${FIELD[fOf(x)].join(', ')}<br>검색어: ${x.en}</p></div><canvas data-tec="${x.id}" role="img" aria-label="${x.n} 예시 움직임"></canvas></div>
 <section><h2>개요</h2>${x.what.map(p=>`<p>${p}</p>`).join('')}</section>
 <div class="ttwo"><section><h2>특징</h2><ul>${x.see.map(p=>`<li>${p}</li>`).join('')}</ul></section><section><h2>쓰는 이유</h2><ul>${x.why.map(p=>`<li>${p}</li>`).join('')}</ul></section></div>
 <section class="twide"><h2>사용된 장면</h2><div class="vgrid" id="tuse">${use.map(([v,i])=>vidCard(v,i)).join('')}</div></section>
 <section><h2>만드는 방법</h2><ol>${x.how.map(p=>`<li>${kb(p)}</li>`).join('')}</ol></section>
 <section><h2>응용</h2><dl>${x.vary.map(([a,b])=>`<div><dt>${a}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
 <section><h2>자주 생기는 문제</h2><dl>${x.miss.map(([a,b])=>`<div><dt>${a}</dt><dd>${kb(b)}</dd></div>`).join('')}</dl></section>
-<section><h2>관련 강의</h2><div class="vles">${x.les.map(i=>LESSONS.find(l=>l.id===i)).map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div></section>
+${x.les.length?`<section><h2>관련 강의</h2><div class="vles">${x.les.map(i=>LESSONS.find(l=>l.id===i)).map(l=>`<a href="#l-${l.id}">${l.t}</a>`).join('')}</div></section>`:''}
 <a class="tnext" href="#t-${nx.id}"><span class="sub">다음 기법</span><b>${nx.n}</b></a></div>`;
 vidBind($('#tuse'));tecStop();tecStop=tecPlay(app)}
 let vkT='refs';
-function vRefs(tab='refs'){const film=tab==='films';if(sb&&!vidTry){app.innerHTML='<p class="sub">불러오는 중…</p>';loadVids().then(()=>{if(route0()===tab)vRefs(tab)});return}
-if(vkT!==tab){vkT=tab;vk='전체'}const list=vids().filter(v=>isFilm(v)===film),tagsOf=v=>[...(film?[v.kind]:[]),...vsc(v).map(x=>x[1])],vn=k=>list.filter(v=>tagsOf(v).includes(k)).length,
-kinds=film?FILM.filter(k=>vn(k)):[],vkinds=['전체',...kinds,...[...new Set(list.flatMap(v=>vsc(v).map(x=>x[1])))].sort((a,b)=>vn(b)-vn(a))];if(!vkinds.includes(vk))vk='전체';
-const tecs=TECH.map(x=>[list.reduce((n,v)=>n+vsc(v).filter(q=>q[1]===x.tag).length,0),x]).filter(q=>q[0]).sort((a,b)=>b[0]-a[0]);
-app.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>${film?'영상 레퍼런스':'모션 레퍼런스'}</h1><p class="sub" style="margin-top:12px">${film?'뮤직비디오와 광고의 촬영, 편집 기법':'모션그래픽과 키네틱 타이포 작품의 장면별 분석'}</p></div>${vidSrc==='db'&&sbUser?'<button class="pri" id="vadd">영상 추가</button>':''}</div>
+function vRefs(tab='refs'){const film=tab!=='refs',mine=q=>{const x=tecOf(q[1]);return !film||x&&fOf(x)===tab};if(sb&&!vidTry){app.innerHTML='<p class="sub">불러오는 중…</p>';loadVids().then(()=>{if(route0()===tab)vRefs(tab)});return}
+if(vkT!==tab){vkT=tab;vk='전체'}const list=vids().filter(v=>isFilm(v)===film&&(tab!=='vfx'||vsc(v).some(mine))),tagsOf=v=>[...(film?[v.kind]:[]),...vsc(v).filter(mine).map(x=>x[1])],vn=k=>list.filter(v=>tagsOf(v).includes(k)).length,
+kinds=film?FILM.filter(k=>vn(k)):[],vkinds=['전체',...kinds,...[...new Set(list.flatMap(v=>vsc(v).filter(mine).map(x=>x[1])))].sort((a,b)=>vn(b)-vn(a))];if(!vkinds.includes(vk))vk='전체';
+const tecs=TECH.map(x=>[list.reduce((n,v)=>n+vsc(v).filter(q=>q[1]===x.tag&&mine(q)).length,0),x]).filter(q=>q[0]).sort((a,b)=>b[0]-a[0]);
+app.innerHTML=`${subnav(tab)}<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap"><div><h1>${FIELD[tab][0]}</h1><p class="sub" style="margin-top:12px">${{refs:'모션그래픽과 키네틱 타이포 작품의 장면별 분석',vfx:'실사 영상에 합성한 장면 분석',edit:'뮤직비디오와 광고의 컷 편집, 색보정, 마스터링'}[tab]}</p></div>${vidSrc==='db'&&sbUser?'<button class="pri" id="vadd">영상 추가</button>':''}</div>
 ${list.length?`<div class="lcat" id="vf" role="group" aria-label="분류" style="margin-top:32px">${vkinds.map(k=>`<button data-k="${esc(k)}" aria-pressed="${k===vk}">${esc(tecOf(k)?.n||k)} <span>${k==='전체'?list.length:vn(k)}</span></button>`).join('')}</div>
 <p id="vwhat"></p><div class="vgrid" id="vl"></div>`:'<p class="empty">등록된 영상이 없어요.</p>'}
 ${tecs.length?`<h2 style="font-size:clamp(24px,3vw,32px);font-weight:800;margin-top:96px">기법</h2><div class="tgrid" id="tl">${tecs.map(q=>tecCard(q[1])).join('')}</div>`:''}`;
@@ -1816,7 +1819,7 @@ app.innerHTML=`<h1>내 정보</h1><div class="grid" style="margin-top:20px">
 <div class="stats"><div class="card stat"><span class="sub small">총 XP</span><b>${S.xp}</b></div><div class="card stat"><span class="sub small">챌린지 점수</span><b>${myPts()}</b></div><div class="card stat"><span class="sub small">배틀 승률</span><b>${S.battles.length?Math.round(S.battles.filter(b=>b.win).length/S.battles.length*100)+'%':'-'}</b></div><div class="card stat"><span class="sub small">연속 학습</span><b>${streak()}일</b></div></div>
 <div class="two"><div class="card"><h3>최근 4주 학습 기록</h3><div class="heat" style="margin-top:14px">${cells.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</div></div>
 <div class="card"><h3>분야별 진행도</h3>${PATHS.map(p=>{const cs=catCh(p.c),d=cs.filter(c=>S.solved[c.id]).length;return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between" class="small"><b>${p.t}</b><span class="sub">${d}/${cs.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${cs.length?d/cs.length*100:0}%"></i></div></div>`}).join('')}</div></div>
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.07</b> 탭 정리: 배틀과 랭킹을 챌린지로 이동, 모션 레퍼런스와 영상 레퍼런스 분리</li><li><b>v0.07</b> 화면 문구와 강의, 문제 이름 정리</li><li><b>v0.06</b> 레퍼런스에 기법 설명 ${TECH.length}가지: 어떤 기법인지, 알아보는 법, 만드는 순서, 실제로 쓰인 장면</li><li><b>v0.06</b> 움직임 패턴 사전과 이징 토큰 표 삭제</li><li><b>v0.05</b> 작품 갤러리: 영상 15개를 장면별로 분석, 쓰인 기술과 에펙 만드는 순서 74가지</li><li><b>v0.05</b> 기술별로 작품 찾기, 강의마다 관련 장면 연결</li><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>패치 노트</h3><span class="chip">v${VERSION}</span></div><ul class="small" style="margin-top:10px"><li><b>v0.08</b> 레퍼런스를 모션그래픽, VFX, 편집으로 분류</li><li><b>v0.07</b> 탭 정리: 배틀과 랭킹을 챌린지로 이동, 레퍼런스 분리</li><li><b>v0.07</b> 화면 문구와 강의, 문제 이름 정리</li><li><b>v0.06</b> 레퍼런스에 기법 설명 ${TECH.length}가지: 어떤 기법인지, 알아보는 법, 만드는 순서, 실제로 쓰인 장면</li><li><b>v0.06</b> 움직임 패턴 사전과 이징 토큰 표 삭제</li><li><b>v0.05</b> 작품 갤러리: 영상 15개를 장면별로 분석, 쓰인 기술과 에펙 만드는 순서 74가지</li><li><b>v0.05</b> 기술별로 작품 찾기, 강의마다 관련 장면 연결</li><li><b>v0.04</b> 에펙 따라 만들기 강의 ${LESSONS.length}개: 첫걸음, 그래프, 움직임 원리, 키네틱 타이포, 에펙 기능, 오브젝트, 캐릭터</li><li><b>v0.04</b> 강의 화면에 타임라인, Value/Speed 그래프, 키프레임 표, 곡선 변환기</li><li><b>v0.02</b> UI 리메이크: 움직이는 배경 첫 화면, 로그인·회원가입 새 화면, 밝은 톤</li><li><b>v0.02</b> 에펙(Lottie) 제출 검증: 59문제, 통과 시 해결 + 점수 50% 보너스</li><li><b>v0.02</b> 로그인·회원가입 페이지, 헤더 로그인 버튼, 비밀번호 설정·변경</li><li><b>v0.02</b> 난이도 8단계(새싹~챌린저)와 차등 점수, 모션 티어, 커리큘럼 재구성(기초→실무→연출→심화→챌린저), 문제 ${CH.length}개로 확장, 문제마다 '배우는 것' 표시</li><li><b>v0.01</b> 챌린지 40개, 학습 경로 9개, AI 배틀·레이팅, 레퍼런스 DB(Supabase), 계정 동기화</li></ul></div>
 <div class="card"><h3>기록 초기화</h3><p class="sub small" style="margin:6px 0 12px">XP, 레이팅, 해결 기록이 모두 지워져요. 되돌릴 수 없어요.</p><button id="rs" style="color:var(--red)">초기화하기</button></div></div>`;
 drawAcct();$('#nms').onclick=()=>{const v=$('#nm').value.trim();if(v){S.name=v;save();toast('닉네임을 바꿨어요')}};
 $('#rs').onclick=()=>{modal(`<h2>정말 초기화할까요?</h2><p class="sub" style="margin-top:8px">모든 기록이 사라지고 되돌릴 수 없어요.</p><div class="acts"><button id="mc">취소</button><button class="pri" id="ry" style="background:var(--red)">초기화</button></div>`);
@@ -1825,10 +1828,10 @@ $('#mc').onclick=closeModal;$('#ry').onclick=()=>{const n=S.name;S=blank();S.nam
 /* ---------- router ---------- */
 function render(){players.clear();demoStop();lesStop();lesStop=()=>{};tecStop();tecStop=()=>{};if($('#ov').classList.contains('show')&&!$('#pwf')&&!$('#vform'))closeModal();const r=route0();
 if(battle&&r!=='battle'){clearInterval(battleTimer);battle=null;toast('배틀을 벗어나서 무효 처리됐어요')}
-const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r.startsWith('v-')?vtab(vids().find(v=>v.youtube_id===r.slice(2,13))||{}):r.startsWith('t-')?'refs':r==='battle'||r==='ranking'?'challenges':r;
+const nr=r.startsWith('c-')?'challenges':r.startsWith('p-')||r.startsWith('l-')?'learn':r.startsWith('v-')?'refs':r.startsWith('t-')||FIELD[r]?'refs':r==='battle'||r==='ranking'?'challenges':r;
 document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===nr));{const n=$('#nav'),a=n.querySelector('a.on');if(a)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
 if(r.startsWith('c-'))vChallenge(r.slice(2));else if(r.startsWith('p-'))vPath(+r.slice(2));else if(r.startsWith('l-'))vLesson(r.slice(2));else if(r.startsWith('v-'))vVideo(r.slice(2));else if(r.startsWith('t-'))vTech(r.slice(2));
-else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:()=>vRefs('refs'),films:()=>vRefs('films'),me:vMe,login:vLogin,signup:vSignup}[r]||vHome)();chip()}
+else({home:vHome,learn:vLearn,challenges:vChallenges,battle:vBattle,ranking:vRanking,refs:()=>vRefs('refs'),vfx:()=>vRefs('vfx'),edit:()=>vRefs('edit'),films:()=>location.replace('#edit'),me:vMe,login:vLogin,signup:vSignup}[r]||vHome)();chip()}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
 addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
 render();initDb();
@@ -1892,7 +1895,7 @@ a.vid{display:flex;flex-direction:column;align-items:stretch;justify-content:fle
 .vpg{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;margin-top:32px;align-items:start}.vleft{position:sticky;top:88px}.vsum{margin-top:18px;font-size:17px;line-height:1.65;word-break:keep-all}
 .vjump{display:flex;gap:6px;margin-top:12px}.vjump button{flex:1;min-height:42px;padding:0 6px;font-size:15px;font-variant-numeric:tabular-nums}
 .vsc{padding:0 0 40px;margin:0 0 40px;border-bottom:1px solid var(--line);scroll-margin-top:96px;word-break:keep-all}.vhd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vhd button{min-height:38px;padding:0 14px;font-size:15px;font-variant-numeric:tabular-nums}.vsc.on .vhd button{background:var(--blue);color:#fff}.vhd em{font-style:normal;font-weight:600;font-size:14px;color:var(--blue)}
-.vsc h2{margin-top:14px;font-size:24px}.vsc>p{margin-top:8px;line-height:1.65}.vsc h3{margin-top:22px;font-size:16px}.vsc ol{margin:10px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.65}.vsc ol li::marker{color:var(--sub);font-weight:600}.vles1{display:inline-block;margin-top:18px;font-weight:600;color:var(--blue)}
+.vsc h2{margin-top:14px;font-size:24px}.vsc>p{margin-top:8px;line-height:1.65}.vsc h3{margin-top:22px;font-size:16px}.vsc h3 small{margin-left:6px;font-size:14px;font-weight:500;color:var(--sub)}.vsc ol{margin:10px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.65}.vsc ol li::marker{color:var(--sub);font-weight:600}.vles1{display:inline-block;margin-top:18px;font-weight:600;color:var(--blue)}
 .vles{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.vles a{padding:9px 14px;border-radius:12px;background:var(--bw);color:var(--blue);font-weight:600;font-size:15px}.vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--fill);font-weight:600}
 .auth select{width:100%}@media(hover:none){.vkey{display:none}}
 @media(max-width:900px){.vgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.vgrid{grid-template-columns:minmax(0,1fr);gap:28px}}@media(max-width:900px){.vpg{display:block}.vleft{display:contents}.vplay{position:sticky;top:68px;z-index:5;border-radius:14px}.vright{margin-top:44px}.vsc{scroll-margin-top:calc(56.25vw + 84px)}}

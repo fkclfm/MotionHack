@@ -23,7 +23,8 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `LSC` — 강의 완성작 그림 (canvas, 800×500 좌표). **스타일(사용자가 고름)**: 키네틱 타이포(`type`)만 Pretendard Bold 단색 글자 `T()`, 나머지는 모두 그라데이션 도형 그림(`PIC`). 그림은 `S(c, 도형, 색키, 변형, 그림자세기)`로 그리고 색은 `CO`, 도형은 `R` 사각 `O` 원 `L` 타원 `D` SVG 경로. 배경은 은은한 `bg(c,톤)`. 외곽선 없음, 강의 사이트 예제는 베끼지 않는다. 홀드 키프레임은 곡선 자리에 `HD`. `trackAt`은 프레임→값, `aeVel`은 cubic-bezier→Influence·Speed
 - `VERSION` — 사이트 버전. 패치할 때 올리고 내 정보의 패치 노트에 한 줄 추가
 - `VREFS` — 작품 갤러리 기본값 (`video_refs`가 비었거나 연결이 안 될 때). `vidCard`가 목록, `vVideo`가 분석 페이지(`#v-<YouTube id>.<장면 번호>`)
-- 레퍼런스 탭은 둘: 모션(`#refs`)과 영상(`#films`). `video_refs.kind`가 `FILM`(뮤직비디오, 광고, 영상) 중 하나면 영상 탭, 아니면 모션 탭. 둘 다 `vRefs(tab)`이 그린다
+- 레퍼런스 안에 모션그래픽(`#refs`)·VFX(`#vfx`)·편집(`#edit`), 모두 `vRefs(tab)`. 분야는 영상이 아니라 **기법**(`TECH.f`: 없음=모션, `vfx`, `edit`)으로 정한다. `video_refs.kind`가 `FILM`(뮤직비디오, 광고, 영상)이면 편집에 나오고, VFX 장면이 있으면 VFX에도 나온다
+- 만드는 방법의 프로그램 (사용자 작업 방식): 컷 편집·색보정·마스터링은 **프리미어 프로**, 모션과 VFX(실사 위 합성)는 **애프터이펙트**. 편집 기법은 강의 id를 비워도 된다
 - 챌린지 탭 안에 문제·AI 배틀·랭킹 (`subnav`)
 - `BREAK` — 작품 분석. YouTube id별 `sum`(한 줄 소개), `sc`(장면: 초, 기술, 이름, 보이는 것, 에펙 순서, 강의 id), `first`(먼저 해 볼 장면 번호). 화면을 직접 보고 쓴 것만 넣고, 가사는 옮겨 적지 않는다. DB에만 있는 영상은 `note`가 대신 나온다
 - `TECH` — 기법 설명 (`#t-<id>`, `vTech`). `BREAK`에 나온 기술 이름(`tag`)마다 반드시 하나씩 있어야 한다. 새 영상에 새 기술을 붙이면 여기도 추가. `demo`는 강의 id 또는 직접 만든 장면(`LSC`의 `t_*`). 에펙 기준 쉬운 말로만 쓴다 (앱 화면 용어, 디자인 시스템 용어 금지)
@@ -33,7 +34,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - lottie-web 5.12.2는 jsDelivr npm 경로에서 불러옴 (미리보기 전용, 채점과 무관)
 - 상태 `S`는 localStorage `motionlab` 키 + Supabase `progress` 테이블에 동기화. **키 이름과 필드 구조는 바꾸지 말 것** (기존 기록이 깨짐)
 - `S.les[강의id]`에 체크한 단계 번호를 저장
-- 라우팅은 location.hash (`#home`, `#films`, `#c-<id>`, `#l-<강의id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
+- 라우팅은 location.hash (`#home`, `#vfx`, `#edit`, `#c-<id>`, `#l-<강의id>`, `#p-<n>`, `#refs`, `#login`, `#signup` 등)
 - 회원가입 허용 여부는 Supabase 대시보드의 Allow new users to sign up으로만 제어 (현재 꺼짐)
 
 ## Supabase

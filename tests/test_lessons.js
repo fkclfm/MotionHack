@@ -15,10 +15,10 @@ t('value_hits_keys',()=>{ok(L.length>0,'강의 없음');for(const l of L)for(con
 t('ae_velocity',()=>{const a=E.aeVel([.7,0,.15,1],100,1);ok(a.oi===70&&a.os===0&&a.ii===85&&a.is===0,JSON.stringify(a));
   const b=E.aeVel([.16,1,.3,1],280,.7);ok(b.oi===16&&Math.round(b.os)===2500&&b.ii===70&&b.is===0,JSON.stringify(b));
   ok(E.aeVel([0,0,.58,1],100,1).ol===true,'x1=0,y1=0은 Linear');});
-t('breakdowns',()=>{const B=E.BREAK||{};for(const v of E.VREFS){const b=B[v.youtube_id];ok(b,v.title+' 분석 없음');ok(b.sum&&b.sc.length>=4&&b.sc[b.first],v.title);let p=-1;for(const [t,tag,n,what,how,les] of b.sc){ok(Number.isInteger(t)&&t>=p&&t<v.seconds,v.title+' '+t+'초');p=t;ok(tag&&n&&what&&how.length>=3,v.title+' '+n);ok(L.some(l=>l.id===les),v.title+' '+les)}}});
+t('breakdowns',()=>{const B=E.BREAK||{};for(const v of E.VREFS){const b=B[v.youtube_id];ok(b,v.title+' 분석 없음');ok(b.sum&&b.sc.length>=4&&b.sc[b.first],v.title);let p=-1;for(const [t,tag,n,what,how,les] of b.sc){ok(Number.isInteger(t)&&t>=p&&t<v.seconds,v.title+' '+t+'초');p=t;ok(tag&&n&&what&&how.length>=3,v.title+' '+n);ok(les?L.some(l=>l.id===les):(E.TECH.find(x=>x.tag===tag)||{}).f,v.title+' 강의 '+les)}}});
 t('videos',()=>{const V=E.VREFS||[];ok(V.length>=15,V.length+'개');ok(new Set(V.map(v=>v.youtube_id)).size===V.length,'중복');for(const v of V){ok(/^[\w-]{11}$/.test(v.youtube_id)&&v.title&&v.creator&&v.kind,v.title)}});
 t('techniques',()=>{const T=E.TECH||[],tags=new Set(Object.values(E.BREAK).flatMap(b=>b.sc.map(x=>x[1])));ok(T.length===tags.size,T.length+'개, 태그 '+tags.size);ok(new Set(T.map(x=>x.id)).size===T.length,'중복');
   for(const g of tags)ok(T.some(x=>x.tag===g),g+' 설명 없음');
-  for(const x of T){ok(tags.has(x.tag)&&x.n&&x.en&&x.one,x.id+' 이름');ok(x.what.length>=2&&x.what.join('').length>=140,x.id+' 설명이 짧음 '+x.what.join('').length);ok(x.see.length>=2&&x.why.length>=2&&x.how.length>=4&&x.vary.length>=3&&x.miss.length>=2,x.id+' 항목');ok(x.les.length&&x.les.every(i=>L.some(l=>l.id===i)),x.id+' 강의');
+  for(const x of T){ok(tags.has(x.tag)&&x.n&&x.en&&x.one,x.id+' 이름');ok(x.what.length>=2&&x.what.join('').length>=140,x.id+' 설명이 짧음 '+x.what.join('').length);ok(x.see.length>=2&&x.why.length>=2&&x.how.length>=4&&x.vary.length>=3&&x.miss.length>=2,x.id+' 항목');ok([undefined,'vfx','edit'].includes(x.f),x.id+' 분야');ok((x.les.length||x.f)&&x.les.every(i=>L.some(l=>l.id===i)),x.id+' 강의');
   const d=typeof x.demo==='string'?L.find(l=>l.id===x.demo):x.demo;ok(d&&d.len&&E.LSC[d.sc],x.id+' 그림')}});
 console.log(bad?bad+' failed':'12/12 passed');process.exit(bad?1:0);

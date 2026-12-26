@@ -1,3 +1,4 @@
+import json
 """로그인·회원가입 브라우저 테스트. 실행: python3 tests/test_auth.py"""
 import sys, tempfile, os, traceback
 sys.path.insert(0, os.path.dirname(__file__))
@@ -247,7 +248,7 @@ def test_lesson_to_challenge():
     assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
 
 def test_learn_mobile_no_overflow():
-    for hs in ('learn', 'l-velocity', 'refs', 'films', 'challenges', 'v-E8DCYeKyJEk', 't-matte'):
+    for hs in ('learn', 'l-velocity', 'refs', 'vfx', 'edit', 'challenges', 'v-E8DCYeKyJEk', 't-matte'):
         pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
 
@@ -260,30 +261,48 @@ def test_video_gallery():
     assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
 
 def test_nav_tabs():
-    pg = page('home'); assert pg.locator('#nav a').all_inner_texts() == ['홈', '강의', '챌린지', '모션 레퍼런스', '영상 레퍼런스', '내 정보'], pg.locator('#nav a').all_inner_texts()
+    pg = page('home'); assert pg.locator('#nav a').all_inner_texts() == ['홈', '강의', '챌린지', '레퍼런스', '내 정보'], pg.locator('#nav a').all_inner_texts()
     for r in ('challenges', 'battle', 'ranking'):
         pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(120)
         assert pg.inner_text('#nav a.on') == '챌린지', r
         assert pg.locator('.subnav a').count() == 3 and pg.get_attribute('.subnav a[aria-current]', 'href') == '#' + r, r
 
 def test_mobile_active_tab_visible():
-    pg = page('home'); pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("location.hash='films'"); pg.wait_for_timeout(300)
+    pg = page('home'); pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("location.hash='me'"); pg.wait_for_timeout(300)
     n, a = pg.locator('#nav').bounding_box(), pg.locator('#nav a.on').bounding_box()
     assert a['x'] >= n['x'] - 1 and a['x'] + a['width'] <= n['x'] + n['width'] + 1, (n, a)
 
-def test_films_tab():
-    pg = page('films'); assert pg.inner_text('#nav a.on') == '영상 레퍼런스'
-    n = pg.evaluate("__mock.films||0"); assert pg.locator('.vid').count() == n and (n or pg.is_visible('.empty'))
-    pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500); click(pg, '#vadd'); assert pg.input_value('#v_kind') == '뮤직비디오', pg.input_value('#v_kind')
+def film_page(hash):
+    """뮤비 두 편(하나는 분석 있음)이 들어 있고 '겹치기'가 VFX로 분류된 가짜 사이트"""
+    path = os.path.join(TMP, 'film.html'); build_mock_page(path, True); t = open(path, encoding='utf-8').read()
+    assert "tag:'겹치기'," in t; t = t.replace("tag:'겹치기',", "tag:'겹치기',f:'vfx',", 1)
+    rows = [{'youtube_id': 'E8DCYeKyJEk', 'title': 'A', 'creator': 'a', 'seconds': 54, 'kind': '뮤직비디오'}, {'youtube_id': 'aaaaaaaaaaa', 'title': 'B', 'creator': 'b', 'seconds': 30, 'kind': '광고'},
+            {'youtube_id': 'P1dXp9oCNtk', 'title': 'C', 'creator': 'c', 'seconds': 38, 'kind': '모션그래픽'}]
+    t = t.replace('<script>', '<script>window.__rows={video_refs:' + json.dumps(rows) + '}</script><script>', 1); open(path, 'w', encoding='utf-8').write(t)
+    pg = _browser.new_page(viewport={'width': 1100, 'height': 900}); pg.set_default_timeout(4000); pg.on('pageerror', lambda e: ERRORS.append(str(e)))
+    pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_()); pg.goto('file://' + path + '#' + hash); pg.wait_for_timeout(400); return pg
 
-def test_film_kept_out_of_motion_tab():
-    pg = page('refs'); assert pg.locator('.vid').count() == 15
-    assert pg.evaluate("[...document.querySelectorAll('#nav a.on')].map(a=>a.textContent).join()") == '모션 레퍼런스'
+def titles(pg): return pg.locator('.vid b').all_inner_texts()
+
+def test_reference_fields():
+    pg = film_page('refs'); assert titles(pg) == ['C'], titles(pg)
+    assert pg.locator('.subnav a').all_inner_texts() == ['모션그래픽', 'VFX', '편집']
+    pg.click('.subnav a[href="#vfx"]'); pg.wait_for_timeout(200); assert titles(pg) == ['A'] and pg.locator('.tec').count() == 1, titles(pg)
+    assert pg.inner_text('#nav a.on') == '레퍼런스'
+    pg.click('.subnav a[href="#edit"]'); pg.wait_for_timeout(200); assert titles(pg) == ['A', 'B'], titles(pg)
+    pg.locator('#vf button', has_text='광고').click(); assert titles(pg) == ['B']
+    pg.evaluate("location.hash='t-occlusion'"); pg.wait_for_timeout(200); assert pg.get_attribute('.tpg > a', 'href') == '#vfx' and 'VFX' in pg.inner_text('.thero')
+
+def test_empty_fields_and_old_link():
+    for r in ('vfx', 'edit'):
+        pg = page(r); assert pg.is_visible('.empty') and pg.locator('.vid').count() == 0, r
+    pg = page('films'); assert h(pg) == 'edit', h(pg)
+    pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500); click(pg, '#vadd'); assert pg.input_value('#v_kind') == '뮤직비디오'
 
 def test_no_leftover_slogans():
     pg = page('home')
     bad = ['움직임을 보는 눈', '나님의', '오늘부터 쌓아요', '반가워요', '등장를', '한 프레임씩 봐요', '손맛']
-    for r in ('home', 'learn', 'challenges', 'battle', 'refs', 'films', 'me', 'login', 'signup'):
+    for r in ('home', 'learn', 'challenges', 'battle', 'refs', 'vfx', 'edit', 'me', 'login', 'signup'):
         pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(150); t = pg.inner_text('body')
         for b in bad: assert b not in t, (r, b)
 
