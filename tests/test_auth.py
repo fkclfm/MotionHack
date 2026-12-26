@@ -247,7 +247,7 @@ def test_lesson_to_challenge():
     assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
 
 def test_learn_mobile_no_overflow():
-    for hs in ('learn', 'l-velocity', 'refs', 'v-E8DCYeKyJEk', 't-matte'):
+    for hs in ('learn', 'l-velocity', 'refs', 'films', 'challenges', 'v-E8DCYeKyJEk', 't-matte'):
         pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
 
@@ -258,6 +258,34 @@ def test_video_gallery():
     pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
     assert h(pg).startswith('v-'), h(pg)
     assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
+
+def test_nav_tabs():
+    pg = page('home'); assert pg.locator('#nav a').all_inner_texts() == ['홈', '강의', '챌린지', '모션 레퍼런스', '영상 레퍼런스', '내 정보'], pg.locator('#nav a').all_inner_texts()
+    for r in ('challenges', 'battle', 'ranking'):
+        pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(120)
+        assert pg.inner_text('#nav a.on') == '챌린지', r
+        assert pg.locator('.subnav a').count() == 3 and pg.get_attribute('.subnav a[aria-current]', 'href') == '#' + r, r
+
+def test_mobile_active_tab_visible():
+    pg = page('home'); pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("location.hash='films'"); pg.wait_for_timeout(300)
+    n, a = pg.locator('#nav').bounding_box(), pg.locator('#nav a.on').bounding_box()
+    assert a['x'] >= n['x'] - 1 and a['x'] + a['width'] <= n['x'] + n['width'] + 1, (n, a)
+
+def test_films_tab():
+    pg = page('films'); assert pg.inner_text('#nav a.on') == '영상 레퍼런스'
+    n = pg.evaluate("__mock.films||0"); assert pg.locator('.vid').count() == n and (n or pg.is_visible('.empty'))
+    pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500); click(pg, '#vadd'); assert pg.input_value('#v_kind') == '뮤직비디오', pg.input_value('#v_kind')
+
+def test_film_kept_out_of_motion_tab():
+    pg = page('refs'); assert pg.locator('.vid').count() == 15
+    assert pg.evaluate("[...document.querySelectorAll('#nav a.on')].map(a=>a.textContent).join()") == '모션 레퍼런스'
+
+def test_no_leftover_slogans():
+    pg = page('home')
+    bad = ['움직임을 보는 눈', '나님의', '오늘부터 쌓아요', '반가워요', '등장를', '한 프레임씩 봐요', '손맛']
+    for r in ('home', 'learn', 'challenges', 'battle', 'refs', 'films', 'me', 'login', 'signup'):
+        pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(150); t = pg.inner_text('body')
+        for b in bad: assert b not in t, (r, b)
 
 def test_technique_cards():
     pg = page('refs'); assert pg.locator('.pat').count() == 0 and pg.locator('.tk').count() == 0, 'old dictionary left'
