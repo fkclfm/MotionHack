@@ -255,8 +255,8 @@ def test_learn_mobile_no_overflow():
 
 def test_video_gallery():
     pg = page('refs')
-    assert pg.locator('.vid').count() == 15, pg.locator('.vid').count()
-    pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
+    assert pg.locator('.vid:not([data-ig])').count() == 15, pg.locator('.vid').count()
+    pg.locator('.vid:not([data-ig])').first.click(); pg.wait_for_timeout(300)
     assert h(pg).startswith('v-'), h(pg)
     assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
 
@@ -292,20 +292,19 @@ def film_page(hash):
     pg = _browser.new_page(viewport={'width': 1100, 'height': 900}); pg.set_default_timeout(4000); pg.on('pageerror', lambda e: ERRORS.append(str(e)))
     pg.route('**/*', lambda r: r.abort() if r.request.url.startswith('http') else r.continue_()); pg.goto('file://' + path + '#' + hash); pg.wait_for_timeout(400); return pg
 
-def titles(pg): return pg.locator('.vid b').all_inner_texts()
+def titles(pg): return pg.locator('.vid:not([data-ig]) b').all_inner_texts()
 
 def test_reference_fields():
     pg = film_page('refs'); assert titles(pg) == ['C'], titles(pg)
     assert pg.locator('.subnav a').all_inner_texts() == ['모션그래픽', 'VFX', '편집']
-    pg.click('.subnav a[href="#vfx"]'); pg.wait_for_timeout(200); assert titles(pg) == ['A'] and pg.locator('.tec').count() == 1, titles(pg)
+    pg.click('.subnav a[href="#vfx"]'); pg.wait_for_timeout(200); assert titles(pg) == ['A'] and pg.locator('.tec').count() == 5, titles(pg)
     assert pg.inner_text('#nav a.on') == '레퍼런스'
     pg.click('.subnav a[href="#edit"]'); pg.wait_for_timeout(200); assert titles(pg) == ['A', 'B'], titles(pg)
     pg.locator('#vf button', has_text='광고').click(); assert titles(pg) == ['B']
     pg.evaluate("location.hash='t-occlusion'"); pg.wait_for_timeout(200); assert pg.get_attribute('.tpg > a', 'href') == '#vfx' and 'VFX' in pg.inner_text('.thero')
 
 def test_empty_fields_and_old_link():
-    for r in ('vfx', 'edit'):
-        pg = page(r); assert pg.is_visible('.empty') and pg.locator('.vid').count() == 0, r
+    pg = page('edit'); assert pg.is_visible('.empty') and pg.locator('.vid').count() == 0
     pg = page('films'); assert h(pg) == 'edit', h(pg)
     pg.evaluate("__login('qorwhddhks28@gmail.com')"); pg.wait_for_timeout(500); click(pg, '#vadd'); assert pg.input_value('#v_kind') == '뮤직비디오'
 
@@ -352,7 +351,7 @@ def test_no_leftover_slogans():
 
 def test_technique_cards():
     pg = page('refs'); assert pg.locator('.pat').count() == 0 and pg.locator('.tk').count() == 0, 'old dictionary left'
-    assert pg.locator('.tec').count() == 13, pg.locator('.tec').count()
+    assert pg.locator('.tec').count() == 19, pg.locator('.tec').count()
     pg.locator('.tec canvas').first.scroll_into_view_if_needed(); g = "document.querySelector('.tec canvas').toDataURL()"
     seen = set()
     for _ in range(10): seen.add(pg.evaluate(g)); pg.wait_for_timeout(200)
@@ -379,9 +378,24 @@ def test_every_breakdown_opens():
     pg = page('refs')
     for hr in pg.evaluate("[...document.querySelectorAll('.vid')].map(a=>a.getAttribute('href').slice(1))"):
         pg.evaluate(f"location.hash='{hr}'"); pg.wait_for_timeout(120)
-        n = pg.locator('.vsc').count(); assert n >= 4, (hr, n)
+        n = pg.locator('.vsc').count(); assert n >= (4 if pg.locator('#vf0').count() else 2), (hr, n)
         assert pg.locator('.vsc ol li').count() >= n * 3, hr
         assert '{' not in pg.inner_text('#app'), hr
+
+def test_instagram_references():
+    pg = page('vfx'); assert pg.locator('.vid[data-ig]').count() == 3 and pg.locator('.tec').count() == 4, pg.locator('.vid').count()
+    assert not pg.is_visible('.empty') and 'Zeus' in pg.inner_text('#vl')
+    assert pg.evaluate("[...document.querySelectorAll('.vid canvas')].every(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return c.width>100&&new Set(d).size>20})"), 'blank card'
+    pg.locator('.vid[data-ig]').first.click(); pg.wait_for_timeout(250)
+    assert 'instagram.com/p/DgUxVGLGMeQ/embed' in pg.get_attribute('.vplay iframe', 'src'); assert pg.locator('.vsc').count() >= 2 and pg.locator('[data-t]').count() == 0
+    assert pg.get_attribute('.vbtn', 'href') == 'https://www.instagram.com/p/DgUxVGLGMeQ/' and '1번 영상' in pg.inner_text('.vsc >> nth=0')
+    pg.go_back(); pg.wait_for_timeout(250); assert h(pg) == 'vfx'
+    pg = page('refs'); assert pg.locator('.vid[data-ig]').count() == 8
+    pg.locator('#vf button', has_text='하프톤').click(); assert pg.locator('.vid[data-ig]').count() >= 1
+    pg = page('t-bolt'); assert pg.get_attribute('.tpg > a', 'href') == '#vfx' and pg.locator('#tuse .vid').count() >= 1
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    for r in ('vfx', 'refs', 'v-DgUxVGLGMeQ', 't-bolt'):
+        pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(200); assert pg.evaluate("document.documentElement.scrollWidth<=innerWidth"), r
 
 def test_breakdown_time_jump():
     pg = page('v-E8DCYeKyJEk'); pg.locator('.vsc [data-t]').nth(1).click(); pg.wait_for_timeout(100)
