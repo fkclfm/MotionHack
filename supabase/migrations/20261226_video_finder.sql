@@ -39,15 +39,15 @@ create policy "기록 관리자 읽기" on public.find_runs for select to authen
 create policy "검색어 관리자 읽기" on public.find_queries for select to authenticated using ((select public.is_admin()));
 
 insert into public.find_queries (country, field, q) values
-('KR','motion','모션그래픽 작품'),('KR','motion','키네틱 타이포그래피'),('KR','motion','모션그래픽 쇼릴'),
-('KR','vfx','VFX 브레이크다운'),('KR','vfx','VFX 메이킹 합성'),('KR','vfx','시각효과 쇼릴'),
-('KR','edit','뮤직비디오 official MV'),('KR','edit','광고 영상 TVCF'),('KR','edit','브랜드 필름'),
-('JP','motion','モーショングラフィックス 作品'),('JP','motion','キネティックタイポグラフィ'),('JP','motion','リリックモーション'),
-('JP','vfx','VFX ブレイクダウン'),('JP','vfx','VFX メイキング'),('JP','vfx','CG 合成 デモリール'),
-('JP','edit','ミュージックビデオ MV'),('JP','edit','CM 公式 映像'),('JP','edit','ブランドムービー'),
-('US','motion','motion graphics showreel'),('US','motion','kinetic typography'),('US','motion','motion design film'),
-('US','vfx','VFX breakdown'),('US','vfx','compositing breakdown reel'),('US','vfx','music video VFX breakdown'),
-('US','edit','official music video editing'),('US','edit','commercial spec ad'),('US','edit','brand film');
+('KR','motion','모션그래픽 쇼릴'),('KR','motion','키네틱 타이포그래피'),('KR','motion','모션그래픽 브랜드 필름'),
+('KR','vfx','VFX 메이킹 필름 영화 드라마'),('KR','vfx','CG 브레이크다운 시각효과 스튜디오'),('KR','vfx','뮤직비디오 VFX 브레이크다운'),
+('KR','edit','Official MV'),('KR','edit','TVCF 광고 풀버전'),('KR','edit','인디 뮤직비디오 감독'),
+('JP','motion','モーショングラフィックス showreel'),('JP','motion','キネティックタイポグラフィ'),('JP','motion','リリックビデオ モーショングラフィックス'),
+('JP','vfx','VFXメイキング 映像'),('JP','vfx','CGメイキング ブレイクダウン'),('JP','vfx','VFX ブレイクダウン デモリール'),
+('JP','edit','ミュージックビデオ Official Music Video'),('JP','edit','CM フルバージョン'),('JP','edit','MV 監督 映像作家'),
+('US','motion','motion design showreel'),('US','motion','kinetic typography'),('US','motion','title sequence motion design'),
+('US','vfx','VFX breakdown studio'),('US','vfx','compositing breakdown reel'),('US','vfx','music video VFX breakdown'),
+('US','edit','official music video directed by'),('US','edit','spec commercial directed by'),('US','edit','award winning commercial');
 
 -- 예약 실행용 열쇠: 값은 DB 안에서만 만들어지고 밖으로 나오지 않는다
 select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'find_key');

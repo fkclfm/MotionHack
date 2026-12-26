@@ -45,12 +45,11 @@ Deno.serve(async (req: Request) => {
   const have = new Set([...(known ?? []), ...(refs ?? [])].map((x) => x.youtube_id));
   const liked = new Set((kept ?? []).map((x) => x.channel_id as string));
   const from = new Map<string, { country: string; field: string }>();
-  const win = windowFor(new Date()), after = new Date(Date.now() - win.days * 864e5).toISOString();
 
   for (const part of chunk(queries ?? [], 6)) await Promise.all(part.map(async (q) => {
     searches++;
     const lang = ({ KR: 'ko', JP: 'ja', US: 'en' } as Record<string, string>)[q.country] ?? 'en';
-    const j = await api('search', { part: 'id', type: 'video', q: q.q, regionCode: q.country, relevanceLanguage: lang, order: win.order, publishedAfter: after, videoEmbeddable: 'true', maxResults: '50' });
+    const j = await api('search', { part: 'id', type: 'video', q: q.q, regionCode: q.country, relevanceLanguage: lang, order: q.field === 'edit' ? 'viewCount' : 'relevance', publishedAfter: new Date(Date.now() - windowFor(new Date(), q.field) * 864e5).toISOString(), videoEmbeddable: 'true', maxResults: '50' });
     for (const x of j.items ?? []) if (x.id?.videoId && !have.has(x.id.videoId) && !from.has(x.id.videoId)) from.set(x.id.videoId, q);
   }));
   // 전에 담은 영상의 채널에 새로 올라온 것
