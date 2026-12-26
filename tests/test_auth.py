@@ -267,6 +267,16 @@ def test_nav_tabs():
         assert pg.inner_text('#nav a.on') == '챌린지', r
         assert pg.locator('.subnav a').count() == 3 and pg.get_attribute('.subnav a[aria-current]', 'href') == '#' + r, r
 
+def test_tabs_easy_to_press():
+    for w in (1100, 390):
+        pg = page('refs'); pg.set_viewport_size({'width': w, 'height': 844}); pg.wait_for_timeout(150)
+        for r in ('refs', 'challenges'):
+            pg.evaluate(f"location.hash='{r}'"); pg.wait_for_timeout(150)
+            bx = [pg.locator('.subnav a').nth(i).bounding_box() for i in range(3)]
+            assert all(b['height'] >= 48 and b['width'] >= 100 for b in bx), (w, bx)
+            bg = pg.evaluate("[...document.querySelectorAll('.subnav a')].map(a=>getComputedStyle(a).backgroundColor)"); assert bg[0] != bg[1], bg
+        assert all(b['height'] >= 42 for b in [pg.locator('#nav a').nth(i).bounding_box() for i in range(5)])
+
 def test_mobile_active_tab_visible():
     pg = page('home'); pg.set_viewport_size({'width': 390, 'height': 844}); pg.evaluate("location.hash='me'"); pg.wait_for_timeout(300)
     n, a = pg.locator('#nav').bounding_box(), pg.locator('#nav a.on').bounding_box()
