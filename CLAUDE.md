@@ -24,8 +24,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 - `VERSION` — 사이트 버전. 패치할 때 올리고 내 정보의 패치 노트에 한 줄 추가
 - `VREFS` — 작품 갤러리 기본값 (`video_refs`가 비었거나 연결이 안 될 때). `vidCard`가 목록, `vVideo`가 분석 페이지(`#v-<YouTube id>.<장면 번호>`)
 - `BREAK` — 작품 분석. YouTube id별 `sum`(한 줄 소개), `sc`(장면: 초, 기술, 이름, 보이는 것, 에펙 순서, 강의 id), `first`(먼저 해 볼 장면 번호). 화면을 직접 보고 쓴 것만 넣고, 가사는 옮겨 적지 않는다. DB에만 있는 영상은 `note`가 대신 나온다
-- `REFS` — 레퍼런스 패턴 기본값 (Supabase 미연결 시 대체용)
-- `TOKENS` — 디자인 시스템 이징 토큰
+- `TECH` — 기법 설명 (`#t-<id>`, `vTech`). `BREAK`에 나온 기술 이름(`tag`)마다 반드시 하나씩 있어야 한다. 새 영상에 새 기술을 붙이면 여기도 추가. `demo`는 강의 id 또는 직접 만든 장면(`LSC`의 `t_*`). 에펙 기준 쉬운 말로만 쓴다 (앱 화면 용어, 디자인 시스템 용어 금지)
 - `SC` — 장면(무대) HTML. 움직이는 요소에는 `data-e="이름"`
 - 엔진: `valuesAt`, `scoreTracks`(공통 채점), `grade`(일치율 0~100, 90 이상 통과), `player`, `bench`, `curveEd`
 - Lottie: `lottieEval`(Bodymovin 키프레임→값 함수, 위치·회전은 첫 값 기준 변화량), `gradeLottie`, `lottieOK`(x,y,s,sx,sy,r,o만 쓰는 문제), `aeRules`·`aePanel`·`aeUpload`(문제 화면 에펙 탭). `S.ae`에 에펙 인증 기록, 보너스는 점수 × 0.5
@@ -38,7 +37,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 ## Supabase
 - 프로젝트 ref: `nltoixooglaqudmhieof`
 - `progress` — 사용자별 기록 (RLS: 본인만)
-- `motion_refs` — 레퍼런스 DB (RLS: 누구나 읽기, 관리자 이메일만 쓰기)
+- `motion_refs` — 예전 패턴 DB. 0.06부터 사이트에서 읽지 않는다
 - `video_refs` — 작품 갤러리 (YouTube id, 볼 점 `note`, 관련 강의 id 배열 `lessons`). 누구나 읽기, 관리자 이메일만 쓰기
 - `submissions` — Lottie 제출 기록 (RLS: 본인만 읽기·저장, anon 권한 없음)
 - Supabase MCP 커넥터가 연결돼 있으면 테이블 변경은 MCP로 직접 하고 `get_advisors`로 보안 점검. 없으면 SQL을 사용자에게 안내
@@ -47,7 +46,7 @@ AI 라이벌들과 경쟁하며 실무 모션 감각을 키우는 개인 훈련 
 1. 필요하면 `SC`에 장면 추가
 2. `CH`에 항목 추가 (id는 고유, 기존 id 변경 금지)
 3. 정답값으로 채점하면 100, 시작값(startV)으로는 90 미만인지 확인 (node로 grade 함수 돌려서 확인)
-4. 관련 `PATHS` 강의나 `REFS`에 연결
+4. 관련 `PATHS` 강의에 연결
 5. 브라우저에서 해당 `#c-<id>` 페이지를 열어 목표/내 답안 무대가 정상인지 확인
 
 ## 검증 규칙 (매 패치 필수)

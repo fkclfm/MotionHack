@@ -2,7 +2,7 @@
 const fs=require('fs');const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
 const cut=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b));
-const src=cut('const VERSION','/* 모션 패턴 DB')+"const P=(l,t,w,h)=>`left:${l}%;top:${t}%;width:${w}%;height:${h}%`;\n"+cut('const BGL','/* ---------- utils')+
+const src=cut('const VERSION','const BOTS=[')+"const P=(l,t,w,h)=>`left:${l}%;top:${t}%;width:${w}%;height:${h}%`;\n"+cut('const BGL','/* ---------- utils')+
 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n'+cut('function bez','/* ---------- engine')+cut('/* ---------- engine','function applyV')+`
 const bad=[];const ids=new Set();
 for(const ch of CH){if(ids.has(ch.id))bad.push('dup '+ch.id);ids.add(ch.id);

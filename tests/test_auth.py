@@ -247,7 +247,7 @@ def test_lesson_to_challenge():
     assert pg.locator('#ae a[href="#l-pop"]').count() == 1, 'no lesson link in ae panel'
 
 def test_learn_mobile_no_overflow():
-    for hs in ('learn', 'l-velocity', 'refs', 'v-E8DCYeKyJEk'):
+    for hs in ('learn', 'l-velocity', 'refs', 'v-E8DCYeKyJEk', 't-matte'):
         pg = page(hs); pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
         assert pg.evaluate("document.documentElement.scrollWidth") <= 391, hs
 
@@ -255,10 +255,34 @@ def test_learn_mobile_no_overflow():
 def test_video_gallery():
     pg = page('refs')
     assert pg.locator('.vid').count() == 15, pg.locator('.vid').count()
-    assert pg.is_visible('#q'), 'pattern search lost'
     pg.locator('.vid').first.click(); pg.wait_for_timeout(300)
     assert h(pg).startswith('v-'), h(pg)
     assert pg.get_attribute('#vf0', 'src').startswith('https://www.youtube-nocookie.com/embed/')
+
+def test_technique_cards():
+    pg = page('refs'); assert pg.locator('.pat').count() == 0 and pg.locator('.tk').count() == 0, 'old dictionary left'
+    assert pg.locator('.tec').count() == 13, pg.locator('.tec').count()
+    pg.locator('.tec canvas').first.scroll_into_view_if_needed(); g = "document.querySelector('.tec canvas').toDataURL()"
+    seen = set()
+    for _ in range(10): seen.add(pg.evaluate(g)); pg.wait_for_timeout(200)
+    assert len(seen) > 1, 'demo is still'
+
+def test_every_technique_opens():
+    pg = page('refs')
+    for hr in pg.evaluate("[...document.querySelectorAll('.tec')].map(a=>a.getAttribute('href').slice(1))"):
+        pg.evaluate(f"location.hash='{hr}'"); pg.wait_for_timeout(120)
+        assert pg.locator('.tpg ol li').count() >= 4 and pg.locator('.tpg .vid').count() >= 1, hr
+        assert '{' not in pg.inner_text('#app'), hr
+    pg.locator('.tpg .vid').first.click(); pg.wait_for_timeout(300); assert h(pg).startswith('v-') and pg.locator('.vsc.on').count() == 1, h(pg)
+    pg.locator('.vsc.on a[href^="#t-"]').first.click(); pg.wait_for_timeout(200); assert h(pg).startswith('t-'), h(pg)
+
+def test_video_lists_techniques():
+    pg = page('v-E8DCYeKyJEk'); assert pg.locator('.vtec a').count() >= 4
+    b = pg.locator('.vleft').bounding_box(); assert b['height'] < 900 - 88, ('left column taller than the screen', b)
+    pg.locator('.vtec a').first.click(); pg.wait_for_timeout(200); assert h(pg).startswith('t-'), h(pg)
+
+def test_unknown_technique_route():
+    pg = page('t-nope'); assert h(pg) == 'refs', h(pg)
 
 def test_every_breakdown_opens():
     pg = page('refs')
